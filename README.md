@@ -28,6 +28,10 @@ python3 -m plantsim examples/pharma_flow.json --view3d plant3d.html
 
 [Repositorio](https://github.com/javiergonzalezmartinez/line-sim) · [En español](https://github.com/javiergonzalezmartinez/line-sim/blob/main/LEEME.md)
 
+[![El informe de mejoras](https://raw.githubusercontent.com/javiergonzalezmartinez/line-sim/main/docs/img/report.png)](https://github.com/javiergonzalezmartinez/line-sim)
+
+*El informe pone las mejoras en orden y dice cuántos días quita cada una.*
+
 ---
 
 ## talavera-sim · probar un negocio en una calle, con datos abiertos
@@ -46,7 +50,7 @@ Prueba cualquier negocio en cualquier calle de Talavera de la Reina: ventas al m
 
 ## ops-toolkit · fórmulas de planta que puedes comprobar a mano
 
-[![Calculadora de coste hora y OEE](assets/ops-toolkit.png)](https://javiergonzalezmartinez.github.io/ops-toolkit/)
+<a href="https://javiergonzalezmartinez.github.io/ops-toolkit/"><img src="assets/ops-toolkit.png" width="640" alt="Calculadora de coste hora y OEE"></a>
 
 Coste hora real y OEE en fórmulas de una línea, con tests que las comparan con cuentas hechas a mano y una calculadora bilingüe que funciona en el navegador sin instalar nada.
 
