@@ -11,6 +11,8 @@ Consultor de operaciones con más de diez años en energía, farmacéutica y aer
 ---
 
 ## line-sim · gemelo digital de una fábrica
+[Demo en vivo](https://javiergonzalezmartinez.github.io/line-sim/)
+
 
 [![La planta en 3D](assets/line-sim-planta.png)](https://github.com/javiergonzalezmartinez/line-sim)
 
