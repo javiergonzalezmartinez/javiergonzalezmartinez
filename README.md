@@ -50,17 +50,17 @@ Prueba cualquier negocio en cualquier calle de Talavera de la Reina: ventas al m
 
 ---
 
-## ops-toolkit · fórmulas de planta que puedes comprobar a mano
+## ops-toolkit · 91 calculadoras de planta que puedes comprobar a mano
 
-<a href="https://javiergonzalezmartinez.github.io/ops-toolkit/"><img src="assets/ops-toolkit.png" width="640" alt="Calculadora de coste hora y OEE"></a>
+<a href="https://javiergonzalezmartinez.github.io/ops-toolkit/pack/00_Indice.html"><img src="assets/ops-toolkit-pack.png" width="640" alt="Índice de las 91 calculadoras de fabricación"></a>
 
-Coste hora real y OEE en fórmulas de una línea, con tests que las comparan con cuentas hechas a mano y una calculadora bilingüe que funciona en el navegador sin instalar nada.
+Un kit de 91 calculadoras de fabricación, una página por herramienta: OEE y pérdidas, DOE, fiabilidad, colas, inventario, calidad, estadística, energía. Sin dependencias, sin conexión, en español e inglés, con datos de ejemplo, exportación a CSV e impresión, y la fuente pública de cada método citada en la propia página. Debajo, las fórmulas de coste hora y OEE en Python, con tests que las comparan con cuentas hechas a mano.
 
-*Hourly cost and OEE as one-line formulas, with tests against hand calculations and a bilingual calculator that runs in the browser.*
+*91 manufacturing calculators, one page per tool: OEE and losses, DOE, reliability, queueing, inventory, quality, statistics, energy. No dependencies, offline, Spanish and English, example data, CSV export and print, with the public source of each method cited on the page. Underneath, hourly cost and OEE in Python with tests against hand calculations.*
 
-`Python` · `sin dependencias` · `EN/ES`
+`Python` · `JavaScript` · `sin dependencias` · `EN/ES` · `91 herramientas`
 
-[Calculadora](https://javiergonzalezmartinez.github.io/ops-toolkit/) · [Repositorio](https://github.com/javiergonzalezmartinez/ops-toolkit)
+[Índice del kit](https://javiergonzalezmartinez.github.io/ops-toolkit/pack/00_Indice.html) · [Calculadora de coste hora y OEE](https://javiergonzalezmartinez.github.io/ops-toolkit/) · [Repositorio](https://github.com/javiergonzalezmartinez/ops-toolkit)
 
 ---
 
