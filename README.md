@@ -1,31 +1,71 @@
-# Hola, soy Javi / Hi, I'm Javi
+# Javier González Martínez
 
+**Operaciones industriales e Industria 4.0** · OEE · coste hora · datos de planta
 
-Industrial operations and Industry 4.0 consultant. I work on plant efficiency, quality and cost control for manufacturing teams (energy, pharma and aerospace background).
+**Industrial operations & Industry 4.0** · OEE · hourly cost · plant data
 
+Consultor de operaciones con más de diez años en energía, farmacéutica y aeronáutica. Construyo simuladores y calculadoras pequeñas que contestan preguntas concretas: qué limita la fábrica, cuánto cuesta de verdad una hora, qué mejora tocar primero y cuánto deja un negocio en una calle.
 
-Consultor de operaciones industriales e Industria 4.0. Eficiencia de planta, calidad y control de costes en fábrica.
+*Industrial operations consultant, 10+ years across energy, pharma and aerospace. I build small simulators and calculators that answer specific questions: what limits the factory, what an hour really costs, which improvement to make first, what a business leaves on a street.*
 
+---
 
-## What I work on / En qué trabajo
+## line-sim · gemelo digital de una fábrica
 
+[![La planta en 3D](assets/line-sim-planta.png)](https://github.com/javiergonzalezmartinez/line-sim)
 
-- Machine and line efficiency (OEE), stop analysis, changeovers
-- Real hourly cost of people and machines
-- Digitalising shop-floor data with simple tools before buying software
+Cinco fábricas ficticias simuladas de la entrada de mercancía al envío. Vista 3D con la planta en marcha, OEE de cada máquina, cuellos de botella, hoja de ruta de mejoras ordenada por impacto y un informe que dice qué tocar primero. Una planta nueva se puede montar desde la propia página, sin escribir código.
 
+*Five fictitious factories simulated from the goods dock to shipping: 3D plant, OEE per machine, bottlenecks, an improvement roadmap ranked by impact and a report that says what to change first.*
 
-## Open work / Trabajo abierto
+`Python` · `sin dependencias` · `CI en Python 3.9 a 3.13`
 
+```bash
+git clone https://github.com/javiergonzalezmartinez/line-sim
+cd line-sim
+python3 -m plantsim examples/pharma_flow.json --view3d plant3d.html
+```
 
-- [line-sim](https://github.com/javiergonzalezmartinez/line-sim): digital twin of a fictitious pharma plant. Discrete-event simulation from a two-station line to a whole factory, with live dashboard. Synthetic data only.
-- [ops-toolkit](https://github.com/javiergonzalezmartinez/ops-toolkit): hourly cost and OEE formulas, with tests.
-- [e2b](https://e2building.com): templates and guides for SMB operations (ES/EN).
+[Repositorio](https://github.com/javiergonzalezmartinez/line-sim) · [En español](https://github.com/javiergonzalezmartinez/line-sim/blob/main/LEEME.md)
 
+---
 
-## Find me / Contacto
+## talavera-sim · probar un negocio en una calle, con datos abiertos
 
+[![Resumen del simulador](assets/talavera-sim.png)](https://javiergonzalezmartinez.github.io/talavera-sim/)
+
+Prueba cualquier negocio en cualquier calle de Talavera de la Reina: ventas al mes, alquiler, sueldo, años para recuperar la inversión y el año malo, con la cuenta línea a línea y la fuente de cada número. Calles y locales de OpenStreetMap y Overture, afluencia del Ministerio de Transportes, dinero del INE.
+
+*Test any business on any street of a real Spanish town with open data: monthly sales, rent, salary, payback and the bad year, with every number sourced.*
+
+`Python` · `datos abiertos` · `663 calles · 2.178 locales · 22 negocios`
+
+[Demo en vivo](https://javiergonzalezmartinez.github.io/talavera-sim/) · [Repositorio](https://github.com/javiergonzalezmartinez/talavera-sim)
+
+---
+
+## ops-toolkit · fórmulas de planta que puedes comprobar a mano
+
+[![Calculadora de coste hora y OEE](assets/ops-toolkit.png)](https://javiergonzalezmartinez.github.io/ops-toolkit/)
+
+Coste hora real y OEE en fórmulas de una línea, con tests que las comparan con cuentas hechas a mano y una calculadora bilingüe que funciona en el navegador sin instalar nada.
+
+*Hourly cost and OEE as one-line formulas, with tests against hand calculations and a bilingual calculator that runs in the browser.*
+
+`Python` · `sin dependencias` · `EN/ES`
+
+[Calculadora](https://javiergonzalezmartinez.github.io/ops-toolkit/) · [Repositorio](https://github.com/javiergonzalezmartinez/ops-toolkit)
+
+---
+
+## Cómo están hechos / How they are built
+
+- **Datos sintéticos o abiertos.** Ninguna empresa real y ningún dato de cliente. Los números de los ejemplos son ilustrativos y cada página lo dice.
+- **Todo se puede comprobar.** Fórmulas de una línea, tests contra cuentas hechas a mano y la fuente de cada dato.
+- **Sin dependencias raras.** Python estándar y HTML que funciona sin red y sin servicios de pago.
+
+## Contacto / Contact me
 
 - [LinkedIn](https://www.linkedin.com/in/javiergonzalezmartinez/)
 - [X: @JavierGM_Ing](https://x.com/JavierGM_Ing)
-- [e2b on LinkedIn](https://www.linkedin.com/company/e2building)
+- [e2b](https://e2building.com) — plantillas y guías de operaciones para pymes (ES/EN)
