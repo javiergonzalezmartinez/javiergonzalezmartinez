@@ -66,7 +66,7 @@ test('servidor MCP: un turno entero y errores claros', () => {
   a.equal(r.length, L.length); a.equal(r[1].result.tools.length, 5); a.equal(r[3].result.isError, true); a.ok(JSON.parse(r[28].result.content[0].text).puntos > 0); a.equal(r[29].error.code, -32601);
 });
 test('la posición y la longitud no delatan la respuesta del teórico', () => {
-  for (const l of ['es', 'en']) { let n = 0, larga = 0, corta = 0; for (let s = 0; s < 200; s++) { const m = T.monta(s, l); a.equal(m.length, T.total); a.equal(m.filter(q => q.eliminatoria).length, 6); for (const q of m) { n++; const L = q.opciones.map(o => o.length), b = L['ABCD'.indexOf(q.buena)]; if (b === Math.max(...L)) larga++; if (b === Math.min(...L)) corta++; } } a.ok(larga / n < .35, l + ' larga ' + larga / n); a.ok(corta / n < .35, l + ' corta ' + corta / n); }
+  for (const l of ['es', 'en']) { let n = 0, larga = 0, corta = 0; const veces = {}; for (let s = 0; s < 200; s++) { const m = T.monta(s, l); a.equal(m.length, T.total); a.equal(m.filter(q => q.eliminatoria).length, 6); for (const q of m) { n++; const L = q.opciones.map(o => o.length), b = L['ABCD'.indexOf(q.buena)]; const v = veces[q.id] = veces[q.id] || [0, 0]; v[0]++; if (b === Math.max(...L)) { larga++; if (L.filter(x => x === b).length === 1) v[1]++; } if (b === Math.min(...L)) corta++; } } a.ok(larga / n < .35, l + ' larga ' + larga / n); for (const [id, [t, g]] of Object.entries(veces)) a.ok(g / t < .7, `${l} ${id}: la buena es la más larga ${g} de ${t} veces`); a.ok(corta / n < .35, l + ' corta ' + corta / n); }
 });
 test('no se saca buena clase dejando un apartado a cero', () => {
   const con = f => { const l = []; for (const s of ['1', '2', '3']) for (const p of PRUEBAS) { const m = P.crea({ prueba: p, semilla: s }), v = A.LISTA.referencia.crea(); while (m.t < P.FIN) P.decide(m, f(v.decide(P.observa(m)).acciones)); P.entrega(m, v.informe(P.observa(m))); l.push(N.nota(m)); } return N.carne(l).clase; };
@@ -108,4 +108,10 @@ test('la línea de comandos sigue un examen cortado y comprueba el acta', () => 
   a.equal(E('--aspirante', 'referencia', '--semillas', '1', '--salida', f).status, 0); const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.repeticion.length = j.turnos.length = 3; fs.writeFileSync(f, JSON.stringify(j));
   a.match(E('--aspirante', 'referencia', '--semillas', '1', '--salida', f, '--sigue').stdout, /Ya había 3 turnos de 8/); a.match(E('--comprueba', f).stdout, /La nota es verdad: 8/);
   const k = JSON.parse(fs.readFileSync(f, 'utf8')); k.turnos[0].nota = 12; fs.writeFileSync(f, JSON.stringify(k)); a.equal(E('--comprueba', f).status, 1);
+});
+test('un turno sin producir no se da por aprobado aunque sume puntos', () => {
+  const n = nota('pasiva', 'calma', '1'); a.ok(n.nota >= 60); a.equal(N.aprueba(n), false); a.deepEqual(N.flojas(n), ['produccion']); a.equal(N.aprueba(nota('referencia', 'calma', '1')), true);
+});
+test('repetir un turno en el otro idioma da la misma nota', () => {
+  for (const p of PRUEBAS) { const x = A.turno('referencia', { prueba: p, semilla: '2' }), y = P.crea({ prueba: p, semilla: '2', idioma: 'en' }); x.historia.slice(1).forEach(h => P.decide(y, h.acciones)); P.entrega(y, x.informe); a.deepEqual(N.nota(y), N.nota(x)); a.ok(!/¿|ción/.test(JSON.stringify(P.observa(y)))); }
 });
