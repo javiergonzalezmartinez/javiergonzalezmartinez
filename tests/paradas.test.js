@@ -16,6 +16,14 @@ test('OEE contra la cuenta hecha a mano', () => {
 });
 test('sin piezas no hay OEE', () => a.equal(M.analiza([['', 'A', '60', 'x']], { fecha: 0, maquina: 1, minutos: 2, motivo: 3, inicio: -1, fin: -1 }, { horas: 8 }).oee, null));
 test('números y fechas como los escribe la gente', () => { cerca(M.numero('1.234,5'), 1234.5); cerca(M.numero('12,5 min'), 12.5); cerca(M.numero('7.5'), 7.5); a.equal(M.dia('31/02/2026'), null); a.equal(M.dia('1-12-26'), M.dia('2026-12-01')); });
+test('rendimiento superior al 100 % deja el OEE sin calcular a la vista', () => {
+  const r = M.analiza([['01/12/2026', 'A', '60', 'x']], { fecha: 0, maquina: 1, minutos: 2, motivo: 3, inicio: -1, fin: -1 }, { horas: 8, piezas: 10000, malas: 0, ritmo: 1000 });
+  a.ok(r.rend > 1.001); a.equal(M.oeeMostrable(r), false);
+});
+test('rendimiento dentro del umbral permite mostrar el OEE', () => {
+  const r = M.analiza([['01/12/2026', 'A', '60', 'x']], { fecha: 0, maquina: 1, minutos: 2, motivo: 3, inicio: -1, fin: -1 }, { horas: 8, piezas: 7000, malas: 0, ritmo: 1000 });
+  a.ok(r.rend <= 1.001); a.equal(M.oeeMostrable(r), true);
+});
 test('cuenta lo que está mal apuntado', () => {
   const r = M.analiza([['1/12/26', 'A', '10', ''], ['1/12/26', 'A', '10', 'Otros'], ['1/12/26', 'A', '', 'x'], ['1/12/26', 'A', '10', 'atasco']], { fecha: 0, maquina: 1, minutos: 2, motivo: 3, inicio: -1, fin: -1 }, { horas: 8 });
   a.deepEqual([r.malas.sinMotivo, r.malas.vago, r.malas.sinDuracion, r.n], [1, 1, 1, 3]); cerca(r.nota, 2.5);
