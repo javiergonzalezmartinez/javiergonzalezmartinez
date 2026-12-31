@@ -69,6 +69,7 @@
     <label>De ellas, malas<input id="malas" type="number" min="0" value="26000"></label>
     <label>Ritmo ideal, piezas por hora y máquina<input id="ritmo" type="number" min="0" value="2400"></label>
   </div>
+  <p class="nota" style="margin-top:12px">16 h/día y 180 €/h son valores de partida editables. Cámbialos si no encajan con tu línea al subir tu fichero.</p>
   <h3 style="margin-top:34px">Qué hay en cada columna</h3>
   <p class="nota" style="margin-top:6px">Lo he deducido de los títulos. Cámbialo si me he equivocado.</p>
   <div class="ajustes" id="columnas"></div>
@@ -98,8 +99,8 @@
     $('pareto').innerHTML = `<h2>${propio ? '' : 'Ejemplo: '}${propio ? 'T' : 't'}res motivos se llevan ${h(suma3)} de las ${h(a.total)} horas paradas</h2>` + a.motivos.slice(0, 9).map(m => `<div class="${tres.includes(m.nom) ? 'top' : m.nom === 'Sin motivo claro' ? 'mudo' : ''}"><span>${esc(m.nom)}</span><i style="width:${m.min / max * 100}%"></i><span class="num">${h(m.min)} h, ${m.veces} ${m.veces === 1 ? 'vez' : 'veces'}</span></div>`).join('') + (a.motivos.length > 9 ? `<p>Y ${a.motivos.length - 9} motivos más.</p>` : '');
     if (tres.length < 3) $('pareto').querySelector('h2').textContent = `${h(a.total)} horas paradas`;
     const c = (t, v, x) => `<div><span class="nota">${t}</span><b class="cifra">${v}</b><span>${x}</span></div>`;
-    const mal = a.disp <= 0 || (a.rend !== null && a.rend > 1.001);
-    $('cifras').innerHTML = (a.oee === null ? c('OEE', '?', 'Faltan las piezas y el ritmo ideal') : c('OEE', pc(a.oee), a.rend > 1.001 ? 'El rendimiento pasa del 100 %: revisa el ritmo ideal' : 'Disponibilidad por rendimiento por calidad')) + c('Disponibilidad', a.disp > 0 ? pc(a.disp) : '?', a.disp > 0 ? `${h(a.total)} h paradas de ${h(a.plan)} planificadas` : 'Hay más paradas que horas planificadas: revisa las horas al día') + c('Rendimiento', a.rend === null ? '?' : pc(a.rend), a.cal === null ? 'Sin datos' : `Calidad: ${pc(a.cal)}`) + c('Coste de lo parado', op.coste ? es(a.total / 60 * op.coste) + ' €' : '?', `En ${a.dias || '?'} días de registro`);
+    const oeeVisible = M.oeeMostrable(a);
+    $('cifras').innerHTML = c('OEE', oeeVisible ? pc(a.oee) : '?', a.rend > 1.001 ? 'El rendimiento pasa del 100 %: revisa el ritmo ideal' : a.oee === null ? 'Faltan las piezas y el ritmo ideal' : 'Disponibilidad por rendimiento por calidad') + c('Disponibilidad', a.disp > 0 ? pc(a.disp) : '?', a.disp > 0 ? `${h(a.total)} h paradas de ${h(a.plan)} planificadas` : 'Hay más paradas que horas planificadas: revisa las horas al día') + c('Rendimiento', a.rend === null ? '?' : pc(a.rend), a.cal === null ? 'Sin datos' : `Calidad: ${pc(a.cal)}`) + c('Coste de lo parado', op.coste ? es(a.total / 60 * op.coste) + ' €' : '?', `En ${a.dias || '?'} días de registro`);
     $('consejos').innerHTML = M.consejos(a, op).map(([t, x]) => `<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('');
     $('nota').textContent = es(a.nota, 1) + ' / 10';
     const f = [['Sin duración (no cuentan)', a.malas.sinDuracion], ['Sin motivo', a.malas.sinMotivo], ['Con un motivo que no dice nada («otros», «varios»)', a.malas.vago], ['Sin fecha válida', a.malas.sinFecha], ['Repetidas (cuentan una vez)', a.malas.repetidas], ['De más de ocho horas', a.malas.larga]].filter(x => x[1]);
