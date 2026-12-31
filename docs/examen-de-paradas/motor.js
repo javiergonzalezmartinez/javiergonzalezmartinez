@@ -96,10 +96,15 @@
       : ['Faltan las paradas cortas', 'No hay ni una de menos de cinco minutos. Casi seguro que pasan y nadie las apunta.']);
     return c.slice(0, 4);
   }
-  function ejemplo() {
+  // idioma: 'es' por defecto, para que lo que ya había siga saliendo igual.
+  function ejemplo(idioma) {
     let s = 41; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    const mot = [['Cambio de formato', 48, 14, .17], ['Atasco en etiquetadora', 8, 4, .3], ['Falta de material', 26, 14, .12], ['Avería mecánica', 75, 40, .07], ['Limpieza', 22, 6, .12], ['Ajuste de peso', 11, 5, .1], ['Espera de calidad', 34, 16, .06], ['otros', 18, 12, .06]];
-    const maq = ['Línea 1', 'Línea 1', 'Línea 2', 'Línea 2', 'Línea 2', 'Línea 3'], filas = [['Fecha', 'Línea', 'Inicio', 'Fin', 'Minutos', 'Motivo']];
+    const en = idioma === 'en';
+    const mot = en
+      ? [['Changeover', 48, 14, .17], ['Labeller jam', 8, 4, .3], ['Material shortage', 26, 14, .12], ['Mechanical breakdown', 75, 40, .07], ['Cleaning', 22, 6, .12], ['Weight adjustment', 11, 5, .1], ['Waiting for quality', 34, 16, .06], ['other', 18, 12, .06]]
+      : [['Cambio de formato', 48, 14, .17], ['Atasco en etiquetadora', 8, 4, .3], ['Falta de material', 26, 14, .12], ['Avería mecánica', 75, 40, .07], ['Limpieza', 22, 6, .12], ['Ajuste de peso', 11, 5, .1], ['Espera de calidad', 34, 16, .06], ['otros', 18, 12, .06]];
+    const maq = en ? ['Line 1', 'Line 1', 'Line 2', 'Line 2', 'Line 2', 'Line 3'] : ['Línea 1', 'Línea 1', 'Línea 2', 'Línea 2', 'Línea 2', 'Línea 3'];
+    const filas = [en ? ['Date', 'Line', 'Start', 'End', 'Minutes', 'Reason'] : ['Fecha', 'Línea', 'Inicio', 'Fin', 'Minutos', 'Motivo']];
     const hh = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     for (let d = 0; d < 26; d++) {
       const f = new Date(Date.UTC(2026, 10, 2 + d)); if (f.getUTCDay() % 6 === 0) continue;

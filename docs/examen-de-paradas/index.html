@@ -131,7 +131,7 @@
   };
   const T = () => TX[en() ? 'en' : 'es'];
   const nom = m => (m === 'Sin motivo claro' ? T().sinMotivo : m === 'Sin máquina' ? T().sinMaquina : m);
-  let filas = M.ejemplo(), col = M.columnas(filas[0]), propio = '';
+  let filas = M.ejemplo(I.cual()), col = M.columnas(filas[0]), propio = '';
   const val = i => Math.max(0, +$(i).value || 0);
 
   function pinta() {
@@ -184,7 +184,10 @@
   document.addEventListener('idioma', () => {
     document.title = T().titulo;
     const m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', T().desc);
-    $('error').hidden = true; selectores(); pinta();
+    $('error').hidden = true;
+    // El ejemplo es lo único que se regenera al cambiar de idioma: un fichero tuyo se queda como está.
+    if (!propio) { filas = M.ejemplo(I.cual()); col = M.columnas(filas[0]); }
+    selectores(); pinta();
   });
   document.title = T().titulo;
   selectores(); pinta();
