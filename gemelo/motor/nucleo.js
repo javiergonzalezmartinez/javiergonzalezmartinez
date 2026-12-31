@@ -6,7 +6,7 @@ export function azar(semilla) { // mulberry32
   const u = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   let g = null;
   const r = {
-    u,
+    u, desvia(k) { a = Math.imul(a ^ k, 0x9E3779B1) >>> 0; g = null; }, // otra suerte a partir de aquí
     entre: (x, y) => x + (y - x) * u(),
     ent: (x, y) => Math.floor(x + (y - x + 1) * u()),
     si: p => u() < p,

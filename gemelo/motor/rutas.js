@@ -28,7 +28,9 @@ export function ruta(a, b) { // lista de puntos [x,z] y longitud en metros
   }
   return guarda(k, [a, ...medio, b]);
 }
-function guarda(k, pts) { const l = [pts[0]]; for (const p of pts) { const u = l[l.length - 1]; if (Math.hypot(p[0] - u[0], p[1] - u[1]) > 0.05) l.push(p); } const r = recta(l); if (cerca.size > 6000) cerca.clear(); cerca.set(k, r); return r; }
+export const CRUCES = nodos.map((n, i) => [n[0], n[1], arcos[i].length]);
+function cruces(r) { const c = []; for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], m = r.ac[i] - r.ac[i - 1]; if (m < .1) continue; nodos.forEach((n, j) => { if (arcos[j].length < 3 || c.some(q => q[0] === j)) return; const u = ((n[0] - a[0]) * (b[0] - a[0]) + (n[1] - a[1]) * (b[1] - a[1])) / m; if (u < -.1 || u > m + .1) return; const x = a[0] + (b[0] - a[0]) * u / m, z = a[1] + (b[1] - a[1]) * u / m; if (Math.hypot(x - n[0], z - n[1]) < .3) c.push([j, r.ac[i - 1] + u]); }); } return c; }
+function guarda(k, pts) { const l = [pts[0]]; for (const p of pts) { const u = l[l.length - 1]; if (Math.hypot(p[0] - u[0], p[1] - u[1]) > 0.05) l.push(p); } const r = recta(l); r.cr = cruces(r); if (cerca.size > 6000) cerca.clear(); cerca.set(k, r); return r; }
 export function recta(pts) { const ac = [0]; for (let i = 1; i < pts.length; i++) ac.push(ac[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, ac, m: ac[ac.length - 1] }; }
 // Posición y rumbo a lo largo de una ruta, con f entre 0 y 1
 export function enRuta(r, f, sal = {}) {

@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs';
 import { Planta } from '../gemelo/motor/planta.js';
 import { LSKU, SKUS, LUGARES } from '../gemelo/motor/datos.js';
 import { tablaMPS, programaPrensa, explosion } from '../gemelo/motor/plan.js';
+import { ajuste, datosDe, base as deSerie } from '../gemelo/motor/ajustes.js';
+import { compara } from '../gemelo/motor/compara.js';
+import { FESTIVOS, laborable, periodo } from '../gemelo/motor/datos.js';
 import { ruta } from '../gemelo/motor/rutas.js';
 import { DIA, HORA, suma } from '../gemelo/motor/nucleo.js';
 
@@ -33,3 +36,8 @@ test('las campañas de la prensa no se pisan', () => { const p = programaPrensa(
 test('un solo carro automático ahoga la planta', () => { const s = new Planta({ agv: 1, coches: 600 }); s.corre(14 * DIA); const d = s.dias.filter(x => x.trabajado); assert.ok(suma(d, x => x.enviosOk) / suma(d, x => x.envios) < .8); });
 test('se llega de cualquier sitio a cualquier otro', () => { const l = Object.values(LUGARES); for (const a of l) for (const b of l) { const r = ruta(a, b); assert.ok(Number.isFinite(r.m) && r.pts.length >= 1); assert.deepEqual(r.pts.at(-1), b); } });
 test('la página publicada lleva todo dentro', () => { const h = readFileSync(new URL('../docs/gemelo-digital/index.html', import.meta.url), 'utf8'); assert.ok(!/<(script|link|img)[^>]+(src|href)="?https?:/.test(h)); assert.ok(h.includes('gemelo-v1')); assert.ok(h.length > 5e5); });
+
+test('los datos de una máquina real van y vuelven sin cambiar', () => { for (const m of base.lmaq) { const s = deSerie(m.id), a = ajuste(m.id, s); for (const k in a) assert.ok(Math.abs(a[k] - 1) < 1e-9, `${m.id} ${k}`); const d = { ciclo: s.ciclo * 1.3, mtbf: 40, mttr: 25, malas: 2 }, v = datosDe(m.id, ajuste(m.id, d)); for (const k in d) assert.ok(Math.abs(v[k] - d[k]) < 1e-9, `${m.id} ${k}`); } });
+test('una máquina más lenta y con más averías baja su OEE y se repite igual', () => { const s = new Planta({}, 7); s.interviene('ajuste', { m: 'S4', v: ajuste('S4', { ciclo: 68, mtbf: 2, mttr: 40, malas: 3 }) }); s.corre(8 * DIA); const n = new Planta({}, 7); n.corre(8 * DIA); const md = p => suma(p.dias.filter(d => d.oee.S4), d => d.oee.S4.oee); assert.ok(md(s) < md(n) * .92, `${md(s)} ${md(n)}`); const r = new Planta({}, 7, s.interv.map(i => ({ ...i, v: { ...i.v } }))); r.corre(8 * DIA); assert.equal(huella(r), huella(s)); });
+test('en festivo no se trabaja y la luz va siempre al periodo más barato', () => { assert.ok(FESTIVOS.size > 5); for (const d of FESTIVOS.keys()) { assert.equal(laborable(d), false); assert.equal(periodo(d * DIA + 11 * HORA), 6); } assert.equal(periodo(5 * DIA + 11 * HORA), 6); assert.notEqual(periodo(DIA + 11 * HORA), 6); });
+test('el comparador repite con distinta suerte y sin cambio no inventa diferencias', () => { const g = compara({ semilla: 7, interv: [], t: 2 * DIA, cambios: [], dias: 4, veces: 2 }); let r; do r = g.next(); while (!r.done); const [a, b] = r.value; assert.equal(a.length, 2); assert.deepEqual(a, b); assert.notDeepEqual(a[0], a[1]); });

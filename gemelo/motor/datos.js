@@ -147,3 +147,15 @@ export const PARAMS = {
   coches: 540, rampa: 0.012, loteDias: 1.6, cambio: 1, gpm: 1, pasoCatafo: 126, mantenimiento: 'preventivo', tecnicos: 2, carretillas: 3, agv: 3,
   absentismo: 0.099, refuerzos: 2, fiabProv: 1, ssAcero: 2.5, ssComp: 3, stockPT: 1.2, reuniones: true, sabado: true, noche: false, escape: 0.03, tarifaLuz: 0.13, tarifaGas: 0.06, costeHora: 24.88,
 };
+
+// Calendario: el día 0 es el lunes 11 de enero de 2027. Festivos nacionales de 2027 y Jueves Santo.
+export const ORIGEN = Date.UTC(2027, 0, 11);
+export const FESTIVOS = new Map([['03-25', 'Jueves Santo'], ['03-26', 'Viernes Santo'], ['10-12', 'Fiesta Nacional'], ['11-01', 'Todos los Santos'], ['12-06', 'Constitución'], ['12-08', 'Inmaculada']].map(([f, n]) => [Math.round((Date.UTC(2027, ...(([m, d]) => [m - 1, d])(f.split('-').map(Number))) - ORIGEN) / 864e5), n]));
+export const laborable = d => d % 7 < 5 && !FESTIVOS.has(d);
+export const labs = w => { let n = 0; for (let d = w * 7; d < w * 7 + 5; d++) if (laborable(d)) n++; return n; };
+// Periodo eléctrico de la península (Circular CNMC 3/2020) y lo que sube o baja el precio en cada uno (supuesto)
+export const FACTOR_LUZ = [0, 1.34, 1.14, 1, .9, .82, .7];
+export function periodo(t) {
+  const d = Math.floor(t / 86400), h = t % 86400 / 3600; if (!laborable(d) || h < 8) return 6; const m = new Date(ORIGEN + d * 864e5).getUTCMonth(), base = [1, 1, 2, 4, 4, 3, 1, 3, 3, 4, 2, 1][m];
+  return base + ((h >= 9 && h < 14) || (h >= 18 && h < 22) ? 0 : 1);
+}

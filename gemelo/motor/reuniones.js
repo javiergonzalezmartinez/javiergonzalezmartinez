@@ -1,5 +1,5 @@
 // Reuniones de planta: turno (N1), supervisión (N2), dirección (N3), máster plan, calidad y seguridad. El acta sale de los datos y las acciones cambian la planta.
-import { LSKU, SKUS, COMPRAS, LUGARES as L, TROQUELES, BOBINAS } from './datos.js';
+import { LSKU, SKUS, COMPRAS, LUGARES as L, TROQUELES, BOBINAS, laborable } from './datos.js';
 import { suma, MIN, HORA, DIA } from './nucleo.js';
 import { PREVISTAS, ESTADOS } from './planta.js';
 import { tablaMPS, prevision } from './plan.js';
@@ -15,7 +15,7 @@ export function agenda(s) {
 function* diario(s) {
   for (;;) {
     const d = s.diaN, w = d % 7; for (const k of s.turnosDia(d)) s.en(({ M: 6, T: 14, N: 22 }[k]) * HORA + 9.5 * MIN - (s.t - d * DIA), () => s.p.reuniones && n1(s, k));
-    if (w < 5) { const a = (h, f, ...x) => s.en(h * HORA - (s.t - d * DIA), () => s.p.reuniones && f(s, ...x)); a(8.25, convoca, 'N2'); a(8.5, n2); a(9, convoca, 'N3'); a(9 + 1 / 3, n3); if (w === 3) { a(12, convoca, 'MPS'); a(12.75, comiteMPS); } if (w === 4) { a(11, convoca, 'CAL'); a(11.66, calidad); } if (w === 1) { a(12, convoca, 'SEG'); a(12.5, seguridad); } }
+    if (laborable(d)) { const a = (h, f, ...x) => s.en(h * HORA - (s.t - d * DIA), () => s.p.reuniones && f(s, ...x)); a(8.25, convoca, 'N2'); a(8.5, n2); a(9, convoca, 'N3'); a(9 + 1 / 3, n3); if (w === 3) { a(12, convoca, 'MPS'); a(12.75, comiteMPS); } if (w === 4) { a(11, convoca, 'CAL'); a(11.66, calidad); } if (w === 1) { a(12, convoca, 'SEG'); a(12.5, seguridad); } }
     yield (d + 1) * DIA - s.t + 1;
   }
 }

@@ -1,5 +1,5 @@
 // Personas: plantilla con nombre, relevos, descansos, ausencias, cobertura de puestos y paseos por la nave.
-import { PUESTOS, OFICINA, NOMBRES, LUGARES as L, TURNOS } from './datos.js';
+import { PUESTOS, OFICINA, NOMBRES, LUGARES as L, TURNOS, laborable } from './datos.js';
 import { ruta, enRuta } from './rutas.js';
 import { MIN, HORA, DIA } from './nucleo.js';
 
@@ -35,4 +35,4 @@ function* turnos(s) {
     yield 13 * MIN;
   }
 }
-function* oficina(s) { const r = s.az('ofi'); for (;;) { const d = s.diaN; if (d % 7 < 5) { yield 7.7 * HORA; const l = s.gente.filter(p => p.equipo === 'Oficina'); s.coste.personas += l.length * 8 * 34; l.forEach(p => { s.en(r.entre(0, 12) * MIN, () => { p.x = 77.6; p.z = 86; p.dentro = true; s.anda(p, p.puesto, 'En la oficina'); }); s.en(9.3 * HORA, () => { s.anda(p, L.entrada, 'Se va a casa'); s.en(2 * MIN, () => { p.dentro = false; p.hace = 'Fuera de horario'; }); }); }); } yield (d + 1) * DIA - s.t + 1; } }
+function* oficina(s) { const r = s.az('ofi'); for (;;) { const d = s.diaN; if (laborable(d)) { yield 7.7 * HORA; const l = s.gente.filter(p => p.equipo === 'Oficina'); s.coste.personas += l.length * 8 * 34; l.forEach(p => { s.en(r.entre(0, 12) * MIN, () => { p.x = 77.6; p.z = 86; p.dentro = true; s.anda(p, p.puesto, 'En la oficina'); }); s.en(9.3 * HORA, () => { s.anda(p, L.entrada, 'Se va a casa'); s.en(2 * MIN, () => { p.dentro = false; p.hace = 'Fuera de horario'; }); }); }); } yield (d + 1) * DIA - s.t + 1; } }
