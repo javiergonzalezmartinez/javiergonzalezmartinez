@@ -1,7 +1,7 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
 // Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica'];
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
@@ -62,6 +62,18 @@ test('cada puesto y cada tarea de IA tienen su versión en inglés', () => {
   a.equal(M.gradiente(.38, .11), 'Exposición mínima');
   a.equal(M.gradiente(.38, .11, 'en'), 'Minimal exposure');
   a.equal(M.gradiente(.70, .03, 'en'), 'Maximum exposure');
+});
+
+test('los consejos del MES salen en inglés, sin restos en español', () => {
+  const M = require('../docs/compensa-un-mes/motor.js');
+  const r = M.calcula(M.EJEMPLO), en = M.pasos(M.EJEMPLO, r, 'en');
+  a.ok(en.length >= 2);
+  a.ok(en.every(q => !/[áéíóúñ¿¡«]/.test(q)), en.join(' | '));
+  a.notDeepEqual(en, M.pasos(M.EJEMPLO, r));
+  a.equal(M.TEXTO_EN[r.veredicto][0], 'Yes, it pays off');
+  a.equal(M.TEXTO_EN[M.calcula({ ...M.EJEMPLO, vende: 'no' }).veredicto][0], 'Not yet');
+  a.equal(M.TEXTO_EN.depende[0], 'It depends on how you do it');
+  r.partes.forEach(p => a.ok(p.n_en, `${p.n} sin nombre en inglés`));
 });
 
 test('el CSV del cambio de formato sale en los dos idiomas', () => {
