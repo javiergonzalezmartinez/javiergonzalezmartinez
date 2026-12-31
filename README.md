@@ -34,13 +34,13 @@ Cinco fábricas ficticias de la entrada de mercancía al envío: planta en 3D, O
 
 ### ops-toolkit · ¿cómo se calcula esto, paso a paso y con fuente?
 
-<a href="https://javiergonzalezmartinez.github.io/ops-toolkit/pack/00_Indice.html"><img src="assets/ops-toolkit.png" alt="ops-toolkit: el índice de las 91 herramientas" width="100%"></a>
+<a href="https://javiergonzalezmartinez.github.io/ops-toolkit/"><img src="assets/ops-toolkit.png" alt="ops-toolkit: el índice de las 91 herramientas" width="100%"></a>
 
 91 calculadoras de fabricación, una página cada una: OEE y pérdidas, DOE, fiabilidad, colas, inventario, calidad, estadística, energía. Con datos de ejemplo, CSV y la fuente del método citada.
 
 *91 manufacturing calculators, one page each: OEE and losses, DOE, reliability, queueing, inventory, quality, statistics, energy. Example data, CSV export and the source of each method cited.*
 
-**[Índice de las 91](https://javiergonzalezmartinez.github.io/ops-toolkit/pack/00_Indice.html)** · [Coste hora y OEE](https://javiergonzalezmartinez.github.io/ops-toolkit/) · [Código](https://github.com/javiergonzalezmartinez/ops-toolkit)
+**[Índice de las 91](https://javiergonzalezmartinez.github.io/ops-toolkit/)** · [Coste hora y OEE](https://javiergonzalezmartinez.github.io/ops-toolkit/) · [Código](https://github.com/javiergonzalezmartinez/ops-toolkit)
 
 ### casa-sim · ¿cuánto cuesta la luz al año y qué pasa si cambio algo?
 
