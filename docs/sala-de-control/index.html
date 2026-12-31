@@ -7,6 +7,7 @@
 <meta name="description" content="Seis averías en una línea de pasteurizado. Mira ocho señales en directo y encuentra la causa antes de tirar demasiado producto.">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../comun.css">
+<script src="../idioma.js"></script>
 <style>
 /* Una sala de control se mira a oscuras: aquí solo hay tema oscuro. */
 :root{--campo:#0c1016;--sobre:#e9eef5;--acento:#56d4ea;--fondo:#0c1016;--papel:#171e28;--raya:#2b3644;--suave:#a5b2c2;--mal:#ff6b57;--aviso:#ffc531}
@@ -54,10 +55,10 @@
 </head>
 <body>
 <main class="banda campo"><div class="ancho">
-  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
-  <div class="arriba"><div><h1>Sala de control</h1><p class="entrada" id="estado" role="status"></p></div>
-  <div class="marcador"><div><span>Avería</span><b id="cual"></b></div><div><span>Sin resolver</span><b id="tiempo"></b></div><div><span>Producto perdido</span><b id="litros"></b></div></div></div>
-  <svg class="sinoptico" id="sinoptico" viewBox="0 0 1200 330" role="img" aria-label="Esquema de la línea: depósito, bomba, intercambiador, filtro y llenadora">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <div class="arriba"><div><h1><span lang="es">Sala de control</span><span lang="en">Control room</span></h1><p class="entrada" id="estado" role="status"></p></div>
+  <div class="marcador"><div><span lang="es">Avería</span><span lang="en">Fault</span><b id="cual"></b></div><div><span lang="es">Sin resolver</span><span lang="en">Unresolved</span><b id="tiempo"></b></div><div><span lang="es">Producto perdido</span><span lang="en">Product lost</span><b id="litros"></b></div></div></div>
+  <svg class="sinoptico" id="sinoptico" viewBox="0 0 1200 330" role="img" data-es-aria="Esquema de la línea: depósito, bomba, intercambiador, filtro y llenadora" data-en-aria="Line diagram: tank, pump, heat exchanger, filter and filler">
     <path class="tubo" d="M20 60H110V90M200 230H330M400 230H470V150H640M640 150H760V230H850M930 230H1040"/><path class="tubo" d="M560 20V90"/>
     <path class="agua" d="M20 60H110V90M200 230H330M400 230H470V150H640M640 150H760V230H850M930 230H1040"/><path class="agua vapor" d="M560 20V90"/>
     <rect class="eq" x="60" y="90" width="140" height="190" rx="10"/><rect id="lleno" x="66" y="150" width="128" height="124" fill="#2b8ca0"/>
@@ -66,32 +67,76 @@
     <path class="eq" d="M548 36l24 20v-20l-24 20z"/>
     <path class="eq" d="M850 190h80v60l-40 40-40-40z"/><path d="M862 210h56M862 225h56M862 240h56" stroke="#7489a1" stroke-width="4"/>
     <rect class="eq" x="1040" y="150" width="120" height="130" rx="6"/><path d="M1056 280v-46l8-14v-14h14v14l8 14v46zM1112 280v-46l8-14v-14h14v14l8 14v46z" fill="#56d4ea"/>
-    <text x="130" y="308" text-anchor="middle">Depósito</text><text x="365" y="292" text-anchor="middle">Bomba</text><text x="565" y="236" text-anchor="middle">Intercambiador</text><text x="600" y="34">Vapor</text><text x="890" y="314" text-anchor="middle">Filtro</text><text x="1100" y="308" text-anchor="middle">Llenadora</text>
+    <text x="130" y="308" text-anchor="middle" id="e-lt"></text><text x="365" y="292" text-anchor="middle" id="e-ii"></text><text x="565" y="236" text-anchor="middle" id="e-t1"></text><text x="600" y="34" id="e-vt"></text><text x="890" y="314" text-anchor="middle" id="e-p1"></text><text x="1100" y="308" text-anchor="middle" id="e-t2"></text>
     <g id="valores"></g>
   </svg>
-  <div class="causas"><h2>¿Qué ha pasado?</h2><div class="rej" id="causas"></div></div>
+  <div class="causas"><h2><span lang="es">¿Qué ha pasado?</span><span lang="en">What happened?</span></h2><div class="rej" id="causas"></div></div>
   <div id="caja" class="caja" hidden tabindex="-1"></div>
   <div class="puesto"><div class="tend" id="tend"></div>
-  <div class="lado"><div class="alarmas" tabindex="0" aria-label="Alarmas"><h2>Alarmas</h2><div id="alarmas"></div></div><button class="boton claro" type="button" id="pausa">Pausar</button></div></div>
+  <div class="lado"><div class="alarmas" tabindex="0" data-es-aria="Alarmas" data-en-aria="Alarms"><h2><span lang="es">Alarmas</span><span lang="en">Alarms</span></h2><div id="alarmas"></div></div><button class="boton claro" type="button" id="pausa"></button></div></div>
 </div></main>
 <section class="banda papel"><div class="ancho" style="display:grid;gap:14px">
-  <h2>Cómo leerlo</h2>
-  <p>La primera alarma no siempre es la causa. Mira qué señales se mueven juntas y cuáles van al revés de lo que deberían: ahí suele estar la respuesta.</p>
-  <p class="nota">La línea y sus averías son inventadas y están simplificadas. Un segundo de reloj son diez de planta. Cada fallo al diagnosticar suma tres minutos de planta, lo que se tarda en ir, mirar y volver. El producto perdido se cuenta a 10 m³/h mientras dura la avería.</p>
+  <h2><span lang="es">Cómo leerlo</span><span lang="en">How to read it</span></h2>
+  <p><span lang="es">La primera alarma no siempre es la causa. Mira qué señales se mueven juntas y cuáles van al revés de lo que deberían: ahí suele estar la respuesta.</span><span lang="en">The first alarm is not always the cause. Look at which signals move together and which ones go the opposite way to what they should: that is usually where the answer is.</span></p>
+  <p class="nota"><span lang="es">La línea y sus averías son inventadas y están simplificadas. Un segundo de reloj son diez de planta. Cada fallo al diagnosticar suma tres minutos de planta, lo que se tarda en ir, mirar y volver. El producto perdido se cuenta a 10 m³/h mientras dura la avería.</span><span lang="en">The line and its faults are invented and simplified. One second on the clock is ten seconds on the plant. Every wrong diagnosis adds three minutes of plant time, the time it takes to walk over, look and come back. Product lost is counted at 10 m³/h for as long as the fault lasts.</span></p>
 </div></section>
-<footer><div class="ancho"><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/sala-de-control">Código</a><a href="../#contacto">Contacto</a></div></footer>
+<footer><div class="ancho"><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/sala-de-control"><span lang="es">Código</span><span lang="en">Source</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a></div></footer>
 <script src="motor.js"></script>
 <script>
 {
   const M = MOTOR, S = M.SENALES, $ = i => document.getElementById(i), RITMO = 10, LARGO = 300;
+  const I = window.IDIOMA || { cual: () => 'es', pon() {} };
+  const en = () => I.cual() === 'en';
+  const loc = () => (en() ? 'en-GB' : 'es-ES');
+  const TX = {
+    es: {
+      titulo: 'Sala de control',
+      desc: 'Seis averías en una línea de pasteurizado. Mira ocho señales en directo y encuentra la causa antes de tirar demasiado producto.',
+      calma: 'Todo normal, de momento. Vigila las señales.', algo: 'Algo va mal. Busca la causa, no el síntoma.',
+      sinPista: 'Todavía no ha saltado nada. Espera a tener una pista.',
+      noEra: n => `No era «${n}». Has perdido tres minutos.`, resuelto: n => `Resuelto: ${n}.`,
+      queSeHace: 'Qué se hace:', siguiente: 'Siguiente avería', parte: 'Ver el parte del turno',
+      parteTitulo: l => `Parte del turno: ${l} litros perdidos`,
+      mejor: 'Es tu mejor turno.', mejorAntes: t => `Tu mejor turno: ${t}.`,
+      fallos: n => `${n} ${n === 1 ? 'fallo' : 'fallos'}`, primera: 'a la primera',
+      otro: 'Otro turno', copiar: 'Copiar el resultado', copiado: 'Copiado', pausar: 'Pausar', seguir: 'Seguir',
+      copia: (t, l, f, url) => `Sala de control: seis averías, ${t} de parada, ${l} litros perdidos y ${f} ${f === 1 ? 'fallo' : 'fallos'}.\n${url}`,
+      litros: n => `${n} l`, nada: 'Ninguna.', alta: 'alta', baja: 'baja',
+      equipos: { lt: 'Depósito', ii: 'Bomba', t1: 'Intercambiador', vt: 'Vapor', p1: 'Filtro', t2: 'Llenadora' },
+    },
+    en: {
+      titulo: 'Control room',
+      desc: 'Six faults on a pasteurising line. Watch eight live signals and find the cause before too much product goes down the drain.',
+      calma: 'All normal, for now. Watch the signals.', algo: 'Something is wrong. Look for the cause, not the symptom.',
+      sinPista: 'Nothing has tripped yet. Wait until you have a clue.',
+      noEra: n => `It was not “${n}”. You lost three minutes.`, resuelto: n => `Solved: ${n}.`,
+      queSeHace: 'What you do:', siguiente: 'Next fault', parte: 'See the shift report',
+      parteTitulo: l => `Shift report: ${l} litres lost`,
+      mejor: 'That is your best shift.', mejorAntes: t => `Your best shift: ${t}.`,
+      fallos: n => `${n} wrong`, primera: 'first time',
+      otro: 'Another shift', copiar: 'Copy the result', copiado: 'Copied', pausar: 'Pause', seguir: 'Resume',
+      copia: (t, l, f, url) => `Control room: six faults, ${t} of downtime, ${l} litres lost and ${f} wrong ${f === 1 ? 'diagnosis' : 'diagnoses'}.\n${url}`,
+      litros: n => `${n} l`, nada: 'None.', alta: 'high', baja: 'low',
+      equipos: { lt: 'Tank', ii: 'Pump', t1: 'Heat exchanger', vt: 'Steam', p1: 'Filter', t2: 'Filler' },
+    },
+  };
+  const T = () => TX[en() ? 'en' : 'es'];
+  const nomAveria = k => (en() ? M.AVERIAS[k].en.n : M.AVERIAS[k].n);
+  const nomSenal = k => (en() ? S[k].en : S[k].n);
   const POS = { LT: [130, 190], II: [365, 172], P1: [796, 176], P2: [986, 200], FT: [262, 200], T1: [702, 122], VT: [480, 46], T2: [1100, 126] };
-  const num = (k, v) => v.toFixed(S[k].d || 0).replace('.', ',') + ' ' + S[k].u;
+  const num = (k, v) => v.toFixed(S[k].d || 0).replace('.', en() ? '.' : ',') + ' ' + S[k].u;
   const reloj = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   let orden, i, e, hist, multa, fallos, resuelta, pausa = false, partes, semilla;
 
   $('valores').innerHTML = Object.entries(POS).map(([k, [x, y]]) => `<g class="val" id="v-${k}"><rect x="${x - 50}" y="${y - 18}" width="100" height="30" rx="4"/><text x="${x}" y="${y + 4}" text-anchor="middle"></text></g>`).join('');
-  $('tend').innerHTML = Object.entries(S).map(([k, s]) => `<div id="t-${k}"><span>${s.n}</span><b></b><canvas></canvas></div>`).join('');
-  $('causas').innerHTML = Object.entries(M.AVERIAS).map(([k, a]) => `<button type="button" data-k="${k}">${a.n}</button>`).join('');
+  $('tend').innerHTML = Object.entries(S).map(([k]) => `<div id="t-${k}"><span></span><b></b><canvas></canvas></div>`).join('');
+  $('causas').innerHTML = Object.entries(M.AVERIAS).map(([k]) => `<button type="button" data-k="${k}"></button>`).join('');
+  function rotulos() {
+    for (const k in S) $('t-' + k).firstChild.textContent = nomSenal(k);
+    document.querySelectorAll('#causas button').forEach(b => { b.textContent = nomAveria(b.dataset.k); });
+    for (const [k, x] of [['lt', 'e-lt'], ['ii', 'e-ii'], ['t1', 'e-t1'], ['vt', 'e-vt'], ['p1', 'e-p1'], ['t2', 'e-t2']]) $(x).textContent = T().equipos[k];
+    $('pausa').textContent = pausa ? T().seguir : T().pausar;
+  }
 
   function turno() { semilla = Math.floor(Math.random() * 1e9); orden = M.turno(semilla); i = 0; partes = []; averia(); }
   function averia() {
@@ -99,7 +144,7 @@
     for (let t = -LARGO; t < 0; t += 2) for (const k in S) hist[k].push(S[k].v + (e.r() - .5) * 2 * S[k].r);
     $('caja').hidden = true;
     document.querySelectorAll('#causas button').forEach(b => { b.disabled = false; b.className = ''; });
-    $('estado').textContent = 'Todo normal, de momento. Vigila las señales.'; pinta(true);
+    $('estado').textContent = T().calma; pinta(true);
   }
   const perdido = () => Math.max(0, e.t - e.calma) + multa;
   function pinta(todo) {
@@ -110,9 +155,9 @@
     }
     const h = 1.78 * (e.ve.LT ?? 60); $('lleno').setAttribute('y', 274 - h); $('lleno').setAttribute('height', h);
     const p = perdido(), aviso = e.alarmas.length || p > 120;
-    $('cual').textContent = `${i + 1} de 6`; $('tiempo').textContent = aviso ? reloj(p) : '0:00'; $('litros').textContent = aviso ? Math.round(p * 10000 / 3600).toLocaleString('es-ES') + ' l' : '0 l';
-    if (e.alarmas.length && !resuelta && !fallos) $('estado').textContent = 'Algo va mal. Busca la causa, no el síntoma.';
-    if (todo || $('alarmas').childElementCount !== e.alarmas.length) $('alarmas').innerHTML = e.alarmas.map(a => `<p><time>${reloj(a.t)}</time>${S[a.k].n}, ${a.est === 'alto' ? 'alta' : 'baja'}</p>`).join('') || '<p id="nada">Ninguna.</p>';
+    $('cual').textContent = `${i + 1} ${en() ? 'of' : 'de'} 6`; $('tiempo').textContent = aviso ? reloj(p) : '0:00'; $('litros').textContent = aviso ? T().litros(Math.round(p * 10000 / 3600).toLocaleString(loc())) : '0 l';
+    if (e.alarmas.length && !resuelta && !fallos) $('estado').textContent = T().algo;
+    if (todo || $('alarmas').childElementCount !== e.alarmas.length) $('alarmas').innerHTML = e.alarmas.map(a => `<p><time>${reloj(a.t)}</time>${nomSenal(a.k)}, ${a.est === 'alto' ? T().alta : T().baja}</p>`).join('') || `<p id="nada">${T().nada}</p>`;
   }
   function traza(c, k, mal) {
     const w = c.clientWidth, h = c.clientHeight, dp = devicePixelRatio || 1; if (!w) return;
@@ -124,25 +169,38 @@
   }
   $('causas').addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b || resuelta) return;
-    if (!e.alarmas.length) { $('estado').textContent = 'Todavía no ha saltado nada. Espera a tener una pista.'; return; }
-    if (b.dataset.k !== e.averia) { fallos++; multa += 180; b.disabled = true; b.className = 'no'; $('estado').textContent = `No era «${b.textContent.toLowerCase()}». Has perdido tres minutos.`; return pinta(); }
+    if (!e.alarmas.length) { $('estado').textContent = T().sinPista; return; }
+    if (b.dataset.k !== e.averia) { fallos++; multa += 180; b.disabled = true; b.className = 'no'; $('estado').textContent = T().noEra(nomAveria(b.dataset.k).toLowerCase()); return pinta(); }
     resuelta = true; b.className = 'bien'; document.querySelectorAll('#causas button').forEach(x => { x.disabled = true; });
-    const a = M.AVERIAS[e.averia], p = perdido(); partes.push({ n: a.n, p, fallos });
-    $('estado').textContent = `Resuelto: ${a.n.toLowerCase()}.`;
+    const a = M.AVERIAS[e.averia], p = perdido(); partes.push({ n: a.n, nen: a.en.n, p, fallos });
+    $('estado').textContent = T().resuelto(nomAveria(e.averia).toLowerCase());
     const fin = i === 5, c = $('caja'); c.className = 'caja ok';
-    c.innerHTML = `<h2>${a.n}</h2><p>${a.porque}</p><p><b>Qué se hace:</b> ${a.accion}</p><div class="fila"><button class="boton" type="button" id="sigue">${fin ? 'Ver el parte del turno' : 'Siguiente avería'}</button></div>`;
+    const A = en() ? a.en : a;
+    c.innerHTML = `<h2>${A.n}</h2><p>${A.porque}</p><p><b>${T().queSeHace}</b> ${A.accion}</p><div class="fila"><button class="boton" type="button" id="sigue">${fin ? T().parte : T().siguiente}</button></div>`;
     c.hidden = false; pinta(); $('sigue').focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
     $('sigue').onclick = () => { if (!fin) { i++; averia(); scrollTo(0, 0); } else parte(); };
   });
   function parte() {
-    const p = partes.reduce((s, x) => s + x.p, 0), f = partes.reduce((s, x) => s + x.fallos, 0), l = Math.round(p * 10000 / 3600).toLocaleString('es-ES'), c = $('caja');
+    const p = partes.reduce((s, x) => s + x.p, 0), f = partes.reduce((s, x) => s + x.fallos, 0), l = Math.round(p * 10000 / 3600).toLocaleString(loc()), c = $('caja');
     let mejor = null; try { mejor = +localStorage.getItem('sala-mejor') || null; if (!mejor || p < mejor) localStorage.setItem('sala-mejor', p); } catch { /* sin récord */ }
     c.className = 'caja fin';
-    c.innerHTML = `<h2>Parte del turno: ${l} litros perdidos</h2><p>${M.resumenParte(partes)} ${mejor ? (p < mejor ? 'Es tu mejor turno.' : `Tu mejor turno: ${reloj(mejor)}.`) : ''}</p><table><tbody>${partes.map(x => `<tr><td>${x.n}</td><td class="num">${reloj(x.p)}</td><td class="num">${x.fallos ? `${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'}` : 'a la primera'}</td></tr>`).join('')}</tbody></table><div class="fila"><button class="boton" type="button" id="otro">Otro turno</button><button class="boton claro" type="button" id="copia">Copiar el resultado</button><span id="dicho" role="status"></span></div>`;
+    c.innerHTML = `<h2>${T().parteTitulo(l)}</h2><p>${M.resumenParte(partes, I.cual())} ${mejor ? (p < mejor ? T().mejor : T().mejorAntes(reloj(mejor))) : ''}</p><table><tbody>${partes.map(x => `<tr><td>${en() ? x.nen : x.n}</td><td class="num">${reloj(x.p)}</td><td class="num">${x.fallos ? T().fallos(x.fallos) : T().primera}</td></tr>`).join('')}</tbody></table><div class="fila"><button class="boton" type="button" id="otro">${T().otro}</button><button class="boton claro" type="button" id="copia">${T().copiar}</button><span id="dicho" role="status"></span></div>`;
     $('otro').onclick = () => { turno(); scrollTo(0, 0); };
-    $('copia').onclick = async () => { const t = `Sala de control: seis averías, ${reloj(p)} de parada, ${l} litros perdidos y ${f} ${f === 1 ? 'fallo' : 'fallos'}.\n${location.href}`; try { await navigator.clipboard.writeText(t); $('dicho').textContent = 'Copiado'; } catch { $('dicho').textContent = t; } };
+    $('copia').onclick = async () => { const t = T().copia(reloj(p), l, f, location.href); try { await navigator.clipboard.writeText(t); $('dicho').textContent = T().copiado; } catch { $('dicho').textContent = t; } };
   }
-  $('pausa').addEventListener('click', () => { pausa = !pausa; $('pausa').textContent = pausa ? 'Seguir' : 'Pausar'; $('sinoptico').classList.toggle('quieto', pausa); });
+  $('pausa').addEventListener('click', () => { pausa = !pausa; $('pausa').textContent = pausa ? T().seguir : T().pausar; $('sinoptico').classList.toggle('quieto', pausa); });
+
+  document.addEventListener('idioma', () => {
+    document.title = T().titulo;
+    const m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', T().desc);
+    rotulos(); pinta(true);
+    if (resuelta && $('sigue')) { const a = M.AVERIAS[e.averia], A = en() ? a.en : a; const c = $('caja'); const fin = i === 5;
+      c.innerHTML = `<h2>${A.n}</h2><p>${A.porque}</p><p><b>${T().queSeHace}</b> ${A.accion}</p><div class="fila"><button class="boton" type="button" id="sigue">${fin ? T().parte : T().siguiente}</button></div>`;
+      $('sigue').onclick = () => { if (!fin) { i++; averia(); scrollTo(0, 0); } else parte(); };
+    }
+  });
+  document.title = T().titulo;
+  rotulos();
   turno();
   setInterval(() => {
     if (pausa || resuelta || document.hidden) return;

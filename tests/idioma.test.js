@@ -1,7 +1,7 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
 // Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote'];
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote', 'sala-de-control'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
@@ -35,7 +35,7 @@ test('el CSS enseña un solo idioma y hay botón para cambiar', () => {
 for (const p of PAGINAS) {
   test(`${p}: español por defecto, botón de idioma y las dos versiones escritas`, () => {
     const h = lee(p);
-    a.match(h, /<html lang="es">/);
+    a.match(h, /<html lang="es"[ >]/);
     a.match(h, /<button type="button" id="idioma">English<\/button>/);
     a.match(h, /<script src="\.\.\/idioma\.js"><\/script>/);
     const es = (h.match(/<span lang="es">/g) || []).length, en = (h.match(/<span lang="en">/g) || []).length;
@@ -82,6 +82,14 @@ test('la nota del resto del lote sale en inglés', () => {
   a.match(M.registro(c, g.id, 'papel').nota, /^Se añaden 40 kg de resto de G-/);
   a.match(M.registro(c, g.id, 'papel', 'en').nota, /^Adds 40 kg of leftover from G-/);
   a.equal(M.MATERIALES_EN.length, M.MATERIALES.length);
+});
+
+test('las averías y las señales de la sala de control están en los dos idiomas', () => {
+  const M = require('../docs/sala-de-control/motor.js');
+  Object.values(M.SENALES).forEach(s => a.ok(s.en, `${s.n} sin inglés`));
+  Object.values(M.AVERIAS).forEach(x => { a.ok(x.en && x.en.n && x.en.porque && x.en.accion, `${x.n} sin inglés`); a.ok(!/[áéíóúñ¿«]/.test(x.en.porque + x.en.accion)); });
+  a.equal(M.resumenParte(Array.from({ length: 6 }, () => ({ fallos: 0 }))), 'Seis de seis a la primera.');
+  a.equal(M.resumenParte(Array.from({ length: 6 }, () => ({ fallos: 0 })), 'en'), 'Six out of six first time.');
 });
 
 test('el CSV del cambio de formato sale en los dos idiomas', () => {
