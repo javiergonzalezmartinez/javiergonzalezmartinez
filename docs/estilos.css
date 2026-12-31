@@ -104,6 +104,15 @@ nav button{background:none;border:0;padding:0;font:inherit;font-weight:600;curso
 .entrada{margin-top:14px;font-size:19px;color:var(--suave)}
 .proy + .entrada{margin-top:clamp(34px,5vw,64px)}
 
+/* Trayectoria */
+.camino{list-style:none;margin:34px 0 0;padding:0}
+.camino li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,4fr) minmax(0,6fr);gap:6px 32px;padding-block:18px;border-top:1px solid var(--raya)}
+.camino h3{font-size:26px}
+.camino p,.saber p{color:var(--suave)}
+.anos{font:700 26px/1.05 "Barlow Condensed",sans-serif;color:var(--enlace)}
+.saber{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;padding-top:28px;border-top:2px solid var(--tinta)}
+.saber h3{font-size:26px;margin-bottom:8px}
+
 /* Método y contacto */
 dl{margin:34px 0 0;display:grid;gap:0}
 dl div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 40px;padding-block:20px;border-top:1px solid var(--raya)}
@@ -116,7 +125,7 @@ dd{margin:0;max-width:64ch;color:var(--suave)}
 footer{background:var(--hondo);color:var(--claro);padding:24px max(5vw,16px);font-size:15px}
 
 @media(max-width:860px){
-  .puertas,.tres{grid-template-columns:minmax(0,1fr)}
+  .puertas,.tres,.saber{grid-template-columns:minmax(0,1fr)}
   .proy{grid-template-columns:minmax(0,1fr)}
   .proy:nth-of-type(even) .foto{order:0}
 }
@@ -136,6 +145,7 @@ footer{background:var(--hondo);color:var(--claro);padding:24px max(5vw,16px);fon
   .linea button{padding:0 12px}
   .parte{margin-top:16px;padding-block:14px}
   .parte p{font-size:17px}
+  .camino li{grid-template-columns:minmax(0,1fr)}
   dl div{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
