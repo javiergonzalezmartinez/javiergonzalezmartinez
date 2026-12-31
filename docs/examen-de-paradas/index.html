@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu Excel, a examen</title>
+<meta name="description" content="Sube el registro de paradas y mira cuánto se pierde, por qué y qué atacar primero. El fichero no sale de tu navegador.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<style>
+:root{--campo:#1f45a8;--sobre:#fff;--acento:light-dark(#1f45a8,#a9c1ff)}
+.cabeza{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px 48px;align-items:end}
+.suelta{display:grid;gap:10px;padding:18px;border:2px dashed #a9c1ff;border-radius:8px}
+.suelta.encima{background:#17357f}
+.suelta label{display:flex;align-items:center;justify-content:center;min-height:48px;background:#fff;color:#1f45a8;border-radius:6px;cursor:pointer}
+.suelta input{position:absolute;width:1px;min-height:1px;height:1px;opacity:0;padding:0}
+.suelta input:focus-visible+label{outline:3px solid #fff;outline-offset:3px}
+.pareto{margin-top:30px;display:grid;gap:7px}
+.pareto h2{margin-bottom:8px;max-width:24em}
+.pareto div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 8.5em;gap:14px;align-items:center;min-height:32px}
+.pareto i{display:block;height:28px;background:#8fabf2;border-radius:2px;min-width:2px}
+.pareto .top i{background:#ffc531}.pareto .top{font-weight:600}.pareto .mudo i{background:repeating-linear-gradient(45deg,#fff 0 4px,#6d8ade 4px 8px)}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px}
+.cifras div{display:grid;gap:4px;align-content:start}
+.consejos{display:grid;gap:0;margin-top:20px;counter-reset:c;list-style:none;padding:0}
+.consejos li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:6px 32px;padding-block:18px;border-top:1px solid var(--raya)}
+.consejos h3{font-size:27px}
+.examen{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 48px}
+.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 20px;margin-top:20px}
+.ajustes label{display:grid;gap:6px;font-size:15px;align-content:end}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+.sem{display:flex;align-items:end;gap:6px;height:190px;margin-top:20px}
+.sem div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:14px;gap:4px;max-width:90px}
+.sem i{display:block;background:var(--acento);border-radius:2px 2px 0 0;min-height:2px}
+.error{background:#ffc531;color:#14203f;padding:12px 16px;border-radius:6px;margin-top:16px;font-weight:600}
+@media(max-width:800px){.cabeza,.examen,.dos,.consejos li{grid-template-columns:minmax(0,1fr)}.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.pareto div{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:6px}.pareto i{grid-row:2;grid-column:1/-1;height:16px}.pareto .num{grid-row:1;grid-column:2}}
+</style>
+</head>
+<body>
+<header class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
+  <div class="cabeza"><div><h1>Tu Excel, a examen</h1><p class="entrada">Trae el registro de paradas de tu planta y te digo cuánto se pierde, por qué y qué atacar primero.</p></div>
+  <div class="suelta no-imprimir" id="suelta"><input type="file" id="fichero" accept=".xlsx,.csv,.txt,.tsv"><label for="fichero">Elegir mi fichero</label><p style="font-size:15px">Excel (.xlsx) o CSV. Se lee en tu navegador y no se envía a ningún sitio.</p></div></div>
+  <p class="error" id="error" role="alert" hidden></p>
+  <div class="pareto" id="pareto"></div>
+</div></header>
+<main>
+<section class="banda"><div class="ancho">
+  <div class="cifras" id="cifras"></div>
+  <h2 style="margin-top:clamp(36px,5vw,60px)">Qué haría yo el lunes</h2>
+  <ol class="consejos" id="consejos"></ol>
+  <div class="fila no-imprimir" style="margin-top:14px"><button class="boton" id="imprimir" type="button">Imprimir o guardar en PDF</button><button class="boton claro" id="plantilla" type="button">Descargar la plantilla</button></div>
+</div></section>
+<section class="banda papel"><div class="ancho examen">
+  <div><h2>Nota del registro</h2><p class="cifra" id="nota" style="margin-top:14px"></p></div>
+  <div><p id="motivoNota"></p><div class="scroll" style="margin-top:14px"><table><tbody id="fallos"></tbody></table></div></div>
+</div></section>
+<section class="banda"><div class="ancho dos">
+  <div><h2>Por máquina</h2><div class="scroll" style="margin-top:14px"><table><thead><tr><th>Máquina</th><th class="num">Horas</th><th class="num">Veces</th><th class="num">Media</th></tr></thead><tbody id="maquinas"></tbody></table></div></div>
+  <div><h2>Semana a semana</h2><div class="sem" id="semanas"></div><p class="nota" style="margin-top:10px">Horas paradas en cada semana, por el lunes en que empieza.</p></div>
+</div></section>
+<section class="banda papel no-imprimir"><div class="ancho">
+  <h2>Tus datos</h2>
+  <p class="entrada">Con las piezas y el ritmo calculo el OEE. Sin ellos solo se puede saber la disponibilidad.</p>
+  <div class="ajustes" id="ajustes">
+    <label>Horas planificadas al día, por máquina<input id="horas" type="number" min="1" max="24" step="0.5" value="16"></label>
+    <label>Lo que cuesta una hora parada (€)<input id="coste" type="number" min="0" step="10" value="180"></label>
+    <label>Piezas hechas en el periodo<input id="piezas" type="number" min="0" value="1650000"></label>
+    <label>De ellas, malas<input id="malas" type="number" min="0" value="26000"></label>
+    <label>Ritmo ideal, piezas por hora y máquina<input id="ritmo" type="number" min="0" value="2400"></label>
+  </div>
+  <h3 style="margin-top:34px">Qué hay en cada columna</h3>
+  <p class="nota" style="margin-top:6px">Lo he deducido de los títulos. Cámbialo si me he equivocado.</p>
+  <div class="ajustes" id="columnas"></div>
+  <p class="nota" style="margin-top:24px">Disponibilidad = tiempo en marcha / tiempo planificado. Rendimiento = piezas / (tiempo en marcha × ritmo ideal). Calidad = piezas buenas / piezas. OEE = los tres multiplicados. El tiempo planificado son las horas al día por las máquinas y los días que aparecen en el fichero.</p>
+</div></section>
+</main>
+<footer><div class="ancho"><span>¿Quieres que lo miremos juntos? <a href="mailto:proyectos@e2building.com">proyectos@e2building.com</a></span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/examen-de-paradas">Código</a></div></footer>
+<script src="lector.js"></script>
+<script src="motor.js"></script>
+<script>
+{
+  const M = MOTOR, $ = i => document.getElementById(i);
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const es = (n, d = 0) => n.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' });
+  const pc = x => es(x * 100, 1) + ' %', h = m => es(m / 60, m < 6000 ? 1 : 0);
+  const NOM = { fecha: 'Fecha', maquina: 'Máquina', motivo: 'Motivo', minutos: 'Minutos', inicio: 'Hora de inicio', fin: 'Hora de fin' };
+  let filas = M.ejemplo(), col = M.columnas(filas[0]), propio = '';
+  const val = i => Math.max(0, +$(i).value || 0);
+
+  function pinta() {
+    const op = { horas: val('horas') || 16, coste: val('coste'), piezas: val('piezas'), malas: val('malas'), ritmo: val('ritmo') };
+    const a = M.analiza(filas.slice(1), col, op);
+    $('error').hidden = !!a;
+    if (!a) { $('error').textContent = 'No encuentro ninguna duración. Dime abajo qué columna tiene los minutos, o la hora de inicio y la de fin.'; return; }
+    const tres = a.motivos.filter(m => m.nom !== 'Sin motivo claro').slice(0, 3).map(m => m.nom), max = a.motivos[0].min;
+    const suma3 = a.motivos.filter(m => tres.includes(m.nom)).reduce((s, m) => s + m.min, 0);
+    $('pareto').innerHTML = `<h2>${propio ? '' : 'Ejemplo: '}${propio ? 'T' : 't'}res motivos se llevan ${h(suma3)} de las ${h(a.total)} horas paradas</h2>` + a.motivos.slice(0, 9).map(m => `<div class="${tres.includes(m.nom) ? 'top' : m.nom === 'Sin motivo claro' ? 'mudo' : ''}"><span>${esc(m.nom)}</span><i style="width:${m.min / max * 100}%"></i><span class="num">${h(m.min)} h, ${m.veces} ${m.veces === 1 ? 'vez' : 'veces'}</span></div>`).join('') + (a.motivos.length > 9 ? `<p>Y ${a.motivos.length - 9} motivos más.</p>` : '');
+    if (tres.length < 3) $('pareto').querySelector('h2').textContent = `${h(a.total)} horas paradas`;
+    const c = (t, v, x) => `<div><span class="nota">${t}</span><b class="cifra">${v}</b><span>${x}</span></div>`;
+    const mal = a.disp <= 0 || (a.rend !== null && a.rend > 1.001);
+    $('cifras').innerHTML = (a.oee === null ? c('OEE', '?', 'Faltan las piezas y el ritmo ideal') : c('OEE', pc(a.oee), a.rend > 1.001 ? 'El rendimiento pasa del 100 %: revisa el ritmo ideal' : 'Disponibilidad por rendimiento por calidad')) + c('Disponibilidad', a.disp > 0 ? pc(a.disp) : '?', a.disp > 0 ? `${h(a.total)} h paradas de ${h(a.plan)} planificadas` : 'Hay más paradas que horas planificadas: revisa las horas al día') + c('Rendimiento', a.rend === null ? '?' : pc(a.rend), a.cal === null ? 'Sin datos' : `Calidad: ${pc(a.cal)}`) + c('Coste de lo parado', op.coste ? es(a.total / 60 * op.coste) + ' €' : '?', `En ${a.dias || '?'} días de registro`);
+    $('consejos').innerHTML = M.consejos(a, op).map(([t, x]) => `<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('');
+    $('nota').textContent = es(a.nota, 1) + ' / 10';
+    const f = [['Sin duración (no cuentan)', a.malas.sinDuracion], ['Sin motivo', a.malas.sinMotivo], ['Con un motivo que no dice nada («otros», «varios»)', a.malas.vago], ['Sin fecha válida', a.malas.sinFecha], ['Repetidas (cuentan una vez)', a.malas.repetidas], ['De más de ocho horas', a.malas.larga]].filter(x => x[1]);
+    $('motivoNota').textContent = `${es(a.filas)} paradas en el fichero, ${es(a.n)} aprovechables. ${f.length ? 'Esto es lo que baja la nota:' : 'Está limpio: ni huecos, ni repetidas, ni motivos vagos.'}`;
+    $('fallos').innerHTML = f.map(([t, n]) => `<tr><td>${t}</td><td class="num">${n}</td></tr>`).join('');
+    $('maquinas').innerHTML = a.maquinas.slice(0, 15).map(m => `<tr><td>${esc(m.nom)}</td><td class="num">${h(m.min)}</td><td class="num">${m.veces}</td><td class="num">${es(m.media)} min</td></tr>`).join('');
+    const sm = a.semanas.slice(-12), mx = Math.max(1, ...sm.map(x => x[1]));
+    $('semanas').innerHTML = sm.length ? sm.map(([l, m]) => { const d = new Date(l * 864e5); return `<div><b>${h(m)}</b><i style="height:${m / mx * 72}%"></i><span>${d.getUTCDate()}/${d.getUTCMonth() + 1}</span></div>`; }).join('') : '<p>No hay fechas que entienda.</p>';
+  }
+  function selectores() {
+    $('columnas').innerHTML = Object.keys(NOM).map(k => `<label>${NOM[k]}<select id="col-${k}"><option value="-1">No está</option>${filas[0].map((c, i) => `<option value="${i}" ${col[k] === i ? 'selected' : ''}>${esc(c || 'Columna ' + (i + 1))}</option>`).join('')}</select></label>`).join('');
+  }
+  async function carga(f) {
+    if (!f) return;
+    try {
+      if (/\.xls$/i.test(f.name)) throw new Error('Ese es el formato antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.');
+      let t;
+      if (/\.xlsx$/i.test(f.name)) t = await LECTOR.xlsx(await f.arrayBuffer());
+      else { const b = await f.arrayBuffer(); let s = new TextDecoder().decode(b); if (s.includes('\uFFFD')) s = new TextDecoder('windows-1252').decode(b); t = LECTOR.csv(s); }
+      // La cabecera es la primera fila que se parece a una: así no estorban los títulos de arriba.
+      let i = t.slice(0, 15).findIndex(r => Object.values(M.columnas(r)).filter(x => x >= 0).length >= 2); if (i < 0) i = 0;
+      if (t.length - i < 2) throw new Error('El fichero no tiene filas de datos.');
+      filas = t.slice(i); col = M.columnas(filas[0]); propio = f.name;
+      ['piezas', 'malas', 'ritmo'].forEach(x => { $(x).value = ''; });
+      $('error').hidden = true; selectores(); pinta();
+    } catch (e) { $('error').hidden = false; $('error').textContent = e.message || 'No he podido leer ese fichero.'; }
+  }
+  $('fichero').addEventListener('change', e => { carga(e.target.files[0]); e.target.value = ''; });
+  for (const t of ['dragenter', 'dragover', 'dragleave', 'drop']) $('suelta').addEventListener(t, e => { e.preventDefault(); $('suelta').classList.toggle('encima', t === 'dragenter' || t === 'dragover'); if (t === 'drop') carga(e.dataTransfer.files[0]); });
+  $('ajustes').addEventListener('input', pinta);
+  $('columnas').addEventListener('change', e => { col[e.target.id.slice(4)] = +e.target.value; pinta(); });
+  $('imprimir').addEventListener('click', () => print());
+  $('plantilla').addEventListener('click', () => { const u = URL.createObjectURL(new Blob(['\uFEFF' + M.ejemplo().slice(0, 6).map(f => f.join(';')).join('\r\n')], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'plantilla-paradas.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+  selectores(); pinta();
+}
+</script>
+</body>
+</html>

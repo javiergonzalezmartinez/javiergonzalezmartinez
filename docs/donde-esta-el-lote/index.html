@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde está el lote?</title>
+<meta name="description" content="Una materia prima sale mala. Encuentra en qué lotes acabó y qué clientes los tienen, con papel, con Excel o con MES.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<style>
+:root{--campo:#8f1d4f;--sobre:#fff;--acento:light-dark(#8f1d4f,#ff9cc4)}
+.cabeza{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 48px;align-items:end}
+.alerta{background:#ffe14d;color:#2b0a18;padding:14px 18px;border-radius:6px;font-weight:600}
+.metodos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.metodos button{display:grid;gap:2px;padding:12px 14px;border:2px solid #e59cbd;border-radius:6px;background:none;color:#fff;text-align:left}
+.metodos button[aria-pressed=true]{background:#fff;color:#7b1643;border-color:#fff}
+.metodos b{font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.metodos span{font-size:15px}
+.mesa{display:grid;grid-template-columns:minmax(0,8fr) minmax(260px,4fr);gap:28px;align-items:start}
+.arbol{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(16px,5vw,72px)}
+.arbol svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arbol path{fill:none;stroke:light-dark(#8a93a8,#7c869d);stroke-width:2}
+.arbol path.mal{stroke:var(--mal);stroke-width:3}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:7px;position:relative}
+.col h2{font-size:clamp(15px,1.7vw,20px);min-height:2.2em;display:flex;align-items:end}
+.col .hueco{display:flex;flex-direction:column;justify-content:space-around;gap:7px;flex:1}
+.ficha{min-height:44px;width:100%;padding:3px 8px;border:2px solid var(--raya);border-radius:5px;background:var(--fondo);font-weight:600;font-size:clamp(13px,1.5vw,16px);line-height:1.15;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ficha{white-space:nowrap}.arbol .col:last-child .ficha{white-space:normal}.ficha small{font-size:13px;font-weight:400;color:var(--suave)}
+button.ficha:hover{border-color:var(--tinta)}
+.ficha.visto{border-color:light-dark(#8a93a8,#7c869d);background:var(--papel)}
+.ficha.actual{outline:3px solid var(--acento)}
+.ficha.bloq{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.ficha.origen,.ficha.mal{border-color:var(--mal);color:var(--mal)}
+.ficha.origen{background:#ffe14d;color:#2b0a18}
+.ficha.bloq.mal{background:var(--mal);color:var(--fondo)}
+.panel{background:var(--papel);border-radius:8px;padding:20px;display:grid;gap:14px;position:sticky;top:12px}
+.hoja{background:light-dark(#fff,#0d1017);border:1px solid var(--raya);padding:16px;min-height:178px;display:grid;gap:8px;align-content:start}
+.papel-si .hoja{background:#fbf6e6;color:#2b2a25;border-color:#d9cfae}
+.papel-si .hoja .mano{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#1c3f94}
+.hoja dl{margin:0;display:grid;grid-template-columns:auto auto;gap:4px 14px;justify-content:start}
+.hoja dt{opacity:.75}.hoja dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.tiempo{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tiempo b{font:700 40px/1 "Barlow Condensed",sans-serif}
+.fin:focus{outline:none}
+.fin{display:grid;gap:14px;margin-top:28px;padding:24px;border-radius:8px;background:var(--papel);border-top:6px solid var(--mal)}
+.fin.ok{border-top-color:var(--bien)}
+.barras{display:grid;gap:12px;margin-top:22px}
+.barras div{display:grid;grid-template-columns:7em minmax(0,1fr) minmax(0,15em);gap:14px;align-items:center}
+.barras i{display:block;height:26px;background:var(--acento);border-radius:3px;min-width:3px}
+@media(max-width:860px){.cabeza,.mesa{grid-template-columns:minmax(0,1fr)}.panel{order:-1;top:0;z-index:2;padding:12px 14px;gap:8px;border-radius:0 0 8px 8px;box-shadow:0 6px 0 var(--fondo)}.panel .boton{min-height:44px}.hoja{min-height:138px;padding:10px 12px;font-size:16px}.tiempo b{font-size:28px}.metodos span{font-size:13px}.metodos button{padding:10px}.metodos b{font-size:20px}.arbol{gap:0 14px}.ficha{padding:2px 5px}.ficha small{display:none}.barras div{grid-template-columns:4em minmax(0,1fr)}.barras span:last-child{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
+  <div class="cabeza"><div><h1>¿Dónde está el lote?</h1><p class="entrada">Una materia prima ha salido mala. Encuentra qué producto la lleva y bloquéalo antes de que llegue a un paciente.</p></div>
+  <p class="alerta" id="alerta" role="status"></p></div>
+  <div class="metodos" id="metodos" role="group" aria-label="Con qué buscas">
+    <button type="button" data-m="papel"><b>Papel</b><span>12 min por guía</span></button>
+    <button type="button" data-m="excel"><b>Excel</b><span>3 min por fila</span></button>
+    <button type="button" data-m="mes"><b>MES</b><span>Una consulta</span></button>
+  </div>
+</div></header>
+<main>
+<section class="banda"><div class="ancho">
+  <div class="mesa">
+    <div class="arbol" id="arbol"></div>
+    <aside class="panel" id="panel">
+      <div class="tiempo"><span>Tiempo gastado</span><b id="reloj"></b></div>
+      <div class="hoja" id="hoja" aria-live="polite"></div>
+      <button class="boton claro" id="bloquear" type="button" hidden></button>
+      <button class="boton" id="cerrar" type="button">Cerrar la retirada</button>
+      <p class="nota" id="cuenta"></p>
+    </aside>
+  </div>
+  <div class="fin" id="fin" hidden tabindex="-1"></div>
+</div></section>
+<section class="banda papel"><div class="ancho">
+  <h2>El mismo lote, tres maneras de buscarlo</h2>
+  <p class="entrada">Tiempo de revisar los 8 graneles y los 12 lotes terminados, o de pedirle la genealogía al sistema.</p>
+  <div class="barras">
+    <div><b>Papel</b><i style="width:100%"></i><span>4 h, y la letra de cada cual</span></div>
+    <div><b>Excel</b><i style="width:25%"></i><span>1 h, si nadie tecleó mal</span></div>
+    <div><b>MES</b><i style="width:.83%"></i><span>2 min, si se registró todo</span></div>
+  </div>
+  <p class="nota" style="margin-top:20px">La planta, los lotes y los clientes son inventados. Los tiempos (12, 3 y 2 minutos) son supuestos para comparar, no medidas. Un MES tampoco adivina: si el resto de un lote se añade sin registrarlo, la genealogía sale limpia y es falsa.</p>
+</div></section>
+</main>
+<footer><div class="ancho"><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/donde-esta-el-lote">Código</a><a href="../#contacto">Contacto</a></div></footer>
+<script src="motor.js"></script>
+<script>
+{
+  const M = MOTOR, $ = i => document.getElementById(i);
+  let caso, metodo = 'papel', vistos, bloqueados, minutos, actual, cerrado, semilla = Math.floor(Math.random() * 1e6);
+  const boton = id => document.querySelector(`[data-id="${id}"]`);
+
+  function empieza(nuevo) {
+    if (nuevo) semilla = Math.floor(Math.random() * 1e6);
+    caso = M.genera(semilla); vistos = new Set(); bloqueados = new Set(); minutos = 0; actual = null; cerrado = false;
+    $('alerta').textContent = `Aviso del proveedor: el lote ${caso.malo.id} de ${caso.malo.material.toLowerCase()} lleva partículas de metal.`;
+    if (metodo === 'mes') { minutos = 2; [...caso.granel, ...caso.terminado].forEach(x => vistos.add(x.id)); }
+    $('fin').hidden = true; pinta();
+  }
+  function enlaces() {
+    const l = [];
+    caso.granel.forEach(g => { if (vistos.has(g.id)) { const r = M.registro(caso, g.id, metodo); r.mp.forEach(m => l.push([m, g.id])); if (g.resto) l.push([g.resto, g.id, 1]); } });
+    caso.terminado.forEach(p => { if (vistos.has(p.id)) { p.granel.forEach(g => l.push([g, p.id])); p.clientes.forEach(c => l.push([p.id, c])); } });
+    return l;
+  }
+  function pinta() {
+    const f = M.afectados(caso), ver = cerrado || metodo === 'mes';
+    const mal = id => ver && (f.granel.has(id) || f.terminado.has(id) || f.clientes.has(id));
+    const cl = id => `ficha ${vistos.has(id) ? 'visto' : ''} ${id === actual ? 'actual' : ''} ${bloqueados.has(id) ? 'bloq' : ''} ${mal(id) ? 'mal' : ''}`;
+    const foco = document.activeElement?.dataset?.id;
+    $('arbol').innerHTML = `<svg aria-hidden="true"></svg>
+      <div class="col"><h2>Materia prima</h2><div class="hueco">${caso.mp.map(m => `<div class="ficha ${m.id === caso.malo.id ? 'origen' : ''}" data-id="${m.id}">${m.id}<small>${m.material.replace("Principio activo","Activo")}</small></div>`).join('')}</div></div>
+      <div class="col"><h2>Granel</h2><div class="hueco">${caso.granel.map(g => `<button type="button" class="${cl(g.id)}" data-id="${g.id}">${g.id}</button>`).join('')}</div></div>
+      <div class="col"><h2>Terminado</h2><div class="hueco">${caso.terminado.map(g => `<button type="button" class="${cl(g.id)}" data-id="${g.id}">${g.id}${bloqueados.has(g.id) ? '<small style="color:inherit">bloqueado</small>' : ''}</button>`).join('')}</div></div>
+      <div class="col"><h2>Cliente</h2><div class="hueco">${caso.clientes.map(c => `<div class="${cl(c)}" data-id="${c}">${c}</div>`).join('')}</div></div>`;
+    if (foco) boton(foco)?.focus({ preventScroll: true });
+    lineas(); hoja();
+    $('reloj').textContent = M.reloj(minutos);
+    $('cuenta').textContent = `${bloqueados.size} de 12 lotes bloqueados. ${metodo === 'mes' ? 'En rojo, lo que dice la genealogía.' : `Has abierto ${vistos.size} de 20 registros.`}`;
+    $('cerrar').textContent = cerrado ? 'Otro caso' : 'Cerrar la retirada';
+    $('panel').classList.toggle('papel-si', metodo === 'papel');
+    document.querySelectorAll('#metodos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === metodo));
+  }
+  function lineas() {
+    const s = $('arbol').querySelector('svg'), o = $('arbol').getBoundingClientRect(), f = M.afectados(caso);
+    const sucio = id => id === caso.malo.id || f.granel.has(id) || f.terminado.has(id) || f.clientes.has(id);
+    s.innerHTML = enlaces().map(([x, y, resto]) => {
+      const p = boton(x)?.getBoundingClientRect(), q = boton(y)?.getBoundingClientRect(); if (!p || !q) return '';
+      const x1 = p.right - o.left, y1 = p.top + p.height / 2 - o.top, y2 = q.top + q.height / 2 - o.top;
+      const x2 = (resto ? q.right : q.left) - o.left, k = resto ? 18 : (x2 - x1) / 2;
+      const rojo = (cerrado || metodo === 'mes') && sucio(x) && sucio(y);
+      return `<path class="${rojo ? 'mal' : ''}" ${resto ? 'stroke-dasharray="6 4"' : ''} d="M${x1} ${y1}C${x1 + k} ${y1} ${resto ? x2 + k : x2 - k} ${y2} ${x2} ${y2}"/>`;
+    }).join('');
+  }
+  function hoja() {
+    const b = $('bloquear'); b.hidden = true;
+    if (!actual) { $('hoja').innerHTML = metodo === 'mes' ? '<p>La genealogía completa ha salido en una consulta. Toca cada lote terminado en rojo y bloquéalo.</p>' : `<p>Toca un granel o un lote terminado para ${metodo === 'papel' ? 'sacar su guía del archivo' : 'buscar su fila en la hoja'}. Cada una cuesta tiempo.</p>`; return; }
+    const r = M.registro(caso, actual, metodo), nom = metodo === 'papel' ? 'Guía de fabricación' : metodo === 'excel' ? 'Fila de la hoja' : 'Registro electrónico';
+    $('hoja').innerHTML = `<b>${nom} ${r.id}</b><dl class="mano">${r.tipo === 'granel' ? r.mp.map((m, i) => `<dt>${M.MATERIALES[i]}</dt><dd>${m}</dd>`).join('') : `<dt>Granel</dt><dd>${r.granel.join(', ')}</dd>${r.clientes.map(c => `<dt>Enviado a</dt><dd>${c}</dd>`).join('')}`}</dl>${r.nota ? `<p class="mano"><b>Observaciones:</b> ${r.nota}</p>` : ''}`;
+    if (r.tipo === 'terminado' && !cerrado) { b.hidden = false; b.textContent = bloqueados.has(actual) ? `Desbloquear ${actual}` : `Bloquear ${actual}`; }
+  }
+  $('arbol').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.id;
+    if (!vistos.has(id) && !cerrado) { vistos.add(id); minutos += M.MINUTOS[metodo]; }
+    actual = id; pinta();
+  });
+  $('bloquear').addEventListener('click', () => { bloqueados.has(actual) ? bloqueados.delete(actual) : bloqueados.add(actual); pinta(); });
+  $('metodos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { metodo = b.dataset.m; empieza(false); } });
+  $('cerrar').addEventListener('click', () => {
+    if (cerrado) return empieza(true);
+    cerrado = true; actual = null;
+    const r = M.evalua(caso, bloqueados, minutos), resto = caso.granel.find(g => g.resto);
+    [...caso.granel, ...caso.terminado].forEach(x => vistos.add(x.id));
+    pinta(); $('hoja').innerHTML = '<p>Retirada cerrada. En rojo, el camino real del lote.</p>';
+    const n = (k, u, v) => `${k} ${k === 1 ? u : v}`;
+    $('fin').className = 'fin' + (r.perfecto ? ' ok' : '');
+    $('fin').innerHTML = `<h2>${r.perfecto ? 'Retirada perfecta' : r.escapados.length ? `Se ${r.escapados.length === 1 ? 'ha' : 'han'} escapado ${n(r.escapados.length, 'lote', 'lotes')}` : 'Nada se ha escapado, pero has retirado de más'}</h2>
+      <p>${r.escapados.length ? `${r.escapados.join(', ')} ${r.escapados.length === 1 ? 'sigue' : 'siguen'} en la calle, en ${r.clientesEnRiesgo.join(', ')}. ` : ''}${r.demas.length ? `${r.demas.join(', ')} ${r.demas.length === 1 ? 'estaba bien y lo has parado' : 'estaban bien y los has parado'}. ` : ''}Has tardado ${M.reloj(minutos)}.</p>
+      <p>La trampa estaba en ${resto.id}: no usó el lote malo, pero le añadieron un resto de ${resto.resto}.${metodo === 'excel' ? ` Y en ${caso.errata} alguien tecleó una O en vez de un cero, así que el buscador no lo encuentra.` : ''}</p>
+      <div class="fila"><button class="boton" type="button" id="repite">${metodo === 'mes' ? 'Otro caso, con papel' : metodo === 'papel' ? 'El mismo caso, con Excel' : 'El mismo caso, con MES'}</button><button class="boton claro" type="button" id="otro">Otro caso</button></div>`;
+    $('fin').hidden = false; $('fin').focus({ preventScroll: true }); $('fin').scrollIntoView({ block: 'nearest' });
+    $('repite').onclick = () => { const de = metodo; metodo = { papel: 'excel', excel: 'mes', mes: 'papel' }[de]; empieza(de === 'mes'); scrollTo(0, 0); };
+    $('otro').onclick = () => { empieza(true); scrollTo(0, 0); };
+  });
+  const mira = new ResizeObserver(lineas);
+  empieza(false); mira.observe($('arbol'));
+}
+</script>
+</body>
+</html>

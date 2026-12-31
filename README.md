@@ -14,10 +14,10 @@
 
 Portfolio web: https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/
 <p align="center">Simuladores y calculadoras que contestan una pregunta concreta y se comprueban a mano.<br>
-Seis proyectos, todos con demo en el navegador y sin instalar nada.</p>
+Todos con demo en el navegador y sin instalar nada.</p>
 
 <p align="center"><i>Small simulators and calculators that answer one specific question and can be checked by hand.<br>
-Six projects, all live in the browser, nothing to install.</i></p>
+All live in the browser, nothing to install.</i></p>
 
 
 ## Proyectos
@@ -81,6 +81,22 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 *"Achaque mate", a management game about running a care home: rooms, staff, kitchen and families, and surviving the ailments.*
 
 **[Jugar](https://javiergonzalezmartinez.github.io/residencia-sim/)** · [Código](https://github.com/javiergonzalezmartinez/residencia-sim)
+
+
+### Seis herramientas para una fábrica
+
+Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/#herramientas), con el código en [`docs/`](docs/) y las pruebas en [`tests/`](tests/).
+
+*Six small tools and challenges for factories, in Spanish, inside the portfolio site.*
+
+| | |
+|:--|:--|
+| **[¿Qué parte de tu trabajo hace ya la IA?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/ia-en-la-fabrica/)** | Doce puestos de fábrica, tarea a tarea, con el índice de la OIT al lado. |
+| **[¿Dónde está el lote?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/donde-esta-el-lote/)** | Una materia prima sale mala. Búscala con papel, con Excel o con MES, y bloquea lo que toca. |
+| **[Sala de control](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/sala-de-control/)** | Ocho señales en directo y seis averías. La primera alarma no siempre es la causa. |
+| **[Tu Excel, a examen](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/examen-de-paradas/)** | Trae el registro de paradas y sale el OEE, lo que más pesa y qué atacar primero. No sale de tu navegador. |
+| **[¿Me compensa un MES?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/compensa-un-mes/)** | Diez preguntas y una cuenta a cinco años. A veces la respuesta es «todavía no». |
+| **[Cambio de formato en vídeo](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/cambio-de-formato/)** | Marca los pasos sobre tu vídeo y mira cuánto se puede hacer sin parar la máquina. |
 
 
 ## Cómo están hechos
