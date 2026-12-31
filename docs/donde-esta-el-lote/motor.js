@@ -1,6 +1,6 @@
 // Genealogía de una planta farmacéutica inventada: materia prima, granel, producto terminado y cliente.
 (function (raiz) {
-  const MINUTOS = { papel: 12, excel: 3, mes: 0 };
+  const MINUTOS = { papel: 12, excel: 3, mes: 2 };
   const CLIENTES = ['Hospital Norte', 'Farmacias Alba', 'Mayorista Tajo', 'Hospital Sur', 'Export. Lisboa', 'Mayorista Ebro', 'Farmacias Duna'];
   const MATERIALES = ['Principio activo', 'Lactosa', 'Estearato'];
   function azar(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
