@@ -56,9 +56,9 @@ button.ficha:hover{border-color:var(--tinta)}
   <div class="cabeza"><div><h1>¿Dónde está el lote?</h1><p class="entrada">Una materia prima ha salido mala. Encuentra qué producto la lleva y bloquéalo antes de que llegue a un paciente.</p></div>
   <p class="alerta" id="alerta" role="status"></p></div>
   <div class="metodos" id="metodos" role="group" aria-label="Con qué buscas">
-    <button type="button" data-m="papel"><b>Papel</b><span>12 min por guía</span></button>
-    <button type="button" data-m="excel"><b>Excel</b><span>3 min por fila</span></button>
-    <button type="button" data-m="mes"><b>MES</b><span>Una consulta</span></button>
+    <button type="button" data-m="papel"><b>Papel</b><span id="tiempo-papel"></span></button>
+    <button type="button" data-m="excel"><b>Excel</b><span id="tiempo-excel"></span></button>
+    <button type="button" data-m="mes"><b>MES</b><span id="tiempo-mes"></span></button>
   </div>
 </div></header>
 <main>
@@ -79,11 +79,11 @@ button.ficha:hover{border-color:var(--tinta)}
   <h2>El mismo lote, tres maneras de buscarlo</h2>
   <p class="entrada">Tiempo de revisar los 8 graneles y los 12 lotes terminados, o de pedirle la genealogía al sistema.</p>
   <div class="barras">
-    <div><b>Papel</b><i style="width:100%"></i><span>4 h, y la letra de cada cual</span></div>
-    <div><b>Excel</b><i style="width:25%"></i><span>1 h, si nadie tecleó mal</span></div>
-    <div><b>MES</b><i style="width:.83%"></i><span>2 min, si se registró todo</span></div>
+    <div><b>Papel</b><i id="barra-papel" style="width:0"></i><span id="resultado-papel"></span></div>
+    <div><b>Excel</b><i id="barra-excel" style="width:0"></i><span id="resultado-excel"></span></div>
+    <div><b>MES</b><i id="barra-mes" style="width:0"></i><span id="resultado-mes"></span></div>
   </div>
-  <p class="nota" style="margin-top:20px">La planta, los lotes y los clientes son inventados. Los tiempos (12, 3 y 2 minutos) son supuestos para comparar, no medidas. Un MES tampoco adivina: si el resto de un lote se añade sin registrarlo, la genealogía sale limpia y es falsa.</p>
+  <p class="nota" id="nota-tiempos" style="margin-top:20px"></p>
 </div></section>
 </main>
 <footer><div class="ancho"><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/donde-esta-el-lote">Código</a><a href="../#contacto">Contacto</a></div></footer>
@@ -93,12 +93,23 @@ button.ficha:hover{border-color:var(--tinta)}
   const M = MOTOR, $ = i => document.getElementById(i);
   let caso, metodo = 'papel', vistos, bloqueados, minutos, actual, cerrado, semilla = Math.floor(Math.random() * 1e6);
   const boton = id => document.querySelector(`[data-id="${id}"]`);
+  const valores = M.MINUTOS;
+  $('tiempo-papel').textContent = `${valores.papel} min por guía`;
+  $('tiempo-excel').textContent = `${valores.excel} min por fila`;
+  $('tiempo-mes').textContent = `${M.reloj(valores.mes)} por consulta`;
+  $('resultado-papel').textContent = `${M.reloj(valores.papel * 20)}, y la letra de cada cual`;
+  $('resultado-excel').textContent = `${M.reloj(valores.excel * 20)}, si nadie tecleó mal`;
+  $('resultado-mes').textContent = `${M.reloj(valores.mes)}, si se registró todo`;
+  $('barra-papel').style.width = '100%';
+  $('barra-excel').style.width = `${valores.excel / valores.papel * 100}%`;
+  $('barra-mes').style.width = `${valores.mes / (valores.papel * 20) * 100}%`;
+  $('nota-tiempos').textContent = `La planta, los lotes y los clientes son inventados. Los tiempos (${valores.papel}, ${valores.excel} y ${valores.mes} minutos) son supuestos para comparar, no medidas. Un MES tampoco adivina: si el resto de un lote se añade sin registrarlo, la genealogía sale limpia y es falsa.`;
 
   function empieza(nuevo) {
     if (nuevo) semilla = Math.floor(Math.random() * 1e6);
     caso = M.genera(semilla); vistos = new Set(); bloqueados = new Set(); minutos = 0; actual = null; cerrado = false;
     $('alerta').textContent = `Aviso del proveedor: el lote ${caso.malo.id} de ${caso.malo.material.toLowerCase()} lleva partículas de metal.`;
-    if (metodo === 'mes') { minutos = 2; [...caso.granel, ...caso.terminado].forEach(x => vistos.add(x.id)); }
+    if (metodo === 'mes') { minutos = M.MINUTOS.mes; [...caso.granel, ...caso.terminado].forEach(x => vistos.add(x.id)); }
     $('fin').hidden = true; pinta();
   }
   function enlaces() {
