@@ -1,5 +1,6 @@
 const test = require('node:test'), a = require('node:assert/strict');
 const M = require('../docs/donde-esta-el-lote/motor.js');
+test('los minutos del MES vienen de la misma fuente y son 2', () => a.equal(M.MINUTOS.mes, 2));
 test('todos los casos tienen solución, trampa y algo que no hay que retirar', () => {
   for (let s = 1; s <= 400; s++) {
     const c = M.genera(s), f = M.afectados(c);
