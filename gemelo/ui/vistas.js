@@ -3,7 +3,7 @@ import { SKUS, LSKU, BOBINAS, COMPRAS, TROQUELES, PIEZAS } from '../motor/datos.
 import { ESTADOS } from '../motor/planta.js';
 import { SIS, MOVS, NMAT, versiones } from '../motor/sistemas.js';
 import { programaPrensa } from '../motor/plan.js';
-import { COLOR_ESTADO } from '../escena/vivo.js';
+import { COLOR_ESTADO } from '../escena/colores.js';
 import { suma, DIA, HORA, baja } from '../motor/nucleo.js';
 import { NOMQ } from './nombres.js';
 import { b, ver, dn, min, hora, fecha, cuando, salud, chip } from './paneles.js';

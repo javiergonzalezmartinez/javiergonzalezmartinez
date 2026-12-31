@@ -1,5 +1,6 @@
 // Lo que se mueve: lee el motor en cada fotograma y coloca máquinas, robots, perchas, carretillas, camiones, contenedores y personas.
 import * as T from 'three';
+import { COLOR_ESTADO } from './colores.js';
 import { Obra, Varios, mate, metal, lienzo, luz } from './formas.js';
 import { C } from './nave.js';
 import { Extras, esquiva } from './anexos.js';
@@ -8,7 +9,6 @@ import { enRuta } from '../motor/rutas.js';
 import { suma, MIN, HORA, DIA } from '../motor/nucleo.js';
 import { sqdcp } from '../motor/reuniones.js';
 
-export const COLOR_ESTADO = { produciendo: '#1fa35c', cambio: '#2d7dd2', bobina: '#2d7dd2', fresado: '#2d7dd2', averia: '#d92f2f', microparo: '#f0862b', sinMaterial: '#f2b600', bloqueada: '#8a63c9', sinPersona: '#d95fa0', completo: '#7d8f98', reunion: '#5fa8c9', descanso: '#9fb0b8', cerrado: '#66757d', preventivo: '#37a3a3', sinLuz: '#222b30', sinAire: '#4a3a8c', sinVertido: '#0f7f8c', vaciado: '#6fae86' };
 const CHALECO = { Prensas: '#e8641b', Soldadura: '#e8641b', Cataforesis: '#e8641b', Montaje: '#e8641b', Logística: '#c7d92c', Calidad: '#e9eef0', Mantenimiento: '#2c6a9b', Dirección: '#2b3b47', Oficina: '#4d6476' };
 const CASCO = { Mantenimiento: '#2c6a9b', Calidad: '#e9eef0', Dirección: '#ffffff', Logística: '#f5b800', Oficina: '#ffffff' };
 const suave = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };

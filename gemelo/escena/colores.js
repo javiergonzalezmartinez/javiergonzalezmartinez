@@ -1,0 +1,2 @@
+// Color de cada estado de máquina. Aparte del 3D para que los paneles se puedan probar sin él.
+export const COLOR_ESTADO = { produciendo: '#1fa35c', cambio: '#2d7dd2', bobina: '#2d7dd2', fresado: '#2d7dd2', averia: '#d92f2f', microparo: '#f0862b', sinMaterial: '#f2b600', bloqueada: '#8a63c9', sinPersona: '#d95fa0', completo: '#7d8f98', reunion: '#5fa8c9', descanso: '#9fb0b8', cerrado: '#66757d', preventivo: '#37a3a3', sinLuz: '#222b30', sinAire: '#4a3a8c', sinVertido: '#0f7f8c', vaciado: '#6fae86' };

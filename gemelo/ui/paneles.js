@@ -3,7 +3,7 @@ import { SKUS, LSKU, PIEZAS, TROQUELES, BOBINAS, COMPRAS, CELDAS, LINEAS, BANOS,
 import { ESTADOS, PREVISTAS } from '../motor/planta.js';
 import { tablaMPS, programaPrensa, explosion } from '../motor/plan.js';
 import { REUNIONES, sqdcp } from '../motor/reuniones.js';
-import { COLOR_ESTADO } from '../escena/vivo.js';
+import { COLOR_ESTADO } from '../escena/colores.js';
 import { suma, MIN, HORA, DIA, baja } from '../motor/nucleo.js';
 import { NOMQ, PLANTA, DE_SERIE, PIEZA_SERIE } from './nombres.js';
 import { CAMPOS, datosDe } from '../motor/ajustes.js';

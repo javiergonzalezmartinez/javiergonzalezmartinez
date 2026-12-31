@@ -3,7 +3,7 @@ import { Planta, ESTADOS, PREVISTAS } from '../motor/planta.js';
 import { LSKU } from '../motor/datos.js';
 import { suma, DIA, HORA } from '../motor/nucleo.js';
 import { Mundo } from '../escena/mundo.js';
-import { COLOR_ESTADO } from '../escena/vivo.js';
+import { COLOR_ESTADO } from '../escena/colores.js';
 import { PANELES, PALANCAS, tarjeta, hora, fecha, valor, hecho } from './paneles.js';
 import { VISITA, MOMENTOS } from './visita.js';
 import { Sonido } from './sonido.js';
