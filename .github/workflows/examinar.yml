@@ -1,0 +1,61 @@
+name: examinar un modelo
+# Se lanza a mano desde la pestaña Actions. Gasta dinero de la clave que se use, con un tope.
+on:
+  workflow_dispatch:
+    inputs:
+      modelo:
+        description: Modelo de Anthropic que se examina
+        required: true
+        default: claude-haiku-5-5
+      examen:
+        description: Qué examen hace
+        type: choice
+        options: [teorico, practico]
+        default: practico
+      semillas:
+        description: Semillas separadas por comas (cada una son 8 turnos)
+        default: '1'
+      esfuerzo:
+        description: Cuánto piensa
+        type: choice
+        options: [low, medium, high]
+        default: medium
+      precio:
+        description: Dólares por millón de tokens, entrada y salida
+        default: '0.1,0.5'
+      tope:
+        description: Gasto máximo en dólares
+        default: '2'
+permissions:
+  contents: read
+jobs:
+  examinar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix examen --no-audit --no-fund
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EXAMEN_SECRETO: ${{ secrets.EXAMEN_SECRETO }}
+          MODELO: ${{ inputs.modelo }}
+          EXAMEN: ${{ inputs.examen }}
+          SEMILLAS: ${{ inputs.semillas }}
+          ESFUERZO: ${{ inputs.esfuerzo }}
+          PRECIO: ${{ inputs.precio }}
+          TOPE: ${{ inputs.tope }}
+        shell: bash
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "Falta el secreto ANTHROPIC_API_KEY en Settings > Secrets and variables > Actions"; exit 1; fi
+          extra=(); if [ "$EXAMEN" = teorico ]; then extra=(--teorico); fi
+          node examen/examina.js --modelo "anthropic:$MODELO" --semillas "$SEMILLAS" --esfuerzo "$ESFUERZO" --precio "$PRECIO" --tope "$TOPE" --salida acta.json "${extra[@]}" | tee salida.txt
+          { echo '```'; cat salida.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acta
+          path: acta.json
+          if-no-files-found: ignore

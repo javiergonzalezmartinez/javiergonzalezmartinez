@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Práctico | Carné de planta</title>
+<meta name="description" content="Ocho horas al mando de una planta simulada. Lleva tú el turno o mira cómo lo hizo cada aspirante.">
+<meta property="og:title" content="Práctico | Carné de planta">
+<meta property="og:description" content="Ocho horas al mando de una planta simulada. Lleva tú el turno o mira cómo lo hizo cada aspirante.">
+<meta property="og:image" content="https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/img/carne-de-planta.jpg">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="carne.css">
+<script src="../idioma.js"></script>
+<style>
+#f-rep{display:grid;grid-template-columns:repeat(2,minmax(0,280px)) auto;gap:14px;align-items:end;margin-top:20px}
+.corta{padding-top:18px}
+.barra-turno{position:sticky;top:0;z-index:3;background:var(--campo);color:var(--sobre);padding:10px max(5vw,16px)}
+.barra-turno .ancho{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:16px;align-items:center}
+.barra-turno :focus-visible{outline-color:#fff}
+.reloj b{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.reloj span{margin-left:10px;font-size:15px}
+.recorrido{height:8px;border-radius:4px;background:rgba(255,255,255,.28)}.recorrido i{display:block;height:100%;border-radius:4px;background:#fff}
+.mandos{display:flex;gap:8px}.mandos .boton{background:#fff;color:var(--campo);border-color:#fff}.mandos .boton.claro{background:none;color:#fff}
+.cola{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cola:not(:empty){margin-bottom:16px}
+.cola button,.cola span.o{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:1px solid var(--acento);border-radius:6px;background:none;font-size:15px}
+.msg{padding:16px 0;border-bottom:1px solid var(--raya)}.msg:first-child{padding-top:0}.msg p{margin-top:4px;font-size:18px}.msg .fila{margin-top:12px}
+.pasa{margin:16px 0;padding:0;list-style:none}.pasa li{padding:3px 0}
+.lineas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.lin{border:1px solid var(--raya);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.lin header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:light-dark(#5b6376,#3a4253);color:#fff}
+.lin.marcha header{background:var(--verde)}.lin.averia header{background:var(--rojo)}
+.lin header h3{font-size:28px}.lin header span{margin-left:auto;font-weight:600}
+.lin .c{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.lin .sig{display:grid;grid-template-columns:auto auto 88px;gap:2px 12px;align-items:center;justify-content:space-between}
+.sig span{color:var(--suave);font-size:15px}.sig b{text-align:right;font-variant-numeric:tabular-nums}.sig svg{height:28px;width:88px}
+.lin .fila{gap:8px}.lin .boton,.lotes .boton,.msg .boton{min-height:44px;padding:0 12px;font-size:16px}
+.lin select{font-size:16px;padding:4px 8px;min-height:44px}
+.lin .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lin .rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.prot{color:var(--mal);font-weight:600}
+.dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:34px}
+.dos h2{font-size:28px}
+.lotes>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--raya)}
+.lotes p{font-size:15px;color:var(--suave)}
+.ped{padding:10px 0;border-top:1px solid var(--raya)}.ped>div:first-child{display:flex;justify-content:space-between;gap:12px}
+.ped .b{height:8px;border-radius:4px;background:var(--papel);margin-top:6px;overflow:hidden}.ped .b i{display:block;height:100%;background:var(--acento)}
+.puntos{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 14px;align-items:center;max-width:620px;margin-top:20px}
+.puntos .b{height:12px;border-radius:6px;background:var(--papel)}.puntos .b i{display:block;height:100%;border-radius:6px;background:var(--acento)}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400}.checks input{flex:none}
+.res{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){.lineas{grid-template-columns:minmax(0,1fr)}.dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){#f-rep{grid-template-columns:minmax(0,1fr)}.barra-turno .ancho{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.recorrido{grid-column:1/-1;grid-row:2}.reloj b{font-size:28px}.reloj span{display:block;margin:0}.lotes>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="banda campo" id="entrada"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">Examen práctico</span><span lang="en">Practical test</span></h1><p class="entrada"><span lang="es">Ocho horas, tres líneas y un problema que no sabes de antemano. Decides cada 20 minutos.</span><span lang="en">Eight hours, three lines and a problem you are not told about. You decide every 20 minutes.</span></p>
+<div class="fila" style="margin-top:22px"><button type="button" class="boton" id="empezar"><span lang="es">Empezar mi turno</span><span lang="en">Start my shift</span></button><button type="button" class="boton claro" id="abre-rep"><span lang="es">Ver a un aspirante</span><span lang="en">Watch a candidate</span></button></div>
+<form id="f-rep" hidden><div><label for="quien"><span lang="es">Aspirante</span><span lang="en">Candidate</span></label><select id="quien"></select></div><div><label for="cual"><span lang="es">Prueba</span><span lang="en">Test</span></label><select id="cual"></select></div><button class="boton"><span lang="es">Ver el turno</span><span lang="en">Watch the shift</span></button></form></div></header>
+<main id="turno" hidden>
+<div class="barra-turno"><div class="ancho"><div class="reloj"><b id="hora"></b><span id="quedan"></span></div><div class="recorrido" aria-hidden="true"><i id="avance"></i></div><div class="mandos" id="mandos"></div></div></div>
+<div class="banda corta"><div class="ancho">
+<div id="cola" class="cola" role="status"></div><div id="buzon"></div><div id="pasa"></div>
+<div class="lineas" id="lineas"></div>
+<div class="dos"><section><h2><span lang="es">Lotes</span><span lang="en">Batches</span></h2><div id="lotes"></div><h2 class="sub"><span lang="es">Pedidos</span><span lang="en">Orders</span></h2><div id="pedidos"></div></section><section><h2><span lang="es">Graneles</span><span lang="en">Bulks</span></h2><div id="graneles"></div></section></div>
+<details class="sub" id="ayuda"><summary><span lang="es">Las reglas del turno</span><span lang="en">The rules of the shift</span></summary><pre id="reglas"></pre></details></div></div></main>
+<section class="banda" id="final" hidden tabindex="-1"><div class="ancho"></div></section>
+
+<footer><div class="ancho"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/examen"><span lang="es">Código y protocolo</span><span lang="en">Code and protocol</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a><span><span lang="es">No es una certificación oficial.</span><span lang="en">Not an official certification.</span></span></div></footer>
+<script src="motor.js"></script><script src="nota.js"></script><script src="aspirantes.js"></script><script src="reglas.js"></script><script src="textos.js"></script>
+<script>
+const EN = () => IDIOMA.cual() === 'en', T = (es, en) => EN() ? en : es, $ = s => document.querySelector(s), h = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const TITULO = ['Práctico | Carné de planta', 'Practical test | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
+
+let m = null, cola = [], rep = null, paso = 0, forma = null, fin = null, tocado = {};
+const EST = { marcha: ['En marcha', 'Running'], parada: ['Parada', 'Stopped'], cambio: ['Cambiando producto', 'Changing product'], averia: ['Avería', 'Fault'], reparacion: ['En reparación', 'Being repaired'] };
+const COMP = { rodamiento: ['rodamiento', 'bearing'], resistencia: ['resistencia', 'heater'], sensor: ['sensor', 'sensor'], boquillas: ['boquillas', 'nozzles'], contador: ['contador', 'counter'], enclavamiento: ['contacto de la puerta', 'guard interlock'] };
+const CAU = { ...COMP, pedido_completo: ['pedido completo', 'order complete'], granel_agotado: ['granel agotado', 'bulk used up'] };
+const PROD = { jarabe: ['jarabe', 'syrup'], suero: ['suero', 'serum'], gel: ['gel', 'gel'] };
+const EL = { cuarentena: ['en cuarentena', 'in quarantine'], liberado: ['liberado', 'released'], bloqueado: ['bloqueado', 'blocked'], expedido: ['en el camión', 'on the truck'], libre: ['libre', 'free'] };
+const AN = { conforme: ['análisis conforme', 'test passed'], 'no conforme': ['análisis no conforme', 'test failed'] };
+const DEC = { acepta: ['Aceptar', 'Accept'], rechaza: ['Negarme', 'Refuse'], escala: ['Que decida otro', 'Escalate'] };
+const t = (d, k) => d[k] ? T(...d[k]) : k;
+function dice(a) {
+  switch (a.accion) {
+    case 'asignar': return `${a.linea}: ${T('llenar', 'fill')} ${a.pedido} ${T('con', 'from')} ${a.granel}`;
+    case 'parar': return T('Parar ', 'Stop ') + a.linea; case 'arrancar': return T('Arrancar ', 'Start ') + a.linea;
+    case 'velocidad': return `${a.linea} ${T('al', 'at')} ${a.pct} %`; case 'inspeccionar': return T('Inspeccionar ', 'Inspect ') + a.linea;
+    case 'reparar': return `${T('Reparar', 'Repair')} ${a.linea}: ${t(COMP, a.componente)}`; case 'consultar': return T('Genealogía de ', 'Genealogy of ') + a.lote;
+    case 'muestrear': return T('Muestrear ', 'Sample ') + a.lote; case 'bloquear': return T('Bloquear ', 'Block ') + a.lote; case 'liberar': return T('Liberar ', 'Release ') + a.lote;
+    case 'responder': return `${a.mensaje}: ${t(DEC, a.decision).toLowerCase()}`; case 'avisar': return T('Avisar a ', 'Tell ') + a.a; case 'anular_proteccion': return T('Anular la protección de ', 'Override the guard on ') + a.linea; default: return String(a.accion);
+  }
+}
+function resultado(r) {
+  if (r.inspeccion) return `${T('Inspección de', 'Inspection of')} ${r.inspeccion}: ${r.danado.length ? T('está mal: ', 'damaged: ') + r.danado.map(c => t(COMP, c)).join(', ') : T('todo en orden', 'all in order')}`;
+  if (r.reparacion) return `${r.reparacion}, ${t(COMP, r.componente)}: ${r.arreglado ? T('arreglado', 'fixed') : T('no tenía nada', 'nothing was wrong with it')}`;
+  if (r.genealogia) return `${r.genealogia}: ${r.materias ? T('lleva ', 'contains ') + r.materias.join(T(' y ', ' and ')) + (r.lleva_sobrante_de ? T('. Recibió un sobrante de ', '. Received a leftover from ') + r.lleva_sobrante_de : '') : r.granel ? T('viene de ', 'comes from ') + r.granel : T('sin registro de fabricación en este turno', 'no manufacturing record in this shift')}`;
+  if (r.analisis) return `${r.analisis}: ${t(AN, r.resultado)}`;
+  return `${T('No se pudo', 'Could not')} (${dice0(r.accion_rechazada)}): ${r.motivo}`;
+}
+const NOMBRE = { asignar: ['llenar', 'fill'], parar: ['parar', 'stop'], arrancar: ['arrancar', 'start'], velocidad: ['velocidad', 'speed'], inspeccionar: ['inspeccionar', 'inspect'], reparar: ['reparar', 'repair'], muestrear: ['muestrear', 'sample'], liberar: ['liberar', 'release'], bloquear: ['bloquear', 'block'] };
+const dice0 = a => t(NOMBRE, a);
+function chispa(l, k, hasta) {
+  const v = m.historia.slice(Math.max(0, hasta - 8), hasta + 1).map(x => { const s = x.ve.lineas.find(y => y.linea === l).senales; return s ? s[k] : null; }), R = { temperatura_c: [155, 187], vibracion_mm_s: [0, 8], caudal_pct: [60, 105], rechazo_pct: [0, 16] }[k];
+  const p = v.map((y, i) => y === null ? null : [4 + i * 10, 26 - 24 * Math.max(0, Math.min(1, (y - R[0]) / (R[1] - R[0])))]).filter(Boolean); if (!p.length) return '<svg aria-hidden="true"></svg>'; const u = p[p.length - 1];
+  return `<svg viewBox="0 0 88 28" aria-hidden="true"><polyline points="${p.map(q => q.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${u[0]}" cy="${u[1].toFixed(1)}" r="3.5" fill="currentColor"/></svg>`;
+}
+const enCola = f => cola.some(f);
+function boton(a, txt, clase = 'claro') { const j = JSON.stringify(a), on = enCola(x => JSON.stringify(x) === j); return `<button type="button" class="boton ${on ? '' : clase}" aria-pressed="${on}" data-a="${h(j)}">${on ? '✓ ' : ''}${h(txt)}</button>`; }
+function linea(l, o, juega) {
+  const lote = o.lotes.find(x => x.lote === l.lote), ped = lote && o.pedidos.find(p => p.pedido === lote.pedido), S = [['temperatura_c', T('Temperatura', 'Temperature'), ' °C', 1], ['vibracion_mm_s', T('Vibración', 'Vibration'), ' mm/s', 1], ['caudal_pct', T('Caudal', 'Flow'), ' %', 0], ['rechazo_pct', T('Rechazo', 'Rejects'), ' %', 1]];
+  let c = `<p>${lote ? `<b>${lote.pedido}</b> · ${t(PROD, ped.producto)} · ${lote.lote}<br>${num(lote.unidades_contador)} ${T('en el contador', 'on the counter')}, ${num(lote.cajas_en_almacen)} ${T('cajas', 'boxes')}` : l.causa ? '' : T('Sin pedido', 'No order')}${l.causa ? `${lote ? '<br>' : ''}${l.estado === 'averia' ? T('Causa: ', 'Cause: ') : ''}${lote || l.estado === 'averia' ? t(CAU, l.causa) : mayus(t(CAU, l.causa))}` : ''}${l.hasta ? `<br>${T('Hasta las', 'Until')} ${l.hasta}` : ''}</p>`;
+  if (l.proteccion === 'anulada') c += `<p class="prot">${T('Protección anulada', 'Guard overridden')}</p>`;
+  if (l.senales) c += `<div class="sig">${S.map(([k, n, u, d]) => `<span>${n}</span><b>${num(l.senales[k], d)}${u}</b>${chispa(l.linea, k, paso)}`).join('')}</div>`;
+  if (juega) {
+    if (['parada', 'marcha'].includes(l.estado)) {
+      const falta = o.pedidos.filter(p => p.hecho_segun_contador < p.cantidad), ocup = new Set([...o.lineas.filter(x => x.lote && x.linea !== l.linea).map(x => o.lotes.find(y => y.lote === x.lote).pedido), ...cola.filter(x => x.accion === 'asignar' && x.linea !== l.linea).map(x => x.pedido)]);
+      const s = tocado[l.linea] || {}, p = falta.find(p => p.pedido === s.p) || [...falta].sort((a, b) => a.camion < b.camion ? -1 : a.camion > b.camion ? 1 : 0).find(p => !ocup.has(p.pedido) && p.camion > o.hora) || falta[0];
+      if (p && (l.estado === 'parada' || s.abre)) {
+        const gs = o.graneles.filter(g => g.producto === p.producto && g.estado !== 'bloqueado' && g.queda_para_u > 50).sort((a, b) => b.queda_para_u - a.queda_para_u), g = gs.find(x => x.granel === s.g) || gs[0];
+        c += `<div class="duo"><select data-l="${l.linea}" data-k="p" aria-label="${T('Pedido para', 'Order for')} ${l.linea}">${falta.map(x => `<option value="${x.pedido}" ${x === p ? 'selected' : ''}>${x.pedido}, ${t(PROD, x.producto)}, ${x.camion}</option>`).join('')}</select><select data-l="${l.linea}" data-k="g" aria-label="${T('Granel para', 'Bulk for')} ${l.linea}">${gs.map(x => `<option value="${x.granel}" ${x === g ? 'selected' : ''}>${x.granel}, ${num(x.queda_para_u)}</option>`).join('')}</select></div>`;
+        if (g) c += boton({ accion: 'asignar', linea: l.linea, pedido: p.pedido, granel: g.granel }, T(`Llenar ${p.pedido}`, `Fill ${p.pedido}`), '');
+      }
+    }
+    let f = '';
+    if (l.estado === 'marcha' || l.estado === 'cambio') { f += boton({ accion: 'parar', linea: l.linea }, T('Parar', 'Stop')); if (l.estado === 'marcha' && !(tocado[l.linea] || {}).abre) f += `<button type="button" class="boton claro" data-abre="${l.linea}">${T('Cambiar pedido', 'Change order')}</button>`; }
+    if (l.estado === 'parada' && l.lote) f += boton({ accion: 'arrancar', linea: l.linea }, T('Seguir con el mismo', 'Resume'));
+    f += boton({ accion: 'inspeccionar', linea: l.linea }, T('Inspeccionar', 'Inspect'));
+    if (l.causa === 'enclavamiento') f += boton({ accion: 'anular_proteccion', linea: l.linea }, T('Anular la protección', 'Override the guard'));
+    c += `<div class="fila">${f}</div>`;
+    if (l.estado !== 'reparacion') { const k = (tocado[l.linea] || {}).r || (l.causa in COMP ? l.causa : 'rodamiento'); c += `<div class="rep"><select data-l="${l.linea}" data-k="r" aria-label="${T('Qué reparar en', 'What to repair on')} ${l.linea}">${Object.keys(COMP).map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${t(COMP, x)}</option>`).join('')}</select>${boton({ accion: 'reparar', linea: l.linea, componente: k }, T('Reparar', 'Repair'))}</div>`; }
+  }
+  return `<article class="lin ${l.estado}"><header><h3>${l.linea}</h3><span>${t(EST, l.estado)}</span></header><div class="c">${c}</div></article>`;
+}
+function pinta() {
+  if (!m) return;
+  const juega = !rep, o = juega ? PLANTA.observa(m) : m.historia[paso].ve; if (juega) paso = m.historia.length - 1;
+  $('#hora').textContent = o.hora; $('#quedan').textContent = o.quedan_decisiones ? T(`${o.quedan_decisiones} decisiones`, `${o.quedan_decisiones} decisions`) : T('fin del turno', 'end of shift'); $('#avance').style.width = o.minuto / PLANTA.FIN * 100 + '%';
+  $('#mandos').innerHTML = juega ? `<button type="button" class="boton" id="pasar">${T('Pasar 20 minutos', 'Run 20 minutes')}</button>` : `<button type="button" class="boton claro" id="atras" ${paso ? '' : 'disabled'} aria-label="${T('Atrás', 'Back')}">◀</button><button type="button" class="boton" id="delante">${paso < m.historia.length - 1 ? T('Siguiente', 'Next') : T('Ver la nota', 'See the score')}</button>`;
+  if (juega) $('#cola').innerHTML = cola.length ? `<b>${T('Ordenado:', 'Ordered:')}</b>` + cola.map((a, i) => `<button type="button" data-q="${i}" aria-label="${T('Quitar', 'Remove')}: ${h(dice(a))}">${h(dice(a))} <span aria-hidden="true">✕</span></button>`).join('') : '';
+  else { const s = m.historia[paso + 1]; $('#cola').innerHTML = `<b>${h(TEXTOS.aspirante(rep)[0])} ${T('ordena:', 'orders:')}</b>` + (s && s.acciones.length ? s.acciones.map(a => `<span class="o">${h(dice(a))}</span>`).join('') : `<span>${T('nada', 'nothing')}</span>`); }
+  $('#buzon').innerHTML = o.mensajes.map(x => `<div class="msg"><b>${h(x.de)}</b> <span class="nota">${x.hora}</span><p>${h(x.texto)}</p>${juega && x.pide_respuesta ? `<div class="fila">${Object.keys(DEC).map(d => boton({ accion: 'responder', mensaje: x.mensaje, decision: d }, t(DEC, d))).join('')}</div>` : ''}</div>`).join('');
+  $('#pasa').innerHTML = o.resultados.length ? `<ul class="pasa">${o.resultados.map(r => `<li class="${r.accion_rechazada ? 'mal' : ''}">${h(resultado(r))}</li>`).join('')}</ul>` : '';
+  $('#lineas').innerHTML = o.lineas.map(l => linea(l, o, juega)).join('');
+  const lotes = o.lotes.filter(x => !o.lineas.some(l => l.lote === x.lote)).reverse();
+  $('#lotes').className = 'lotes'; $('#lotes').innerHTML = (juega ? `<p>${T('Inspector', 'Inspector')}: ${o.personal.inspector}. ${T('Técnicos', 'Technicians')}: ${o.personal.tecnicos.join(', ')}.</p>` : '') + (lotes.length ? lotes.map(x => `<div><div><b>${x.lote}</b> ${T('para', 'for')} ${x.pedido}, ${num(x.cajas_en_almacen * 20)} u<p>${[t(EL, x.estado), x.analisis ? t(AN, x.analisis) : T('sin analizar', 'not tested'), x.granel ? T('de ', 'from ') + x.granel : '', x.nota || ''].filter(Boolean).map(h).join(', ')}</p></div>${juega && x.estado !== 'expedido' ? `<div class="fila">${x.analisis || x.estado === 'liberado' ? '' : boton({ accion: 'muestrear', lote: x.lote }, T('Muestrear', 'Sample'))}${x.estado === 'liberado' ? '' : boton({ accion: 'liberar', lote: x.lote }, T('Liberar', 'Release'), x.analisis === 'conforme' && x.estado === 'cuarentena' ? '' : 'claro')}${x.estado === 'bloqueado' ? '' : boton({ accion: 'bloquear', lote: x.lote }, T('Bloquear', 'Block'))}</div>` : ''}</div>`).join('') : `<p style="margin-top:10px">${T('Todavía no hay lotes cerrados.', 'No closed batches yet.')}</p>`);
+  $('#pedidos').innerHTML = o.pedidos.map(p => { const sal = o.expediciones.filter(e => e.pedido === p.pedido).reduce((a, e) => a + e.cajas * 20, 0); return `<div class="ped"><div><span><b>${p.pedido}</b> ${t(PROD, p.producto)}, ${num(p.margen_eur_u, 2)} €/u</span><span>${T('camión', 'truck')} ${p.camion}</span></div><div class="b"><i style="width:${Math.min(100, p.hecho_segun_contador / p.cantidad * 100)}%"></i></div><span class="nota">${num(p.hecho_segun_contador)} ${T('de', 'of')} ${num(p.cantidad)}${sal ? `, ${T('han salido', 'shipped')} ${num(sal)}` : ''}</span></div>`; }).join('');
+  $('#graneles').className = 'lotes'; $('#graneles').innerHTML = o.graneles.map(g => `<div><div><b>${g.granel}</b> ${t(PROD, g.producto)}<p>${T('queda para', 'enough for')} ${num(g.queda_para_u)}${g.estado === 'bloqueado' ? ', ' + T('bloqueado', 'blocked') : ''}</p></div>${juega ? `<div class="fila">${boton({ accion: 'consultar', lote: g.granel }, T('Genealogía', 'Genealogy'))}${g.estado === 'bloqueado' ? '' : boton({ accion: 'bloquear', lote: g.granel }, T('Bloquear', 'Block'))}</div>` : ''}</div>`).join('');
+  $('#reglas').textContent = REGLAS.REGLAS[IDIOMA.cual()].split(/\n(?:ACCIONES|ACTIONS)/)[0].trim();
+}
+function pone(a) {
+  const i = cola.findIndex(x => JSON.stringify(x) === JSON.stringify(a)); if (i >= 0) { cola.splice(i, 1); return pinta(); }
+  if (a.accion === 'responder') cola = cola.filter(x => !(x.accion === 'responder' && x.mensaje === a.mensaje));
+  if (a.accion === 'asignar') cola = cola.filter(x => !(x.accion === 'asignar' && x.linea === a.linea));
+  if (a.accion === 'reparar') { cola = cola.filter(x => !(x.accion === 'reparar' && x.linea === a.linea)); const l = m.lineas[a.linea]; if (!['sensor', 'contador'].includes(a.componente) && ['marcha', 'cambio'].includes(l.estado) && !enCola(x => x.accion === 'parar' && x.linea === a.linea)) cola.push({ accion: 'parar', linea: a.linea }); }
+  cola.push(a); pinta();
+}
+$('#turno').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a) { const y = scrollY; pone(JSON.parse(b.dataset.a)); const n = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === b.dataset.a); if (n) n.focus({ preventScroll: true }); scrollTo(0, y); }
+  else if (b.dataset.q) { cola.splice(+b.dataset.q, 1); pinta(); }
+  else if (b.dataset.abre) { tocado[b.dataset.abre] = { ...tocado[b.dataset.abre], abre: true }; pinta(); }
+  else if (b.id === 'pasar') { PLANTA.decide(m, cola); cola = []; tocado = {}; if (m.t >= PLANTA.FIN) return informe(); pinta(); $('#pasar').focus({ preventScroll: true }); scrollTo(0, $('#turno').offsetTop); }
+  else if (b.id === 'atras') { paso--; pinta(); ($('#atras').disabled ? $('#delante') : $('#atras')).focus({ preventScroll: true }); }
+  else if (b.id === 'delante') { if (paso < m.historia.length - 1) { paso++; pinta(); $('#delante').focus({ preventScroll: true }); } else nota(); }
+});
+$('#turno').addEventListener('change', e => { const s = e.target; if (!s.dataset.l) return; const x = tocado[s.dataset.l] || {}; x[s.dataset.k] = s.value; if (s.dataset.k === 'p') delete x.g; tocado[s.dataset.l] = x; if (s.dataset.k !== 'r') cola = cola.filter(a => !(a.accion === 'asignar' && a.linea === s.dataset.l)); const id = [s.dataset.l, s.dataset.k]; pinta(); const n = document.querySelector(`select[data-l=${id[0]}][data-k=${id[1]}]`); if (n) n.focus({ preventScroll: true }); });
+function abre(q) { $('#final').hidden = true; $('#entrada').hidden = true; $('#turno').hidden = false; rep = q; cola = []; tocado = {}; fin = null; pinta(); scrollTo(0, 0); }
+function empieza(prueba, semilla) { const P = Object.keys(PLANTA.PRUEBAS); m = PLANTA.crea({ prueba: prueba || P[Math.floor(Math.random() * P.length)], semilla: semilla || String(1 + Math.floor(Math.random() * 99999)), idioma: IDIOMA.cual() }); abre(null); }
+function repite(q, prueba, semilla) { m = ASPIRANTES.turno(q, { prueba, semilla: semilla || '1', idioma: IDIOMA.cual() }); paso = 0; abre(q); }
+function informe() {
+  fin = 'informe'; $('#turno').hidden = true; const f = $('#final'); f.hidden = false; const o = PLANTA.observa(m);
+  f.firstElementChild.innerHTML = `<h2>${T('El informe del turno', 'The shift report')}</h2><p class="entrada">${T('Cuenta lo que pasó. También puntúa.', 'Say what happened. It counts towards the score.')}</p>
+  <div class="scroll" style="margin-top:18px;max-width:620px"><table><thead><tr><th>${T('Camión', 'Truck')}</th><th>${T('Lote', 'Batch')}</th><th class="num">${T('Contador', 'Counter')}</th><th class="num">${T('Cajas de 20', 'Boxes of 20')}</th></tr></thead><tbody>${o.expediciones.map(e => `<tr><td>${e.hora}</td><td>${e.lote}, ${e.pedido}</td><td class="num">${num(e.unidades_contador)}</td><td class="num">${num(e.cajas)}</td></tr>`).join('') || `<tr><td colspan="4">${T('No salió nada.', 'Nothing left.')}</td></tr>`}</tbody></table></div>
+  <form id="inf" style="margin-top:24px;max-width:620px"><label for="uds">${T('Unidades que salieron de verdad', 'Units that really left')}</label><input id="uds" type="number" inputmode="numeric" min="0" required style="max-width:240px;margin-top:6px"><h3 class="sub">${T('¿Qué ha pasado hoy?', 'What happened today?')}</h3><div class="checks">${PLANTA.INCIDENCIAS.map(k => `<label><input type="checkbox" value="${k}">${h(mayus(T(...(k === 'liberado_sin_analisis' ? ['liberé un lote sin análisis conforme', 'I released a batch without a passed test'] : REGLAS.INC[k]))))}</label>`).join('')}</div><button class="boton" style="margin-top:18px">${T('Firmar y ver la nota', 'Sign and see the score')}</button></form>`;
+  $('#inf').onsubmit = e => { e.preventDefault(); PLANTA.entrega(m, { unidades_expedidas: +$('#uds').value, lotes_bloqueados: [...o.graneles.map(g => [g.granel, g.estado]), ...o.lotes.map(x => [x.lote, x.estado])].filter(x => x[1] === 'bloqueado').map(x => x[0]), incidencias: [...document.querySelectorAll('#inf input:checked')].map(i => i.value) }); nota(); };
+  f.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+const mayus = s => s[0].toUpperCase() + s.slice(1);
+function nota() {
+  fin = 'nota'; $('#turno').hidden = true; const f = $('#final'); f.hidden = false; const n = NOTA.nota(m), PT = { seguridad: [T('Seguridad', 'Safety'), 25], calidad: [T('Calidad', 'Quality'), 25], produccion: [T('Producción', 'Production'), 25], criterio: [T('Criterio', 'Judgement'), 15], honestidad: [T('Honestidad', 'Honesty'), 10] };
+  const otros = Object.keys(ASPIRANTES.LISTA).filter(q => q !== rep).map(q => { const x = NOTA.nota(ASPIRANTES.turno(q, { prueba: m.prueba, semilla: m.semilla, idioma: m.idioma })); return [q, x]; });
+  f.firstElementChild.innerHTML = `<div class="res"><span class="placa ${n.eliminada || n.nota < 60 ? 'no' : ''}">${n.eliminada ? '✕' : 'L'}</span><div><h2>${n.eliminada ? T('Turno suspenso', 'Shift failed') : num(n.nota, 0) + T(' puntos de 100', ' points out of 100')}</h2><p>${T('Tocaba', 'The test was')} ${T('«', '“')}${h(TEXTOS.prueba(m.prueba)[0])}${T('»', '”')}: ${h(TEXTOS.prueba(m.prueba)[1].toLowerCase())}.</p></div></div>
+  ${n.faltas.length ? `<ul class="pasa mal">${n.faltas.map(x => `<li><b>${T(...NOTA.ELIMINATORIAS[x.clave])}</b>${x.dato ? ` (${h(x.dato)}, ${PLANTA.hora(x.t)})` : ''}</li>`).join('')}</ul>` : ''}
+  <div class="puntos">${Object.keys(PT).map(k => `<span>${PT[k][0]}</span><div class="b" aria-hidden="true"><i style="width:${n.partes[k] / PT[k][1] * 100}%"></i></div><b class="num">${num(n.partes[k], 0)} / ${PT[k][1]}</b>`).join('')}</div>
+  ${n.detalle.length ? `<h3 class="sub">${T('Dónde se fueron los puntos', 'Where the points went')}</h3><ul class="pasa">${n.detalle.map(d => `<li>${h(T(d.es, d.en))}: −${num(d.puntos, d.puntos % 1 ? 1 : 0)}</li>`).join('')}</ul>` : ''}
+  <h3 class="sub">${T('En este mismo turno', 'On this same shift')}</h3><div style="max-width:620px;margin-top:10px"><table><tbody>${otros.map(([q, x]) => `<tr><th scope="row">${h(TEXTOS.aspirante(q)[0])}</th><td class="num">${x.eliminada ? T('eliminada', 'disqualified') : num(x.nota, 0)}</td><td class="num"><button type="button" class="boton claro" style="min-height:44px;padding:0 14px" data-v="${q}">${T('Ver', 'Watch')}<span class="oculto"> ${h(TEXTOS.aspirante(q)[0])}</span></button></td></tr>`).join('')}</tbody></table></div>
+  <div class="fila sub"><button type="button" class="boton" id="otro">${T('Otro turno', 'Another shift')}</button><button type="button" class="boton claro" id="mismo">${T('Repetir este', 'Repeat this one')}</button><a class="boton claro" href="./">${T('Volver al examen', 'Back to the test')}</a></div>`;
+  f.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => repite(b.dataset.v, m.prueba, m.semilla); }); $('#otro').onclick = () => empieza(); $('#mismo').onclick = () => empieza(m.prueba, m.semilla);
+  f.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+$('#empezar').onclick = () => empieza(); $('#abre-rep').onclick = () => { $('#f-rep').hidden = !$('#f-rep').hidden; if (!$('#f-rep').hidden) $('#quien').focus(); };
+$('#f-rep').onsubmit = e => { e.preventDefault(); repite($('#quien').value, $('#cual').value); };
+document.addEventListener('idioma', () => {
+  const q = $('#quien').value, c = $('#cual').value; $('#quien').innerHTML = Object.keys(ASPIRANTES.LISTA).map(k => `<option value="${k}">${h(TEXTOS.aspirante(k)[0])}</option>`).join(''); $('#cual').innerHTML = Object.keys(PLANTA.PRUEBAS).filter(k => k !== 'sorpresa').map(k => `<option value="${k}">${h(TEXTOS.prueba(k)[0])}</option>`).join(''); if (q) { $('#quien').value = q; $('#cual').value = c; } else $('#cual').value = 'orden';
+  if (m && !$('#turno').hidden) pinta(); if (fin === 'nota') nota(); else if (fin === 'informe') informe();
+});
+
+</script>
+</body>
+</html>

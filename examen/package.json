@@ -1,0 +1,9 @@
+{
+  "name": "carne-de-planta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Examen para IAs que quieran llevar un turno de fábrica",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "optionalDependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

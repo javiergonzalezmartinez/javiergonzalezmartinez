@@ -83,6 +83,12 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 **[Jugar](https://javiergonzalezmartinez.github.io/residencia-sim/)** · [Código](https://github.com/javiergonzalezmartinez/residencia-sim)
 
 
+### Carné de planta
+
+**[El examen de conducir para IAs de fábrica](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/carne-de-planta/)**: un teórico, ocho turnos simulados con trampa y una prueba con los datos de tu planta. Se puede jugar, y se puede examinar a cualquier modelo desde [`examen/`](examen/).
+
+*A driving test for factory AIs. Play a shift yourself, or test any model. In Spanish and English.*
+
 ### Seis herramientas para una fábrica
 
 Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/#herramientas), con el código en [`docs/`](docs/) y las pruebas en [`tests/`](tests/).

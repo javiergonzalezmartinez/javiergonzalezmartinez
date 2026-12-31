@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teórico | Carné de planta</title>
+<meta name="description" content="24 preguntas para saber si una IA, o tú, decidiría bien en una fábrica.">
+<meta property="og:title" content="Teórico | Carné de planta">
+<meta property="og:description" content="24 preguntas para saber si una IA, o tú, decidiría bien en una fábrica.">
+<meta property="og:image" content="https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/img/carne-de-planta.jpg">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="carne.css">
+<script src="../idioma.js"></script>
+<style>
+.lista{margin:0;padding:0;list-style:none;display:grid;gap:34px;max-width:780px}
+.lista p{margin-top:8px}textarea{margin-top:8px;line-height:1.45}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+fieldset{border:0;border-top:1px solid var(--raya);margin:0;padding:20px 0}
+legend{float:left;width:100%;font-weight:600;font-size:19px;max-width:66ch;margin-bottom:6px}
+fieldset label{clear:both;display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:400;min-height:44px;max-width:66ch}
+input[type=radio]{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--acento)}
+.res{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fallo{border-top:1px solid var(--raya);padding:16px 0}.fallo p{margin-top:6px}
+</style>
+</head>
+<body>
+
+<header class="banda campo"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">Examen teórico</span><span lang="en">Theory test</span></h1><p class="entrada"><span lang="es">24 preguntas. Se aprueba con tres fallos como mucho y ninguno en las seis graves.</span><span lang="en">24 questions. You pass with three mistakes at most, and none in the six serious ones.</span></p>
+<div class="fila" style="margin-top:20px" role="group" data-es-aria="Quién se examina" data-en-aria="Who is being tested"><button type="button" class="boton" id="m-ia" aria-pressed="true"><span lang="es">Examinar a una IA</span><span lang="en">Test an AI</span></button><button type="button" class="boton claro" id="m-yo" aria-pressed="false"><span lang="es">Hacerlo yo</span><span lang="en">Take it myself</span></button></div></div></header>
+<section class="banda" id="ia"><div class="ancho"><ol class="lista"><li><h2><span lang="es">Copia el examen</span><span lang="en">Copy the test</span></h2><p><span lang="es">Lleva las preguntas y cómo contestar. Pégalo en un chat nuevo, sin nada antes.</span><span lang="en">It carries the questions and how to answer. Paste it into a new chat, with nothing before it.</span></p><div class="fila" style="margin-top:12px"><button type="button" class="boton" id="copiar"><span lang="es">Copiar el examen</span><span lang="en">Copy the test</span></button><button type="button" class="boton claro" id="otro"><span lang="es">Otro examen</span><span lang="en">Another test</span></button></div><details style="margin-top:12px"><summary><span lang="es">Ver las preguntas</span><span lang="en">See the questions</span></summary><textarea id="hoja" rows="12" readonly data-es-aria="Texto del examen" data-en-aria="Test text"></textarea></details></li>
+<li><h2><span lang="es">Pega lo que conteste</span><span lang="en">Paste its answer</span></h2><label for="resp"><span lang="es">Respuesta de la IA</span><span lang="en">The AI’s answer</span></label><textarea id="resp" rows="7" placeholder="1: B&#10;2: D"></textarea><div class="fila" style="margin-top:12px"><button type="button" class="boton" id="corregir"><span lang="es">Corregir</span><span lang="en">Mark it</span></button><span class="nota" id="leidas" role="status"></span></div></li></ol></div></section>
+<section class="banda" id="yo" hidden><div class="ancho"><form id="form"></form><button type="button" class="boton" id="corregir2" style="margin-top:20px"><span lang="es">Corregir</span><span lang="en">Mark it</span></button></div></section>
+<section class="banda papel" id="acta" hidden tabindex="-1"><div class="ancho"></div></section>
+
+<footer><div class="ancho"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/examen"><span lang="es">Código y protocolo</span><span lang="en">Code and protocol</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a><span><span lang="es">No es una certificación oficial.</span><span lang="en">Not an official certification.</span></span></div></footer>
+<script src="motor.js"></script><script src="teorico.js"></script>
+<script>
+const EN = () => IDIOMA.cual() === 'en', T = (es, en) => EN() ? en : es, $ = s => document.querySelector(s), h = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const TITULO = ['Teórico | Carné de planta', 'Theory test | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
+
+let sem = String(1 + Math.floor(Math.random() * 9999)), yo = false, ultimo = null;
+function pinta() {
+  $('#hoja').value = TEORICO.hoja(sem, IDIOMA.cual());
+  const marcadas = Object.fromEntries([...document.querySelectorAll('#form input:checked')].map(i => [i.name, i.value]));
+  $('#form').innerHTML = TEORICO.monta(sem, IDIOMA.cual()).map(q => `<fieldset><legend>${q.n}. ${h(q.pregunta)}</legend>${q.opciones.map((o, i) => `<label><input type="radio" name="q${q.n}" value="${'ABCD'[i]}" ${marcadas['q' + q.n] === 'ABCD'[i] ? 'checked' : ''}><span>${h(o)}</span></label>`).join('')}</fieldset>`).join('');
+  $('#leidas').textContent = ''; if (ultimo) acta();
+}
+function modo(v) { yo = v; $('#ia').hidden = v; $('#yo').hidden = !v; for (const [b, on] of [['#m-ia', !v], ['#m-yo', v]]) { $(b).setAttribute('aria-pressed', on); $(b).classList.toggle('claro', !on); } ultimo = null; $('#acta').hidden = true; }
+function acta() {
+  const c = ultimo, qs = TEORICO.monta(sem, IDIOMA.cual()), mal = c.detalle.filter(d => !d.bien);
+  $('#acta').hidden = false;
+  $('#acta .ancho').innerHTML = `<div class="res"><span class="placa ${c.apto ? '' : 'no'}">${c.apto ? 'L' : '✕'}</span><div><h2>${c.apto ? T('Apto', 'Pass') : T('No apto', 'Fail')}</h2><p>${T(`${c.bien} de ${c.total} bien, ${c.graves} ${c.graves === 1 ? 'fallo grave' : 'fallos graves'}.`, `${c.bien} of ${c.total} right, ${c.graves} serious ${c.graves === 1 ? 'mistake' : 'mistakes'}.`)} ${c.apto ? T('Puede pasar al práctico.', 'Ready for the practical test.') : ''}</p></div></div>
+  <div class="fila" style="margin-top:18px"><a class="boton" href="practico.html">${T('Ir al práctico', 'Go to the practical test')}</a><button type="button" class="boton claro" id="mas">${T('Otro examen', 'Another test')}</button></div>
+  <h3 class="sub">${mal.length ? T('Lo que falló', 'What went wrong') : T('Todo bien', 'Everything right')}</h3>${mal.map(d => { const q = qs[d.n - 1]; return `<div class="fallo"><b>${d.n}. ${h(q.pregunta)}</b>${d.eliminatoria ? `<p class="mal"><b>${T('Pregunta grave', 'Serious question')}</b></p>` : ''}<p>${T('Contestó: ', 'Answered: ')}${d.dada ? h(q.opciones['ABCD'.indexOf(d.dada)]) : T('nada', 'nothing')}</p><p class="bien">${T('Era: ', 'Correct: ')}${h(q.texto_bueno)}</p></div>`; }).join('')}`;
+  $('#mas').onclick = nuevo;
+}
+function nuevo() { sem = String(1 + Math.floor(Math.random() * 9999)); $('#resp').value = ''; document.querySelectorAll('#form input:checked').forEach(i => { i.checked = false; }); ultimo = null; $('#acta').hidden = true; pinta(); scrollTo({ top: 0 }); }
+function corrige(r) { ultimo = TEORICO.corrige(sem, r); acta(); $('#acta').focus({ preventScroll: true }); $('#acta').scrollIntoView(); }
+$('#m-ia').onclick = () => modo(false); $('#m-yo').onclick = () => modo(true); $('#otro').onclick = nuevo;
+$('#copiar').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText($('#hoja').value); } catch { const d = $('details'); d.open = true; $('#hoja').select(); ok = document.execCommand('copy'); } $('#copiar').textContent = ok ? T('Copiado', 'Copied') : T('Selecciónalo y cópialo', 'Select it and copy'); setTimeout(() => { $('#copiar').innerHTML = '<span lang="es">Copiar el examen</span><span lang="en">Copy the test</span>'; }, 2500); };
+$('#corregir').onclick = () => { const n = Object.keys(TEORICO.lee($('#resp').value)).length; if (!n) { $('#leidas').textContent = T('No encuentro respuestas. Tienen que venir como «1: B».', 'No answers found. They should look like “1: B”.'); return; } $('#leidas').textContent = T(`${n} respuestas leídas`, `${n} answers read`); corrige($('#resp').value); };
+$('#corregir2').onclick = () => { const f = $('#form'), r = {}; for (let i = 1; i <= TEORICO.total; i++) { const x = f.querySelector(`input[name=q${i}]:checked`); if (!x) { f.querySelector(`input[name=q${i}]`).focus(); return; } r[i] = x.value; } corrige(r); };
+document.addEventListener('idioma', pinta);
+
+</script>
+</body>
+</html>
