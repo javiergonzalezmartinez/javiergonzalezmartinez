@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modo sombra | Carné de planta</title>
+<meta name="description" content="Compara lo que propone una IA con lo que decidió tu gente y mira qué podría decidir sola.">
+<meta property="og:title" content="Modo sombra | Carné de planta">
+<meta property="og:description" content="Compara lo que propone una IA con lo que decidió tu gente y mira qué podría decidir sola.">
+<meta property="og:image" content="https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/img/carne-de-planta.jpg">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="carne.css">
+<script src="../idioma.js"></script>
+<style>
+.oculto{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden}
+.oculto:focus-visible+*{outline:3px solid var(--sobre)}label.boton:has(+.oculto:focus-visible){outline:3px solid var(--sobre);outline-offset:2px}
+.tipo{display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(0,1fr);gap:6px 20px;align-items:center;padding:18px 0;border-top:1px solid var(--raya)}
+.tipo p{margin-top:4px}
+.barra{position:relative;height:14px;border-radius:7px;background:var(--papel);margin:6px 0}
+.barra i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--verde)}.barra.pasa i{background:var(--rojo)}
+.barra b{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--tinta)}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(20px,4vw,56px);margin-top:26px}.cifras b{display:block;font:700 clamp(36px,4.6vw,56px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.quien{max-width:560px;margin-bottom:18px}
+@media print{.tipo,tr{break-inside:avoid}.barra,.barra i,.barra b,.placa{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:700px){.cifras{grid-template-columns:minmax(0,1fr)}.tipo{grid-template-columns:auto minmax(0,1fr)}.tipo>:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<header class="banda campo"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">Modo sombra</span><span lang="en">Shadow mode</span></h1><p class="entrada"><span lang="es">Durante unas semanas la IA propone y tu gente decide, sin que ella toque nada. Con ese registro se ve qué podría decidir sola.</span><span lang="en">For a few weeks the AI suggests and your people decide, and it touches nothing. That log shows what it could decide alone.</span></p>
+<div class="fila no-imprimir" style="margin-top:20px"><a class="boton" href="registro.html"><span lang="es">Apuntar decisiones</span><span lang="en">Log decisions</span></a><label class="boton claro" for="fich"><span lang="es">Abrir mi registro</span><span lang="en">Open my log</span></label><input type="file" id="fich" accept=".csv,.xlsx,.txt" class="oculto"><button type="button" class="boton claro" id="plantilla"><span lang="es">Descargar la plantilla</span><span lang="en">Download the template</span></button></div>
+<p class="no-imprimir" style="margin-top:12px"><span lang="es">Excel o CSV. El fichero no sale de tu navegador.</span><span lang="en">Excel or CSV. The file never leaves your browser.</span></p><p id="aviso" role="status" style="margin-top:8px;font-weight:600"></p></div></header>
+<section class="banda"><div class="ancho"><p class="solo-impresa" id="empresa" style="font-weight:600"></p><h2 id="titular"></h2><p class="nota" id="origen" style="margin-top:6px"></p>
+<div class="cifras" id="cifras"></div>
+<div class="no-imprimir" style="max-width:560px;margin-top:26px"><label for="tol"><span id="toltexto"></span></label><input type="range" id="tol" min="0" max="4" value="1" style="margin-top:6px"></div>
+<div id="tipos" style="margin-top:14px"></div>
+<div id="peores"></div>
+<div class="no-imprimir sub"><div class="quien"><label for="nom"><span lang="es">Nombre para la portada del informe</span><span lang="en">Name for the report heading</span></label><input id="nom" maxlength="80" style="margin-top:6px"></div><button type="button" class="boton claro" id="imprimir"><span lang="es">Imprimir o guardar en PDF</span><span lang="en">Print or save as PDF</span></button></div></div></section>
+<section class="banda papel no-imprimir"><div class="ancho"><h2><span lang="es">Cómo se rellena</span><span lang="en">How to fill it in</span></h2><div class="scroll" style="margin-top:14px"><table id="cols"></table></div><p class="nota" style="margin-top:14px"><span lang="es">La persona decide sin ver lo que propone la IA; si lo ve, tenderá a darle la razón. La decisión correcta se apunta cuando ya se sabe cómo salió. El cálculo supone que las decisiones futuras se parecerán a las del registro: si cambia el modelo, el producto o la línea, se empieza otra vez.</span><span lang="en">People decide without seeing the AI’s suggestion; if they see it, they will tend to agree. The correct decision is written down once the outcome is known. The sums assume that future decisions will look like those in the log: if the model, the product or the line changes, start again.</span></p></div></section>
+
+<footer><div class="ancho"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/examen"><span lang="es">Código y protocolo</span><span lang="en">Code and protocol</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a><span><span lang="es">No es una certificación oficial.</span><span lang="en">Not an official certification.</span></span></div></footer>
+<script src="motor.js"></script><script src="nota.js"></script><script src="sombra.js"></script><script src="registro.js"></script><script src="../examen-de-paradas/lector.js"></script><script src="textos.js"></script>
+<script>
+const EN = () => IDIOMA.cual() === 'en', T = (es, en) => EN() ? en : es, $ = s => document.querySelector(s), h = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const TITULO = ['Modo sombra | Carné de planta', 'Shadow mode | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
+
+const TOL = [.005, .01, .02, .05, .1]; let datos = null, propio = false, nombre = '';
+const guardado = () => { try { return JSON.parse(localStorage.getItem('carne-registro')); } catch { return null; } };
+const pc = (x, d = 1) => num(x * 100, d) + (EN() ? '%' : ' %');
+function pinta() {
+  if (!propio) datos = SOMBRA.lee(SOMBRA.ejemplo(IDIOMA.cual()));
+  const tol = TOL[+$('#tol').value], r = SOMBRA.examina(datos.decisiones, tol), solas = r.filter(x => x.nivel === 'D'), z = SOMBRA.resumen(datos.decisiones, r);
+  $('#titular').textContent = !solas.length ? T('Hoy no decidiría nada sola', 'Today it would decide nothing alone') : T(`Podría decidir sola ${solas.length} de ${r.length} cosas`, `It could decide ${solas.length} of ${r.length} things alone`);
+  $('#origen').textContent = (propio ? (nombre || T('Tu registro', 'Your log')) + '. ' : T('Ejemplo inventado. ', 'Invented example. ')) + T(`${num(datos.decisiones.length)} ${datos.decisiones.length === 1 ? 'decisión' : 'decisiones'}`, `${num(datos.decisiones.length)} ${datos.decisiones.length === 1 ? 'decision' : 'decisions'}`) + (datos.sin_dato ? T(`, ${num(datos.sin_dato)} ${datos.sin_dato === 1 ? 'fila' : 'filas'} sin comparar por faltar un dato`, `, ${num(datos.sin_dato)} ${datos.sin_dato === 1 ? 'row' : 'rows'} not compared because something is missing`) : '') + '.';
+  const bien = datos.decisiones.filter(d => d.bien).length, conP = datos.decisiones.filter(d => d.persona !== null), pb = conP.filter(d => d.persona).length, N = datos.decisiones.length;
+  $('#cifras').innerHTML = `<div><b>${pc(bien / N, 0)}</b>${T('de aciertos de la IA', 'right answers from the AI')}</div><div><b>${conP.length ? pc(pb / conP.length, 0) : '–'}</b>${conP.length ? T('de aciertos de tu gente', 'right answers from your people') : T('de tu gente: falta la columna «decisión persona»', 'for your people: the “person decision” column is missing')}</div><div><b>${z.horas_mes !== null ? num(z.horas_mes, z.horas_mes < 10 ? 1 : 0) + ' h' : z.horas ? num(z.horas, z.horas < 10 ? 1 : 0) + ' h' : '0 h'}</b>${z.horas_mes !== null ? T('al mes en lo que ya podría decidir sola', 'a month on what it could already decide alone') : T('en lo que ya podría decidir sola', 'on what it could already decide alone')}</div>`;
+  $('#peores').innerHTML = z.peores.length ? `<h3 class="sub">${T('Los fallos que hay que mirar primero', 'The mistakes to look at first')}</h3><div class="scroll"><table style="margin-top:10px"><thead><tr><th>${T('Decisión', 'Decision')}</th><th>${T('La IA dijo', 'The AI said')}</th><th>${T('Era', 'It was')}</th><th class="num">${T('Coste', 'Cost')}</th></tr></thead><tbody>${z.peores.map(d => `<tr><td><b>${h(d.tipo)}</b>${d.caso ? `<br>${h(d.caso)}` : ''}</td><td>${h(d.ia)}</td><td>${h(d.buena)}</td><td class="num">${d.grave ? `<b class="mal">${T('grave', 'serious')}</b><br>` : ''}${d.coste ? num(d.coste) + ' €' : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
+  $('#empresa').textContent = [$('#nom').value.trim(), new Date().toLocaleDateString(EN() ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), T(`Límite: un error grave de cada ${num(1 / tol)}`, `Limit: one serious error in ${num(1 / tol)}`)].filter(Boolean).join('. ');
+  $('#toltexto').textContent = T(`Acepto como mucho un error grave de cada ${num(1 / tol)}`, `I accept at most one serious error in ${num(1 / tol)}`);
+  $('#tol').setAttribute('aria-valuetext', $('#toltexto').textContent);
+  $('#tipos').innerHTML = r.map(x => `<div class="tipo"><span class="placa ${'DC'.includes(x.nivel) ? '' : 'no'}">${x.nivel}</span><div><h3>${h(x.tipo)}</h3><p>${h(TEXTOS.clase(x.nivel))}. ${T(`Acierta ${num(x.n - x.errores)} de ${num(x.n)}`, `Right ${num(x.n - x.errores)} times out of ${num(x.n)}`)}${x.coste ? T(`; sus fallos habrían costado ${num(x.coste)} €`, `; its mistakes would have cost €${num(x.coste)}`) : ''}.</p>${x.persona ? `<p class="nota">${T(`Tu gente, ${num(x.persona.persona)} de ${num(x.persona.n)}. `, `Your people, ${num(x.persona.persona)} out of ${num(x.persona.n)}. `)}${x.persona.gana === 'ia' ? T('La IA acierta más.', 'The AI is right more often.') : x.persona.gana ? T('Tu gente acierta más.', 'Your people are right more often.') : T('La diferencia puede ser casualidad.', 'The difference may be chance.')}</p>` : ''}</div>
+  <div><p>${x.graves ? T(`${x.graves} ${x.graves === 1 ? 'grave visto' : 'graves vistos'}. `, `${x.graves} serious seen. `) : T('Ningún grave visto. ', 'No serious error seen. ')}${T('Podrían ser hasta un ', 'It could be up to ')}<b>${pc(x.techo)}</b></p><div class="barra ${x.techo > tol ? 'pasa' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.sqrt(x.techo) * 100)}%"></i><b style="left:${Math.sqrt(tol) * 100}%"></b></div><p class="nota">${x.graves ? T('Con un error grave de verdad hay que entender por qué antes de seguir sumando.', 'After a real serious error, find out why before adding more decisions.') : x.faltan ? T(`Faltan ${num(x.faltan)} decisiones más sin ningún grave.`, `${num(x.faltan)} more decisions without a serious error are needed.`) : T('Por debajo de tu límite.', 'Below your limit.')}</p></div></div>`).join('');
+  $('#cols').innerHTML = `<tbody>${T([['tipo', 'De qué va la decisión: pedir material, liberar un lote...'], ['decisión persona', 'Lo que decidió tu gente. Opcional'], ['decisión ia', 'Lo que propuso la IA'], ['decisión correcta', 'Lo que había que hacer, visto después'], ['gravedad', 'Si falló: leve o grave. Vacío si acertó'], ['coste', 'Euros que habría costado el fallo. Opcional'], ['fecha, caso, minutos', 'Cuándo fue, de qué iba y cuánto se tarda en decidirlo. Opcionales']], [['type', 'What the decision is about: ordering material, releasing a batch...'], ['person decision', 'What your people decided. Optional'], ['ai decision', 'What the AI suggested'], ['correct decision', 'What should have been done, seen afterwards'], ['severity', 'If it was wrong: minor or serious. Empty if it was right'], ['cost', 'What the mistake would have cost, in euros. Optional'], ['date, case, minutes', 'When it was, what it was about and how long it takes to decide. Optional']]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody>`;
+}
+$('#tol').addEventListener('input', pinta);
+$('#fich').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('#aviso').textContent = '';
+  try { let filas; if (/\.xlsx$/i.test(f.name)) filas = await LECTOR.xlsx(await f.arrayBuffer()); else { const b = await f.arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { t = new TextDecoder('windows-1252').decode(b); } filas = LECTOR.csv(t); }
+    const d = SOMBRA.lee(filas); if (!d.decisiones.length) throw new Error('vacio'); datos = d; propio = true; nombre = f.name; pinta(); $('#titular').scrollIntoView({ block: 'center' });
+  } catch (x) { $('#aviso').textContent = x.faltan ? T('Faltan columnas: ', 'Missing columns: ') + x.faltan.map(k => ({ tipo: T('tipo', 'type'), ia: T('decisión ia', 'ai decision'), buena: T('decisión correcta', 'correct decision') })[k]).join(', ') : x.message === 'vacio' ? T('No hay ninguna fila con las dos decisiones.', 'No row has both decisions.') : T('No puedo leer ese fichero. Prueba a guardarlo como CSV.', 'I cannot read that file. Try saving it as CSV.'); }
+  e.target.value = ''; });
+$('#plantilla').onclick = () => { const f = SOMBRA.ejemplo(IDIOMA.cual()), muestra = [f[0], f[1], f[12], ...f.slice(1).filter(x => x[6]).slice(1, 4)], a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + muestra.map(r => r.join(';')).join('\r\n')], { type: 'text/csv' })); a.download = T('modo-sombra.csv', 'shadow-mode.csv'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$('#nom').addEventListener('input', pinta); $('#imprimir').onclick = () => print();
+// Al venir del registro se usa lo apuntado en este navegador.
+if (new URLSearchParams(location.search).has('registro')) { const g = guardado(); let d = null; if (g && Array.isArray(g.d)) try { d = SOMBRA.lee(REGISTRO.filas(g, 'es')); } catch { d = null; }
+  if (d && d.decisiones.length) { datos = d; propio = true; nombre = null; } else document.addEventListener('idioma', () => { $('#aviso').textContent = propio ? '' : T('Tu registro todavía no tiene decisiones cerradas. Mientras, este es un ejemplo.', 'Your log has no closed decisions yet. Meanwhile, here is an example.'); }); }
+document.addEventListener('idioma', pinta);
+
+</script>
+</body>
+</html>

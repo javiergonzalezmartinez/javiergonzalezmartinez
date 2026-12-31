@@ -1,7 +1,7 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
-// Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote', 'sala-de-control', 'examen-de-paradas'];
+// Las herramientas con versión en inglés. Se añaden aquí según se traducen.
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote', 'sala-de-control', 'examen-de-paradas', 'carne-de-planta'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
@@ -109,3 +109,11 @@ test('el CSV del cambio de formato sale en los dos idiomas', () => {
   a.match(M.csv(m, 'en'), /^﻿Step;Starts;Seconds;What it is/);
   a.match(M.csv(m, 'en'), /;Machine stopped/);
 });
+
+for (const f of fs.readdirSync(path.join(RAIZ, 'carne-de-planta')).filter(f => f.endsWith('.html'))) {
+  test(`carne-de-planta/${f}: cada texto está en los dos idiomas`, () => {
+    const h = fs.readFileSync(path.join(RAIZ, 'carne-de-planta', f), 'utf8');
+    a.equal((h.match(/<span lang="en">/g) || []).length, (h.match(/<span lang="es">/g) || []).length);
+    a.deepEqual(encuentra(texto(h, 'en'), ESPANOL), []); a.deepEqual(encuentra(texto(h, 'es'), INGLES), []);
+  });
+}
