@@ -110,7 +110,7 @@
   empieza();
   let guardado = null;
   try { guardado = localStorage.getItem('idioma'); } catch { /* da igual */ }
-  pon(guardado || ((navigator.language || 'es').startsWith('es') ? 'es' : 'en'));
+  pon(guardado || 'es');
 
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   setInterval(() => {
