@@ -114,6 +114,5 @@ Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github
 
 <p align="center">
   <a href="https://www.linkedin.com/in/javiergonzalezmartinez/">LinkedIn</a> ·
-  <a href="https://x.com/JavierGM_Ing">X · @JavierGM_Ing</a> ·
-  <a href="https://e2building.com">e2b</a>
+  <a href="https://x.com/JavierGM_Ing">X · @JavierGM_Ing</a>
 </p>
