@@ -7,6 +7,7 @@
 <meta name="description" content="Diez preguntas sobre tu fábrica y una respuesta con números: cuánto pierdes, qué recuperarías y cuándo se paga. A veces es todavía no.">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../comun.css">
+<script src="../limpio.js"></script>
 <style>
 :root{--campo:#07474f;--sobre:#fff;--acento:light-dark(#0b6b76,#6fd6e2)}
 .cabeza{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:center}
@@ -50,8 +51,8 @@
 <section class="banda papel"><div class="ancho">
   <h2>Qué haría yo ahora</h2>
   <ol class="pasos" id="pasos"></ol>
-  <div class="fila no-imprimir" style="margin-top:26px"><button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button><a class="boton claro" id="correo">Mandármelo por correo para hablarlo</a><a class="nota" href="https://e2building.com/">e2building.com</a></div>
-  <p class="nota no-imprimir" style="margin-top:12px">El correo se abre en tu programa con el resumen escrito. Nada se envía hasta que tú lo mandas.</p>
+  <div class="fila no-imprimir" style="margin-top:26px"><button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button><a class="boton claro" id="correo" data-e2b>Mandármelo por correo para hablarlo</a><a class="nota" href="https://e2building.com/" data-e2b>e2building.com</a></div>
+  <p class="nota no-imprimir" data-e2b style="margin-top:12px">El correo se abre en tu programa con el resumen escrito. Nada se envía hasta que tú lo mandas.</p>
 </div></section>
 <section class="banda"><div class="ancho">
   <h2>Los supuestos, para discutirlos</h2>
@@ -104,7 +105,8 @@
     const capacidad = d.lineas * d.horas * 48 * Math.max(0, 90 - d.oee) / 100;
     $('partes').innerHTML = r.partes.map(p => `<div><span><b>${p.n}</b></span><b class="num">${eur(p.recupera)}</b><span class="pista"><i style="width:${p.recupera / mx * 100}%"></i></span><span class="nota" style="grid-column:1/-1">${p.id === 'capacidad' ? `Capacidad teórica hasta un OEE del 90 %: ${horasLinea(capacidad)}` : `Hoy se te van ${eur(p.pierde)} al año`}</span></div>`).join('');
     $('pasos').innerHTML = M.pasos(d, r).map(q => `<li>${q}</li>`).join('');
-    $('correo').href = 'mailto:proyectos@e2building.com?subject=' + encodeURIComponent('¿Me compensa un MES?') + '&body=' + encodeURIComponent(`Resultado: ${t}\nAhorro al año: entre ${eur(r.prudente.bruto)} y ${eur(r.normal.bruto)}\nInversión estimada: ${eur(r.inversion)}\n\nMis datos:\n` + PREG.map(([k, q, , u]) => `${q} ${typeof u === 'object' ? u[d[k]] : d[k] + ' ' + u}`).join('\n'));
+    const correo = $('correo');
+    if (correo) correo.href = 'mailto:proyectos@e2building.com?subject=' + encodeURIComponent('¿Me compensa un MES?') + '&body=' + encodeURIComponent(`Resultado: ${t}\nAhorro al año: entre ${eur(r.prudente.bruto)} y ${eur(r.normal.bruto)}\nInversión estimada: ${eur(r.inversion)}\n\nMis datos:\n` + PREG.map(([k, q, , u]) => `${q} ${typeof u === 'object' ? u[d[k]] : d[k] + ' ' + u}`).join('\n'));
     grafica(r);
   }
   $('preguntas').addEventListener('input', e => {
