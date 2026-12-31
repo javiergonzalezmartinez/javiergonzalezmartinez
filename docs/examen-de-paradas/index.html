@@ -7,6 +7,7 @@
 <meta name="description" content="Sube el registro de paradas y mira cuánto se pierde, por qué y qué atacar primero. El fichero no sale de tu navegador.">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../comun.css">
+<script src="../idioma.js"></script>
 <script src="../limpio.js"></script>
 <style>
 :root{--campo:#1f45a8;--sobre:#fff;--acento:light-dark(#1f45a8,#a9c1ff)}
@@ -39,54 +40,97 @@
 </head>
 <body>
 <header class="banda campo"><div class="ancho">
-  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
-  <div class="cabeza"><div><h1>Tu Excel, a examen</h1><p class="entrada">Trae el registro de paradas de tu planta y te digo cuánto se pierde, por qué y qué atacar primero.</p></div>
-  <div class="suelta no-imprimir" id="suelta"><input type="file" id="fichero" accept=".xlsx,.csv,.txt,.tsv"><label for="fichero">Elegir mi fichero</label><p style="font-size:15px">Excel (.xlsx) o CSV. Se lee en tu navegador y no se envía a ningún sitio.</p></div></div>
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <div class="cabeza"><div><h1><span lang="es">Tu Excel, a examen</span><span lang="en">Your spreadsheet, examined</span></h1><p class="entrada"><span lang="es">Trae el registro de paradas de tu planta y te digo cuánto se pierde, por qué y qué atacar primero.</span><span lang="en">Bring your plant's downtime log and I will tell you what it costs, why, and what to fix first.</span></p></div>
+  <div class="suelta no-imprimir" id="suelta"><input type="file" id="fichero" accept=".xlsx,.csv,.txt,.tsv"><label for="fichero"><span lang="es">Elegir mi fichero</span><span lang="en">Choose my file</span></label><p style="font-size:15px"><span lang="es">Excel (.xlsx) o CSV. Se lee en tu navegador y no se envía a ningún sitio.</span><span lang="en">Excel (.xlsx) or CSV. It is read in your browser and sent nowhere.</span></p></div></div>
   <p class="error" id="error" role="alert" hidden></p>
   <div class="pareto" id="pareto"></div>
 </div></header>
 <main>
 <section class="banda"><div class="ancho">
   <div class="cifras" id="cifras"></div>
-  <h2 style="margin-top:clamp(36px,5vw,60px)">Qué haría yo el lunes</h2>
+  <h2 style="margin-top:clamp(36px,5vw,60px)"><span lang="es">Qué haría yo el lunes</span><span lang="en">What I would do on Monday</span></h2>
   <ol class="consejos" id="consejos"></ol>
-  <div class="fila no-imprimir" style="margin-top:14px"><button class="boton" id="imprimir" type="button">Imprimir o guardar en PDF</button><button class="boton claro" id="plantilla" type="button">Descargar la plantilla</button></div>
+  <div class="fila no-imprimir" style="margin-top:14px"><button class="boton" id="imprimir" type="button"><span lang="es">Imprimir o guardar en PDF</span><span lang="en">Print or save as PDF</span></button><button class="boton claro" id="plantilla" type="button"><span lang="es">Descargar la plantilla</span><span lang="en">Download the template</span></button></div>
 </div></section>
 <section class="banda papel"><div class="ancho examen">
-  <div><h2>Nota del registro</h2><p class="cifra" id="nota" style="margin-top:14px"></p></div>
+  <div><h2><span lang="es">Nota del registro</span><span lang="en">Score for the record</span></h2><p class="cifra" id="nota" style="margin-top:14px"></p></div>
   <div><p id="motivoNota"></p><div class="scroll" style="margin-top:14px"><table><tbody id="fallos"></tbody></table></div></div>
 </div></section>
 <section class="banda"><div class="ancho dos">
-  <div><h2>Por máquina</h2><div class="scroll" style="margin-top:14px"><table><thead><tr><th>Máquina</th><th class="num">Horas</th><th class="num">Veces</th><th class="num">Media</th></tr></thead><tbody id="maquinas"></tbody></table></div></div>
-  <div><h2>Semana a semana</h2><div class="sem" id="semanas"></div><p class="nota" style="margin-top:10px">Horas paradas en cada semana, por el lunes en que empieza.</p></div>
+  <div><h2><span lang="es">Por máquina</span><span lang="en">By machine</span></h2><div class="scroll" style="margin-top:14px"><table><thead><tr><th><span lang="es">Máquina</span><span lang="en">Machine</span></th><th class="num"><span lang="es">Horas</span><span lang="en">Hours</span></th><th class="num"><span lang="es">Veces</span><span lang="en">Times</span></th><th class="num"><span lang="es">Media</span><span lang="en">Average</span></th></tr></thead><tbody id="maquinas"></tbody></table></div></div>
+  <div><h2><span lang="es">Semana a semana</span><span lang="en">Week by week</span></h2><div class="sem" id="semanas"></div><p class="nota" style="margin-top:10px"><span lang="es">Horas paradas en cada semana, por el lunes en que empieza.</span><span lang="en">Hours stopped each week, by the Monday it starts on.</span></p></div>
 </div></section>
 <section class="banda papel no-imprimir"><div class="ancho">
-  <h2>Tus datos</h2>
-  <p class="entrada">Con las piezas y el ritmo calculo el OEE. Sin ellos solo se puede saber la disponibilidad.</p>
+  <h2><span lang="es">Tus datos</span><span lang="en">Your numbers</span></h2>
+  <p class="entrada"><span lang="es">Con las piezas y el ritmo calculo el OEE. Sin ellos solo se puede saber la disponibilidad.</span><span lang="en">Pieces and rate give me the OEE. Without them you can only know availability.</span></p>
   <div class="ajustes" id="ajustes">
-    <label>Horas planificadas al día, por máquina<input id="horas" type="number" min="1" max="24" step="0.5" value="16"></label>
-    <label>Lo que cuesta una hora parada (€)<input id="coste" type="number" min="0" step="10" value="180"></label>
-    <label>Piezas hechas en el periodo<input id="piezas" type="number" min="0" value="1650000"></label>
-    <label>De ellas, malas<input id="malas" type="number" min="0" value="26000"></label>
-    <label>Ritmo ideal, piezas por hora y máquina<input id="ritmo" type="number" min="0" value="2400"></label>
+    <label><span lang="es">Horas planificadas al día, por máquina</span><span lang="en">Planned hours a day, per machine</span><input id="horas" type="number" min="1" max="24" step="0.5" value="16"></label>
+    <label><span lang="es">Lo que cuesta una hora parada (€)</span><span lang="en">What one stopped hour costs (€)</span><input id="coste" type="number" min="0" step="10" value="180"></label>
+    <label><span lang="es">Piezas hechas en el periodo</span><span lang="en">Pieces made in the period</span><input id="piezas" type="number" min="0" value="1650000"></label>
+    <label><span lang="es">De ellas, malas</span><span lang="en">Of those, bad</span><input id="malas" type="number" min="0" value="26000"></label>
+    <label><span lang="es">Ritmo ideal, piezas por hora y máquina</span><span lang="en">Ideal rate, pieces per hour per machine</span><input id="ritmo" type="number" min="0" value="2400"></label>
   </div>
-  <p class="nota" style="margin-top:12px">16 h/día y 180 €/h son valores de partida editables. Cámbialos si no encajan con tu línea al subir tu fichero.</p>
-  <h3 style="margin-top:34px">Qué hay en cada columna</h3>
-  <p class="nota" style="margin-top:6px">Lo he deducido de los títulos. Cámbialo si me he equivocado.</p>
+  <p class="nota" style="margin-top:12px"><span lang="es">16 h/día y 180 €/h son valores de partida editables. Cámbialos si no encajan con tu línea al subir tu fichero.</span><span lang="en">16 h/day and €180/h are editable starting values. Change them if they do not fit your line when you upload your file.</span></p>
+  <h3 style="margin-top:34px"><span lang="es">Qué hay en cada columna</span><span lang="en">What each column holds</span></h3>
+  <p class="nota" style="margin-top:6px"><span lang="es">Lo he deducido de los títulos. Cámbialo si me he equivocado.</span><span lang="en">I worked it out from the headers. Change it if I got it wrong.</span></p>
   <div class="ajustes" id="columnas"></div>
-  <p class="nota" style="margin-top:24px">Disponibilidad = tiempo en marcha / tiempo planificado. Rendimiento = piezas / (tiempo en marcha × ritmo ideal). Calidad = piezas buenas / piezas. OEE = los tres multiplicados. El tiempo planificado son las horas al día por las máquinas y los días que aparecen en el fichero.</p>
+  <p class="nota" style="margin-top:24px"><span lang="es">Disponibilidad = tiempo en marcha / tiempo planificado. Rendimiento = piezas / (tiempo en marcha × ritmo ideal). Calidad = piezas buenas / piezas. OEE = los tres multiplicados. El tiempo planificado son las horas al día por las máquinas y los días que aparecen en el fichero.</span><span lang="en">Availability = running time / planned time. Performance = pieces / (running time × ideal rate). Quality = good pieces / pieces. OEE = all three multiplied. Planned time is the hours a day times the machines and the days that appear in the file.</span></p>
 </div></section>
 </main>
-<footer><div class="ancho"><span data-e2b>¿Quieres que lo miremos juntos? <a href="mailto:proyectos@e2building.com">proyectos@e2building.com</a></span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/examen-de-paradas">Código</a></div></footer>
+<footer><div class="ancho"><span data-e2b><span lang="es">¿Quieres que lo miremos juntos? <a href="mailto:proyectos@e2building.com">proyectos@e2building.com</a></span><span lang="en">Want to look at it together? <a href="mailto:proyectos@e2building.com">proyectos@e2building.com</a></span></span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/examen-de-paradas"><span lang="es">Código</span><span lang="en">Source</span></a></div></footer>
 <script src="lector.js"></script>
 <script src="motor.js"></script>
 <script>
 {
   const M = MOTOR, $ = i => document.getElementById(i);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const es = (n, d = 0) => n.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' });
-  const pc = x => es(x * 100, 1) + ' %', h = m => es(m / 60, m < 6000 ? 1 : 0);
-  const NOM = { fecha: 'Fecha', maquina: 'Máquina', motivo: 'Motivo', minutos: 'Minutos', inicio: 'Hora de inicio', fin: 'Hora de fin' };
+  const I = window.IDIOMA || { cual: () => 'es', pon() {} };
+  const en = () => I.cual() === 'en';
+  const loc = () => (en() ? 'en-GB' : 'es-ES');
+  const es = (n, d = 0) => n.toLocaleString(loc(), { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' });
+  const pc = x => es(x * 100, 1) + (en() ? '%' : ' %'), h = m => es(m / 60, m < 6000 ? 1 : 0);
+  const NOM = () => (en()
+    ? { fecha: 'Date', maquina: 'Machine', motivo: 'Reason', minutos: 'Minutes', inicio: 'Start time', fin: 'End time' }
+    : { fecha: 'Fecha', maquina: 'Máquina', motivo: 'Motivo', minutos: 'Minutos', inicio: 'Hora de inicio', fin: 'Hora de fin' });
+  const TX = {
+    es: {
+      titulo: 'Tu Excel, a examen',
+      desc: 'Sube el registro de paradas y mira cuánto se pierde, por qué y qué atacar primero. El fichero no sale de tu navegador.',
+      sinDuracion: 'No encuentro ninguna duración. Dime abajo qué columna tiene los minutos, o la hora de inicio y la de fin.',
+      noFichero: 'No he podido leer ese fichero.',
+      ejemplo: 'Ejemplo: ', pareto: (x, y) => `tres motivos se llevan ${x} de las ${y} horas paradas`, horasParadas: x => `${x} horas paradas`, mas: n => `Y ${n} motivos más.`,
+      vez: n => `${n} ${n === 1 ? 'vez' : 'veces'}`, oee: 'OEE', disp: 'Disponibilidad', rend: 'Rendimiento', coste: 'Coste de lo parado',
+      rendAlto: 'El rendimiento pasa del 100 %: revisa el ritmo ideal', faltan: 'Faltan las piezas y el ritmo ideal', tres: 'Disponibilidad por rendimiento por calidad',
+      paradasDe: (x, y) => `${x} h paradas de ${y} planificadas`, masParadas: 'Hay más paradas que horas planificadas: revisa las horas al día',
+      sinDatos: 'Sin datos', calidad: x => `Calidad: ${x}`, enDias: x => `En ${x} días de registro`,
+      nota: x => `${x} / 10`,
+      fallos: [['Sin duración (no cuentan)', 'sinDuracion'], ['Sin motivo', 'sinMotivo'], ['Con un motivo que no dice nada («otros», «varios»)', 'vago'], ['Sin fecha válida', 'sinFecha'], ['Repetidas (cuentan una vez)', 'repetidas'], ['De más de ocho horas', 'larga']],
+      resumen: (n, m, limpio) => `${n} paradas en el fichero, ${m} aprovechables. ${limpio ? 'Está limpio: ni huecos, ni repetidas, ni motivos vagos.' : 'Esto es lo que baja la nota:'}`,
+      sinMaquina: 'Sin máquina', sinMotivo: 'Sin motivo claro',
+      min: 'min', semanasVacio: 'No hay fechas que entienda.', columna: i => `Columna ${i}`,
+      noEsta: 'No está', xls: 'Ese es el formato antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.', vacio: 'El fichero no tiene filas de datos.',
+    },
+    en: {
+      titulo: 'Your spreadsheet, examined',
+      desc: 'Upload your downtime log and see what it costs, why, and what to fix first. The file never leaves your browser.',
+      sinDuracion: 'I cannot find any duration. Tell me below which column holds the minutes, or the start and end times.',
+      noFichero: 'I could not read that file.',
+      ejemplo: 'Example: ', pareto: (x, y) => `three reasons account for ${x} of the ${y} hours of downtime`, horasParadas: x => `${x} hours of downtime`, mas: n => `And ${n} more reasons.`,
+      vez: n => `${n} ${n === 1 ? 'time' : 'times'}`, oee: 'OEE', disp: 'Availability', rend: 'Performance', coste: 'Cost of the downtime',
+      rendAlto: 'Performance is over 100%: check the ideal rate', faltan: 'Pieces and ideal rate are missing', tres: 'Availability × performance × quality',
+      paradasDe: (x, y) => `${x} h stopped of ${y} planned`, masParadas: 'More downtime than planned hours: check the hours a day',
+      sinDatos: 'No data', calidad: x => `Quality: ${x}`, enDias: x => `Across ${x} days of records`,
+      nota: x => `${x} / 10`,
+      fallos: [['No duration (not counted)', 'sinDuracion'], ['No reason', 'sinMotivo'], ['With a reason that says nothing (“other”, “various”)', 'vago'], ['No valid date', 'sinFecha'], ['Repeated (counted once)', 'repetidas'], ['Longer than eight hours', 'larga']],
+      resumen: (n, m, limpio) => `${n} downtime records in the file, ${m} usable. ${limpio ? 'It is clean: no gaps, no repeats, no vague reasons.' : 'This is what pulls the score down:'}`,
+      sinMaquina: 'No machine', sinMotivo: 'No clear reason',
+      min: 'min', semanasVacio: 'No dates I can read.', columna: i => `Column ${i}`,
+      noEsta: 'Not there', xls: 'That is the old format (.xls). Open it and save it as .xlsx or CSV.', vacio: 'The file has no data rows.',
+    },
+  };
+  const T = () => TX[en() ? 'en' : 'es'];
+  const nom = m => (m === 'Sin motivo claro' ? T().sinMotivo : m === 'Sin máquina' ? T().sinMaquina : m);
   let filas = M.ejemplo(), col = M.columnas(filas[0]), propio = '';
   const val = i => Math.max(0, +$(i).value || 0);
 
@@ -94,40 +138,42 @@
     const op = { horas: val('horas') || 16, coste: val('coste'), piezas: val('piezas'), malas: val('malas'), ritmo: val('ritmo') };
     const a = M.analiza(filas.slice(1), col, op);
     $('error').hidden = !!a;
-    if (!a) { $('error').textContent = 'No encuentro ninguna duración. Dime abajo qué columna tiene los minutos, o la hora de inicio y la de fin.'; return; }
+    if (!a) { $('error').textContent = T().sinDuracion; return; }
     const tres = a.motivos.filter(m => m.nom !== 'Sin motivo claro').slice(0, 3).map(m => m.nom), max = a.motivos[0].min;
     const suma3 = a.motivos.filter(m => tres.includes(m.nom)).reduce((s, m) => s + m.min, 0);
-    $('pareto').innerHTML = `<h2>${propio ? '' : 'Ejemplo: '}${propio ? 'T' : 't'}res motivos se llevan ${h(suma3)} de las ${h(a.total)} horas paradas</h2>` + a.motivos.slice(0, 9).map(m => `<div class="${tres.includes(m.nom) ? 'top' : m.nom === 'Sin motivo claro' ? 'mudo' : ''}"><span>${esc(m.nom)}</span><i style="width:${m.min / max * 100}%"></i><span class="num">${h(m.min)} h, ${m.veces} ${m.veces === 1 ? 'vez' : 'veces'}</span></div>`).join('') + (a.motivos.length > 9 ? `<p>Y ${a.motivos.length - 9} motivos más.</p>` : '');
-    if (tres.length < 3) $('pareto').querySelector('h2').textContent = `${h(a.total)} horas paradas`;
+    const frase = T().pareto(h(suma3), h(a.total));
+    $('pareto').innerHTML = `<h2>${(propio ? '' : T().ejemplo) + frase[0].toUpperCase() + frase.slice(1)}</h2>` + a.motivos.slice(0, 9).map(m => `<div class="${tres.includes(m.nom) ? 'top' : m.nom === 'Sin motivo claro' ? 'mudo' : ''}"><span>${esc(nom(m.nom))}</span><i style="width:${m.min / max * 100}%"></i><span class="num">${h(m.min)} h, ${T().vez(m.veces)}</span></div>`).join('') + (a.motivos.length > 9 ? `<p>${T().mas(a.motivos.length - 9)}</p>` : '');
+    if (tres.length < 3) $('pareto').querySelector('h2').textContent = T().horasParadas(h(a.total));
     const c = (t, v, x) => `<div><span class="nota">${t}</span><b class="cifra">${v}</b><span>${x}</span></div>`;
     const oeeVisible = M.oeeMostrable(a);
-    $('cifras').innerHTML = c('OEE', oeeVisible ? pc(a.oee) : '?', a.rend > 1.001 ? 'El rendimiento pasa del 100 %: revisa el ritmo ideal' : a.oee === null ? 'Faltan las piezas y el ritmo ideal' : 'Disponibilidad por rendimiento por calidad') + c('Disponibilidad', a.disp > 0 ? pc(a.disp) : '?', a.disp > 0 ? `${h(a.total)} h paradas de ${h(a.plan)} planificadas` : 'Hay más paradas que horas planificadas: revisa las horas al día') + c('Rendimiento', a.rend === null ? '?' : pc(a.rend), a.cal === null ? 'Sin datos' : `Calidad: ${pc(a.cal)}`) + c('Coste de lo parado', op.coste ? es(a.total / 60 * op.coste) + ' €' : '?', `En ${a.dias || '?'} días de registro`);
-    $('consejos').innerHTML = M.consejos(a, op).map(([t, x]) => `<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('');
-    $('nota').textContent = es(a.nota, 1) + ' / 10';
-    const f = [['Sin duración (no cuentan)', a.malas.sinDuracion], ['Sin motivo', a.malas.sinMotivo], ['Con un motivo que no dice nada («otros», «varios»)', a.malas.vago], ['Sin fecha válida', a.malas.sinFecha], ['Repetidas (cuentan una vez)', a.malas.repetidas], ['De más de ocho horas', a.malas.larga]].filter(x => x[1]);
-    $('motivoNota').textContent = `${es(a.filas)} paradas en el fichero, ${es(a.n)} aprovechables. ${f.length ? 'Esto es lo que baja la nota:' : 'Está limpio: ni huecos, ni repetidas, ni motivos vagos.'}`;
+    $('cifras').innerHTML = c(T().oee, oeeVisible ? pc(a.oee) : '?', a.rend > 1.001 ? T().rendAlto : a.oee === null ? T().faltan : T().tres) + c(T().disp, a.disp > 0 ? pc(a.disp) : '?', a.disp > 0 ? T().paradasDe(h(a.total), h(a.plan)) : T().masParadas) + c(T().rend, a.rend === null ? '?' : pc(a.rend), a.cal === null ? T().sinDatos : T().calidad(pc(a.cal))) + c(T().coste, op.coste ? (en() ? '€' : '') + es(a.total / 60 * op.coste) + (en() ? '' : ' €') : '?', T().enDias(a.dias || '?'));
+    $('consejos').innerHTML = M.consejos(a, op, I.cual()).map(([t, x]) => `<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('');
+    $('nota').textContent = T().nota(es(a.nota, 1));
+    const f = T().fallos.map(([t, k]) => [t, a.malas[k]]).filter(x => x[1]);
+    $('motivoNota').textContent = T().resumen(es(a.filas), es(a.n), !f.length);
     $('fallos').innerHTML = f.map(([t, n]) => `<tr><td>${t}</td><td class="num">${n}</td></tr>`).join('');
-    $('maquinas').innerHTML = a.maquinas.slice(0, 15).map(m => `<tr><td>${esc(m.nom)}</td><td class="num">${h(m.min)}</td><td class="num">${m.veces}</td><td class="num">${es(m.media)} min</td></tr>`).join('');
+    $('maquinas').innerHTML = a.maquinas.slice(0, 15).map(m => `<tr><td>${esc(nom(m.nom))}</td><td class="num">${h(m.min)}</td><td class="num">${m.veces}</td><td class="num">${es(m.media)} ${T().min}</td></tr>`).join('');
     const sm = a.semanas.slice(-12), mx = Math.max(1, ...sm.map(x => x[1]));
-    $('semanas').innerHTML = sm.length ? sm.map(([l, m]) => { const d = new Date(l * 864e5); return `<div><b>${h(m)}</b><i style="height:${m / mx * 72}%"></i><span>${d.getUTCDate()}/${d.getUTCMonth() + 1}</span></div>`; }).join('') : '<p>No hay fechas que entienda.</p>';
+    $('semanas').innerHTML = sm.length ? sm.map(([l, m]) => { const d = new Date(l * 864e5); return `<div><b>${h(m)}</b><i style="height:${m / mx * 72}%"></i><span>${d.getUTCDate()}/${d.getUTCMonth() + 1}</span></div>`; }).join('') : `<p>${T().semanasVacio}</p>`;
   }
   function selectores() {
-    $('columnas').innerHTML = Object.keys(NOM).map(k => `<label>${NOM[k]}<select id="col-${k}"><option value="-1">No está</option>${filas[0].map((c, i) => `<option value="${i}" ${col[k] === i ? 'selected' : ''}>${esc(c || 'Columna ' + (i + 1))}</option>`).join('')}</select></label>`).join('');
+    const N = NOM();
+    $('columnas').innerHTML = Object.keys(N).map(k => `<label>${N[k]}<select id="col-${k}"><option value="-1">${T().noEsta}</option>${filas[0].map((c, i) => `<option value="${i}" ${col[k] === i ? 'selected' : ''}>${esc(c || T().columna(i + 1))}</option>`).join('')}</select></label>`).join('');
   }
   async function carga(f) {
     if (!f) return;
     try {
-      if (/\.xls$/i.test(f.name)) throw new Error('Ese es el formato antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.');
+      if (/\.xls$/i.test(f.name)) throw new Error(T().xls);
       let t;
       if (/\.xlsx$/i.test(f.name)) t = await LECTOR.xlsx(await f.arrayBuffer());
       else { const b = await f.arrayBuffer(); let s = new TextDecoder().decode(b); if (s.includes('\uFFFD')) s = new TextDecoder('windows-1252').decode(b); t = LECTOR.csv(s); }
       // La cabecera es la primera fila que se parece a una: así no estorban los títulos de arriba.
       let i = t.slice(0, 15).findIndex(r => Object.values(M.columnas(r)).filter(x => x >= 0).length >= 2); if (i < 0) i = 0;
-      if (t.length - i < 2) throw new Error('El fichero no tiene filas de datos.');
+      if (t.length - i < 2) throw new Error(T().vacio);
       filas = t.slice(i); col = M.columnas(filas[0]); propio = f.name;
       ['piezas', 'malas', 'ritmo'].forEach(x => { $(x).value = ''; });
       $('error').hidden = true; selectores(); pinta();
-    } catch (e) { $('error').hidden = false; $('error').textContent = e.message || 'No he podido leer ese fichero.'; }
+    } catch (e) { $('error').hidden = false; $('error').textContent = e.message || T().noFichero; }
   }
   $('fichero').addEventListener('change', e => { carga(e.target.files[0]); e.target.value = ''; });
   for (const t of ['dragenter', 'dragover', 'dragleave', 'drop']) $('suelta').addEventListener(t, e => { e.preventDefault(); $('suelta').classList.toggle('encima', t === 'dragenter' || t === 'dragover'); if (t === 'drop') carga(e.dataTransfer.files[0]); });
@@ -135,6 +181,12 @@
   $('columnas').addEventListener('change', e => { col[e.target.id.slice(4)] = +e.target.value; pinta(); });
   $('imprimir').addEventListener('click', () => print());
   $('plantilla').addEventListener('click', () => { const u = URL.createObjectURL(new Blob(['\uFEFF' + M.ejemplo().slice(0, 6).map(f => f.join(';')).join('\r\n')], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'plantilla-paradas.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+  document.addEventListener('idioma', () => {
+    document.title = T().titulo;
+    const m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', T().desc);
+    $('error').hidden = true; selectores(); pinta();
+  });
+  document.title = T().titulo;
   selectores(); pinta();
 }
 </script>

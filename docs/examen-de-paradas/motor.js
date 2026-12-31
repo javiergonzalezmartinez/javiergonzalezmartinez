@@ -68,18 +68,32 @@
     const nota = Math.max(0, Math.round((1 - Math.min(1, fallos / n)) * 100 - (Math.min(20, malas.larga / n * 100)))) / 10;
     return { total, n: ok.length, filas: n, motivos, maquinas, dias: dias.size, semanas: Object.entries(sem).map(([l, m]) => [+l, m]).sort((a, b) => a[0] - b[0]), malas, mudo: mudo ? mudo.min / total : 0, plan, disp, rend, cal, oee, nota, cortas: ok.filter(x => x.min < 5).length };
   }
-  function consejos(a, op) {
-    const claros = a.motivos.filter(m => m.nom !== 'Sin motivo claro'), c = [], h = m => (m / 60).toFixed(m < 600 ? 1 : 0).replace('.', ',') + ' h';
-    if (a.mudo > .2) c.push(['Primero, el registro', `El ${Math.round(a.mudo * 100)} % del tiempo parado no dice por qué. Con una lista cerrada de ocho o diez motivos, en dos semanas sabrás más que con este fichero.`]);
+  // idioma: 'es' por defecto, para que lo que ya había siga saliendo igual.
+  function consejos(a, op, idioma) {
+    const en = idioma === 'en', claros = a.motivos.filter(m => m.nom !== 'Sin motivo claro'), c = [];
+    const h = m => (m / 60).toFixed(m < 600 ? 1 : 0).replace('.', en ? '.' : ',') + ' h';
+    const num = n => n.toLocaleString(en ? 'en-GB' : 'es-ES', { useGrouping: 'always' });
+    if (a.mudo > .2) c.push(en
+      ? ['First, the record', `${Math.round(a.mudo * 100)}% of the stopped time does not say why. With a closed list of eight or ten reasons, in two weeks you will know more than this file tells you.`]
+      : ['Primero, el registro', `El ${Math.round(a.mudo * 100)} % del tiempo parado no dice por qué. Con una lista cerrada de ocho o diez motivos, en dos semanas sabrás más que con este fichero.`]);
     const m1 = claros[0];
     if (m1) {
       const muchas = m1.media < 15 && m1.veces >= 5;
-      c.push([`Ataca «${m1.nom}»`, `Se lleva ${h(m1.min)}, el ${Math.round(m1.min / a.total * 100)} % de lo parado${op.coste > 0 ? ` y unos ${Math.round(m1.min / 60 * op.coste).toLocaleString('es-ES', { useGrouping: 'always' })} €` : ''}. ${/cambio|formato|ajuste|setup/.test(llano(m1.nom)) ? `De media, ${Math.round(m1.media)} minutos cada uno: graba el próximo en vídeo y separa lo que se puede preparar antes de parar.` : muchas ? `Son muchas paradas cortas, de ${Math.round(m1.media)} minutos de media: se arreglan en el puesto, mirando qué las provoca.` : `De media, ${Math.round(m1.media)} minutos cada una: mira qué se tarda en avisar, en llegar y en tener la pieza.`}`]);
+      const cola = /cambio|formato|ajuste|setup|changeover|format|adjust/.test(llano(m1.nom));
+      c.push(en
+        ? [`Go after “${m1.nom}”`, `It takes ${h(m1.min)}, ${Math.round(m1.min / a.total * 100)}% of the stopped time${op.coste > 0 ? ` and about €${num(Math.round(m1.min / 60 * op.coste))}` : ''}. ${cola ? `On average ${Math.round(m1.media)} minutes each: film the next one and split off what can be prepared before the machine stops.` : muchas ? `That is a lot of short stops, ${Math.round(m1.media)} minutes on average: they get fixed at the workstation, by looking at what triggers them.` : `On average ${Math.round(m1.media)} minutes each: look at how long it takes to call, to arrive and to have the part.`}`]
+        : [`Ataca «${m1.nom}»`, `Se lleva ${h(m1.min)}, el ${Math.round(m1.min / a.total * 100)} % de lo parado${op.coste > 0 ? ` y unos ${num(Math.round(m1.min / 60 * op.coste))} €` : ''}. ${cola ? `De media, ${Math.round(m1.media)} minutos cada uno: graba el próximo en vídeo y separa lo que se puede preparar antes de parar.` : muchas ? `Son muchas paradas cortas, de ${Math.round(m1.media)} minutos de media: se arreglan en el puesto, mirando qué las provoca.` : `De media, ${Math.round(m1.media)} minutos cada una: mira qué se tarda en avisar, en llegar y en tener la pieza.`}`]);
     }
-    if (a.oee !== null && a.rend < a.disp && a.rend < a.cal) c.push(['Lo que más pesa no son las paradas', `El rendimiento es del ${Math.round(a.rend * 100)} % y la disponibilidad, del ${Math.round(a.disp * 100)} %. Hay más perdido en ir despacio y en microparadas que en lo que está apuntado aquí.`]);
+    if (a.oee !== null && a.rend < a.disp && a.rend < a.cal) c.push(en
+      ? ['What weighs most is not the stoppages', `Performance is ${Math.round(a.rend * 100)}% and availability ${Math.round(a.disp * 100)}%. More is lost to running slow and to micro-stops than to what is written down here.`]
+      : ['Lo que más pesa no son las paradas', `El rendimiento es del ${Math.round(a.rend * 100)} % y la disponibilidad, del ${Math.round(a.disp * 100)} %. Hay más perdido en ir despacio y en microparadas que en lo que está apuntado aquí.`]);
     const q = a.maquinas[0];
-    if (a.maquinas.length > 1 && q.min / a.total > 1.4 / a.maquinas.length) c.push([`Empieza en ${q.nom}`, `Acumula el ${Math.round(q.min / a.total * 100)} % del tiempo parado entre ${a.maquinas.length} máquinas. Antes de meterte, comprueba que es la que limita la producción.`]);
-    if (a.cortas === 0 && a.n > 20) c.push(['Faltan las paradas cortas', 'No hay ni una de menos de cinco minutos. Casi seguro que pasan y nadie las apunta.']);
+    if (a.maquinas.length > 1 && q.min / a.total > 1.4 / a.maquinas.length) c.push(en
+      ? [`Start with ${q.nom}`, `It accounts for ${Math.round(q.min / a.total * 100)}% of the stopped time across ${a.maquinas.length} machines. Before you dig in, check that it is the one limiting output.`]
+      : [`Empieza en ${q.nom}`, `Acumula el ${Math.round(q.min / a.total * 100)} % del tiempo parado entre ${a.maquinas.length} máquinas. Antes de meterte, comprueba que es la que limita la producción.`]);
+    if (a.cortas === 0 && a.n > 20) c.push(en
+      ? ['The short stops are missing', 'Not one under five minutes. They almost certainly happen and nobody writes them down.']
+      : ['Faltan las paradas cortas', 'No hay ni una de menos de cinco minutos. Casi seguro que pasan y nadie las apunta.']);
     return c.slice(0, 4);
   }
   function ejemplo() {

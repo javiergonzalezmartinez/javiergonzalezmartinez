@@ -1,7 +1,7 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
 // Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote', 'sala-de-control'];
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote', 'sala-de-control', 'examen-de-paradas'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
@@ -90,6 +90,16 @@ test('las averías y las señales de la sala de control están en los dos idioma
   Object.values(M.AVERIAS).forEach(x => { a.ok(x.en && x.en.n && x.en.porque && x.en.accion, `${x.n} sin inglés`); a.ok(!/[áéíóúñ¿«]/.test(x.en.porque + x.en.accion)); });
   a.equal(M.resumenParte(Array.from({ length: 6 }, () => ({ fallos: 0 }))), 'Seis de seis a la primera.');
   a.equal(M.resumenParte(Array.from({ length: 6 }, () => ({ fallos: 0 })), 'en'), 'Six out of six first time.');
+});
+
+test('los consejos del examen de paradas salen en los dos idiomas', () => {
+  const M = require('../docs/examen-de-paradas/motor.js');
+  const f = M.ejemplo(), r = M.analiza(f.slice(1), M.columnas(f[0]), { horas: 16, coste: 180 });
+  const en = M.consejos(r, { coste: 180 }, 'en');
+  a.ok(en.length >= 2);
+  a.ok(en.every(([t, x]) => !/[áéíóúñ¿«]/.test(t + x)), en.map(x => x[0]).join(' | '));
+  a.match(en[0][0], /^Go after/);
+  a.equal(M.consejos(r, { coste: 180 })[0][0], 'Ataca «Cambio de formato»');
 });
 
 test('el CSV del cambio de formato sale en los dos idiomas', () => {
