@@ -7,6 +7,7 @@
 <meta name="description" content="Graba un cambio de formato, marca los pasos sobre el vídeo y mira cuánto se queda en parada si lo demás se hace con la máquina en marcha.">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../comun.css">
+<script src="../idioma.js"></script>
 <style>
 :root{--campo:#ffc531;--sobre:#17150e;--acento:light-dark(#17150e,#ffc531);--parada:light-dark(#17150e,#f3efe2);--marcha:light-dark(#0f8a5f,#4fd3a0);--sobra:light-dark(#d5432a,#ff8a70)}
 .cinta{height:16px;background:repeating-linear-gradient(-45deg,#17150e 0 18px,#ffc531 18px 36px)}
@@ -50,17 +51,17 @@
 </head>
 <body>
 <header class="banda campo"><div class="ancho">
-  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
-  <div class="cabeza"><div><h1>Cambio de formato en vídeo</h1><p class="entrada">Graba el próximo cambio con el móvil, marca los pasos y separa lo que se puede preparar antes de parar.</p></div>
-  <div class="no-imprimir"><input type="file" id="fichero" accept="video/*"><label class="boton" for="fichero">Abrir mi vídeo</label></div></div>
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <div class="cabeza"><div><h1><span lang="es">Cambio de formato en vídeo</span><span lang="en">Changeover on video</span></h1><p class="entrada"><span lang="es">Graba el próximo cambio con el móvil, marca los pasos y separa lo que se puede preparar antes de parar.</span><span lang="en">Film your next changeover on your phone, mark the steps and split off what can be prepared before the machine stops.</span></p></div>
+  <div class="no-imprimir"><input type="file" id="fichero" accept="video/*"><label class="boton" for="fichero"><span lang="es">Abrir mi vídeo</span><span lang="en">Open my video</span></label></div></div>
   <div class="banco">
-    <div class="pantalla no-imprimir"><canvas id="escena" role="img" aria-label="Dibujo de una persona haciendo el cambio de formato"></canvas><video id="video" playsinline hidden></video>
-      <div class="mandos"><input type="range" id="barra" min="0" step="0.1" aria-label="Momento del vídeo"><button type="button" id="juega">Ver</button><button type="button" id="atras" aria-label="Atrás cinco segundos">−5 s</button><button type="button" id="vel" aria-label="Velocidad">×1</button><output id="ahora"></output><button type="button" id="marcar">Marcar un paso aquí</button></div></div>
+    <div class="pantalla no-imprimir"><canvas id="escena" role="img" data-es-aria="Dibujo de una persona haciendo el cambio de formato" data-en-aria="Drawing of a person carrying out the changeover"></canvas><video id="video" playsinline hidden></video>
+      <div class="mandos"><input type="range" id="barra" min="0" step="0.1" data-es-aria="Momento del vídeo" data-en-aria="Video position"><button type="button" id="juega">Ver</button><button type="button" id="atras" data-es-aria="Atrás cinco segundos" data-en-aria="Back five seconds">−5 s</button><button type="button" id="vel" data-es-aria="Velocidad" data-en-aria="Playback speed">×1</button><output id="ahora"></output><button type="button" id="marcar"><span lang="es">Marcar un paso aquí</span><span lang="en">Mark a step here</span></button></div></div>
     <div class="resultado" aria-live="off">
       <p id="quien"></p>
       <p class="cifra" id="titular"></p><p id="explica"></p>
-      <div class="linea"><b>Hoy</b><div class="b" id="hoy"></div></div>
-      <div class="linea"><b>Preparando lo demás antes o después</b><div class="b" id="despues"></div></div>
+      <div class="linea"><b><span lang="es">Hoy</span><span lang="en">Today</span></b><div class="b" id="hoy"></div></div>
+      <div class="linea"><b><span lang="es">Preparando lo demás antes o después</span><span lang="en">Preparing the rest before or after</span></b><div class="b" id="despues"></div></div>
       <div class="cuentas" id="cuentas"></div>
     </div>
   </div>
@@ -68,53 +69,94 @@
 <div class="cinta"></div>
 <main>
 <section class="banda"><div class="ancho">
-  <h2>Los pasos</h2>
-  <p class="entrada">Cada paso dura hasta que empieza el siguiente. Escribe qué se hace y decide qué es.</p>
+  <h2><span lang="es">Los pasos</span><span lang="en">The steps</span></h2>
+  <p class="entrada"><span lang="es">Cada paso dura hasta que empieza el siguiente. Escribe qué se hace y decide qué es.</span><span lang="en">Each step lasts until the next one starts. Write down what is done and decide what kind of step it is.</span></p>
   <div id="pasos" style="margin-top:20px"></div>
-  <div class="fila no-imprimir" style="margin-top:20px"><button class="boton" type="button" id="bajar">Descargar para Excel</button><button class="boton claro" type="button" id="imprimir">Imprimir</button><button class="boton claro" type="button" id="final">El cambio acaba aquí</button><span id="aviso" role="status"></span></div>
+  <div class="fila no-imprimir" style="margin-top:20px"><button class="boton" type="button" id="bajar"><span lang="es">Descargar para Excel</span><span lang="en">Download for Excel</span></button><button class="boton claro" type="button" id="imprimir"><span lang="es">Imprimir</span><span lang="en">Print</span></button><button class="boton claro" type="button" id="final"><span lang="es">El cambio acaba aquí</span><span lang="en">The changeover ends here</span></button><span id="aviso" role="status"></span></div>
 </div></section>
 <section class="banda papel"><div class="ancho">
-  <h2>Lo que vale en un año</h2>
-  <div class="ano"><label>Cambios a la semana<input id="cambios" type="number" min="0" value="6"></label><label>Una hora parada cuesta (€)<input id="coste" type="number" min="0" value="180"></label><div><p class="cifra" id="euros"></p><p id="horas"></p></div></div>
-  <p class="nota" style="margin-top:16px">Tiempo que deja de estar parada × cambios a la semana × 48 semanas. Solo es dinero si usas esas horas para fabricar algo que vendes o para hacer lotes más pequeños.</p>
+  <h2><span lang="es">Lo que vale en un año</span><span lang="en">What it is worth in a year</span></h2>
+  <div class="ano"><label><span lang="es">Cambios a la semana</span><span lang="en">Changeovers a week</span><input id="cambios" type="number" min="0" value="6"></label><label><span lang="es">Una hora parada cuesta (€)</span><span lang="en">One hour of downtime costs (€)</span><input id="coste" type="number" min="0" value="180"></label><div><p class="cifra" id="euros"></p><p id="horas"></p></div></div>
+  <p class="nota" style="margin-top:16px"><span lang="es">Tiempo que deja de estar parada × cambios a la semana × 48 semanas. Solo es dinero si usas esas horas para fabricar algo que vendes o para hacer lotes más pequeños.</span><span lang="en">Time no longer stopped × changeovers a week × 48 weeks. It is only money if you use those hours to make something you sell, or to run smaller batches.</span></p>
 </div></section>
 <section class="banda"><div class="ancho">
-  <h2>Cómo decidir cada paso</h2>
-  <div class="tres"><div><h3>Con la máquina parada</h3><p>Hay que meter las manos dentro. Después se acorta: tornillos por palancas, ajustes a ojo por topes.</p></div><div><h3>Se puede hacer en marcha</h3><p>Traer, buscar, limpiar, preparar, leer. Se hace antes de parar o después de arrancar.</p></div><div><h3>Sobra</h3><p>Esperar, buscar lo que falta, repetir. No se mejora: se quita.</p></div></div>
-  <p style="margin-top:26px">Es el método SMED de toda la vida, con el vídeo delante. Para seguirlo cambio a cambio hay una plantilla de Excel en el <a href="https://e2building.com/">Pack Fábrica de e2b</a>.</p>
+  <h2><span lang="es">Cómo decidir cada paso</span><span lang="en">How to decide each step</span></h2>
+  <div class="tres"><div><h3><span lang="es">Con la máquina parada</span><span lang="en">Machine stopped</span></h3><p><span lang="es">Hay que meter las manos dentro. Después se acorta: tornillos por palancas, ajustes a ojo por topes.</span><span lang="en">You have to reach inside. Then you shorten it: levers instead of bolts, stops instead of eyeballing it.</span></p></div><div><h3><span lang="es">Se puede hacer en marcha</span><span lang="en">Can be done while running</span></h3><p><span lang="es">Traer, buscar, limpiar, preparar, leer. Se hace antes de parar o después de arrancar.</span><span lang="en">Fetching, hunting, cleaning, preparing, reading. Do it before the stop or after the restart.</span></p></div><div><h3><span lang="es">Sobra</span><span lang="en">Waste</span></h3><p><span lang="es">Esperar, buscar lo que falta, repetir. No se mejora: se quita.</span><span lang="en">Waiting, hunting for what is missing, doing it twice. You do not improve it: you remove it.</span></p></div></div>
+  <p style="margin-top:26px"><span lang="es">Es el método SMED de toda la vida, con el vídeo delante. Para seguirlo cambio a cambio hay una plantilla de Excel en el <a href="https://e2building.com/">Pack Fábrica de e2b</a>.</span><span lang="en">This is classic SMED, with the video in front of you. To track it changeover after changeover there is an Excel template in the <a href="https://e2building.com/">e2b Pack Fábrica</a> (in Spanish).</span></p>
 </div></section>
 </main>
-<footer><div class="ancho"><span>El vídeo no se sube a ningún sitio: se abre desde tu dispositivo.</span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/cambio-de-formato">Código</a></div></footer>
+<footer><div class="ancho"><span lang="es">El vídeo no se sube a ningún sitio: se abre desde tu dispositivo.</span><span lang="en">The video is not uploaded anywhere: it opens from your device.</span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/cambio-de-formato"><span lang="es">Código</span><span lang="en">Source</span></a></div></footer>
 <script src="motor.js"></script>
 <script>
 {
   const M = MOTOR, $ = i => document.getElementById(i), v = $('video');
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  let propio = false, clave = '', pasos = M.EJEMPLO.pasos.map(p => ({ ...p })), fin = M.EJEMPLO.fin, t = 700, corre = false, vel = 1, url = null;
+  const I = window.IDIOMA || { cual: () => 'es', pon() {} };
+  const en = () => I.cual() === 'en';
+  const num = n => Math.round(n).toLocaleString(en() ? 'en-GB' : 'es-ES', { useGrouping: 'always' });
+  const TX = {
+    es: {
+      titulo: 'Cambio de formato en vídeo',
+      desc: 'Graba un cambio de formato, marca los pasos sobre el vídeo y mira cuánto se queda en parada si lo demás se hace con la máquina en marcha.',
+      quienPropio: 'Tu cambio', quienEjemplo: 'Ejemplo: cambio de formato en una llenadora',
+      explica: (a, b, p) => `De ${a} con la máquina parada, ${b} no hacían falta: un ${p}\u00a0%.`,
+      vacio: 'Dale a ver y marca un paso cada vez que la persona cambie de tarea.',
+      parada: 'parada', marcha: 'en marcha', sobra: 'sobra',
+      euros: n => `${n} €`, horas: n => `${n} horas de máquina al año`,
+      fuera: 'fuera', sinPasos: 'Todavía no hay pasos.',
+      ir: a => `Ir al minuto ${M.reloj(a)}`, que: 'Qué se hace', cual: 'Qué es', quitar: n => `Quitar el paso ${n}`,
+      paso: n => `Paso ${n}`,
+      yaHay: 'Ya hay un paso en ese momento.', marcado: a => `Paso marcado en ${M.reloj(a)}.`,
+      llevaFinal: 'Lleva el vídeo al final del cambio y vuelve a pulsar.', finalEn: a => `Final en ${M.reloj(a)}.`,
+      noVideo: 'Tu navegador no puede abrir ese vídeo. Prueba con MP4 o WebM.',
+      ver: 'Ver', parar: 'Parar',
+    },
+    en: {
+      titulo: 'Changeover on video',
+      desc: 'Film a changeover, mark the steps on the video and see how much of it stays as downtime when everything else runs while the machine keeps going.',
+      quienPropio: 'Your changeover', quienEjemplo: 'Example: changeover on a filling line',
+      explica: (a, b, p) => `Of ${a} with the machine stopped, ${b} was not needed: ${p}\u00a0%.`,
+      vacio: 'Press play and mark a step every time the person switches task.',
+      parada: 'stopped', marcha: 'while running', sobra: 'waste',
+      euros: n => `€${n}`, horas: n => `${n} machine hours a year`,
+      fuera: 'out', sinPasos: 'No steps yet.',
+      ir: a => `Go to ${M.reloj(a)}`, que: 'What is done', cual: 'What kind of step', quitar: n => `Remove step ${n}`,
+      paso: n => `Step ${n}`,
+      yaHay: 'There is already a step at that moment.', marcado: a => `Step marked at ${M.reloj(a)}.`,
+      llevaFinal: 'Take the video to the end of the changeover and press again.', finalEn: a => `End at ${M.reloj(a)}.`,
+      noVideo: 'Your browser cannot open that video. Try MP4 or WebM.',
+      ver: 'Watch', parar: 'Stop',
+    },
+  };
+  const T = () => TX[en() ? 'en' : 'es'];
+  const clases = () => (en() ? M.CLASES_EN : M.CLASES);
+  const delEjemplo = () => M.EJEMPLO.pasos.map(p => ({ t: p.t, n: en() ? p.en : p.n, c: p.c, sitio: p.sitio }));
+
+  let propio = false, tocado = false, clave = '', pasos = delEjemplo(), fin = M.EJEMPLO.fin, t = 700, corre = false, vel = 1, url = null;
   const total = () => (propio ? v.duration || 0 : M.EJEMPLO.fin), donde = () => (propio ? v.currentTime : t);
   const actual = () => { let k = -1; const n = donde(); pasos.forEach((p, i) => { if (p.t <= n + .05) k = i; }); return k; };
 
   function cuenta() {
     const m = M.mide(pasos, fin), tr = l => l.map(p => `<i class="${p.c}" style="width:${m.hoy ? p.dura / m.hoy * 100 : 0}%" title="${esc(p.n)}"></i>`).join('');
-    $('quien').textContent = propio ? 'Tu cambio' : 'Ejemplo: cambio de formato en una llenadora';
+    $('quien').textContent = propio ? T().quienPropio : T().quienEjemplo;
     $('titular').textContent = m.pasos.length ? `${M.reloj(m.hoy)} → ${M.reloj(m.despues)}` : '0:00';
-    $('explica').textContent = m.pasos.length ? `De ${M.reloj(m.hoy)} con la máquina parada, ${M.reloj(m.ahorro)} no hacían falta: un ${Math.round(m.ahorro / m.hoy * 100)}\u00a0%.` : 'Dale a ver y marca un paso cada vez que la persona cambie de tarea.';
+    $('explica').textContent = m.pasos.length ? T().explica(M.reloj(m.hoy), M.reloj(m.ahorro), Math.round(m.ahorro / m.hoy * 100)) : T().vacio;
     $('hoy').innerHTML = tr(m.pasos); $('despues').innerHTML = tr(m.pasos.filter(p => p.c === 'parada'));
-    $('cuentas').innerHTML = [['parada', '#17150e', 'parada'], ['marcha', '#0f8a5f', 'en marcha'], ['sobra', '#d5432a', 'sobra']].map(([k, c, x]) => `<span><i style="background:${c}"></i>${M.reloj(m[k])} ${x}</span>`).join('');
+    $('cuentas').innerHTML = [['parada', '#17150e'], ['marcha', '#0f8a5f'], ['sobra', '#d5432a']].map(([k, c]) => `<span><i style="background:${c}"></i>${M.reloj(m[k])} ${T()[k]}</span>`).join('');
     const a = M.anual(m.ahorro, Math.max(0, +$('cambios').value || 0), Math.max(0, +$('coste').value || 0));
-    $('euros').textContent = Math.round(a.euros).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €'; $('horas').textContent = `${Math.round(a.horas)} horas de máquina al año`;
+    $('euros').textContent = T().euros(num(a.euros)); $('horas').textContent = T().horas(num(a.horas));
     const dur = Object.fromEntries(m.pasos.map(p => [p.t, p.dura]));
-    document.querySelectorAll('.paso').forEach((f, i) => { f.className = `paso ${pasos[i].c}`; f.querySelector('.num').textContent = pasos[i].t in dur ? M.reloj(dur[pasos[i].t]) : 'fuera'; });
+    document.querySelectorAll('.paso').forEach((f, i) => { f.className = `paso ${pasos[i].c}`; f.querySelector('.num').textContent = pasos[i].t in dur ? M.reloj(dur[pasos[i].t]) : T().fuera; });
     if (propio) try { localStorage.setItem(clave, JSON.stringify({ pasos, fin })); } catch { /* no se guarda */ }
     marca();
   }
   function lista() {
     pasos.sort((a, b) => a.t - b.t);
-    $('pasos').innerHTML = pasos.map((p, i) => `<div class="paso" data-i="${i}"><button type="button" class="ir" aria-label="Ir al minuto ${M.reloj(p.t)}">${M.reloj(p.t)}</button><input id="n-${i}" value="${esc(p.n)}" aria-label="Qué se hace" maxlength="120"><select id="c-${i}" aria-label="Qué es">${Object.entries(M.CLASES).map(([k, x]) => `<option value="${k}" ${p.c === k ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="num"></span><button type="button" class="quita" aria-label="Quitar el paso ${esc(p.n)}">×</button></div>`).join('') || '<p>Todavía no hay pasos.</p>';
+    $('pasos').innerHTML = pasos.map((p, i) => `<div class="paso" data-i="${i}"><button type="button" class="ir" aria-label="${esc(T().ir(p.t))}">${M.reloj(p.t)}</button><input id="n-${i}" value="${esc(p.n)}" aria-label="${esc(T().que)}" maxlength="120"><select id="c-${i}" aria-label="${esc(T().cual)}">${Object.entries(clases()).map(([k, x]) => `<option value="${k}" ${p.c === k ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="num"></span><button type="button" class="quita" aria-label="${esc(T().quitar(p.n))}">×</button></div>`).join('') || `<p>${esc(T().sinPasos)}</p>`;
     cuenta();
   }
   function marca() {
-    const k = actual(), T = total(); $('barra').max = T || 1; $('barra').value = donde(); $('ahora').textContent = `${M.reloj(donde())} / ${M.reloj(T)}`;
+    const k = actual(), Tt = total(); $('barra').max = Tt || 1; $('barra').value = donde(); $('ahora').textContent = `${M.reloj(donde())} / ${M.reloj(Tt)}`;
     document.querySelectorAll('.paso').forEach((f, i) => f.classList.toggle('ahora', i === k)); [...$('hoy').children].forEach((f, i) => f.classList.toggle('ahora', i === k));
     if (!propio) escena(k);
   }
@@ -143,31 +185,31 @@
     R(0, 0, 960, 62, '#17150e'); R(0, 0, 16, 62, col); g.fillStyle = '#fff'; g.font = '700 32px "Barlow Condensed",sans-serif'; g.textBaseline = 'middle'; g.fillText(p.n || '', 34, 33, 740); g.textAlign = 'right'; g.fillText(M.reloj(t), 940, 33); g.textAlign = 'left';
   }
   const va = x => { x = Math.max(0, Math.min(total(), x)); if (propio) v.currentTime = x; else { t = x; marca(); } };
-  const boton = () => { $('juega').textContent = (propio ? !v.paused : corre) ? 'Parar' : 'Ver'; };
+  const boton = () => { $('juega').textContent = (propio ? !v.paused : corre) ? T().parar : T().ver; };
   $('juega').addEventListener('click', () => { if (propio) v.paused ? v.play().catch(() => {}) : v.pause(); else { if (!corre && t >= M.EJEMPLO.fin) t = 0; corre = !corre; } boton(); });
   $('atras').addEventListener('click', () => va(donde() - 5));
   $('vel').addEventListener('click', () => { vel = { 1: 2, 2: 4, 4: 8, 8: 1 }[vel]; v.playbackRate = vel; $('vel').textContent = '×' + vel; });
   $('barra').addEventListener('input', e => va(+e.target.value));
   $('marcar').addEventListener('click', () => {
-    const n = Math.round(donde() * 10) / 10; if (pasos.some(p => Math.abs(p.t - n) < 1)) { $('aviso').textContent = 'Ya hay un paso en ese momento.'; return; }
-    pasos.push({ t: pasos.length ? n : 0, n: `Paso ${pasos.length + 1}`, c: 'parada' }); $('aviso').textContent = `Paso marcado en ${M.reloj(pasos.at(-1).t)}.`; lista();
+    const n = Math.round(donde() * 10) / 10; if (pasos.some(p => Math.abs(p.t - n) < 1)) { $('aviso').textContent = T().yaHay; return; }
+    tocado = true; pasos.push({ t: pasos.length ? n : 0, n: T().paso(pasos.length + 1), c: 'parada' }); $('aviso').textContent = T().marcado(pasos.at(-1).t); lista();
   });
-  $('pasos').addEventListener('input', e => { const f = e.target.closest('.paso'); if (!f) return; const p = pasos[f.dataset.i]; if (e.target.tagName === 'SELECT') p.c = e.target.value; else p.n = e.target.value; cuenta(); });
-  $('pasos').addEventListener('click', e => { const f = e.target.closest('.paso'), b = e.target.closest('button'); if (!b) return; const p = pasos[f.dataset.i]; if (b.className === 'ir') va(p.t); else { pasos.splice(f.dataset.i, 1); if (pasos.length && f.dataset.i === '0') pasos[0].t = 0; lista(); } });
-  $('final').addEventListener('click', () => { const n = donde(); if (!pasos.length || n <= pasos[0].t) { $('aviso').textContent = 'Lleva el vídeo al final del cambio y vuelve a pulsar.'; return; } fin = n; $('aviso').textContent = `Final en ${M.reloj(fin)}.`; cuenta(); });
+  $('pasos').addEventListener('input', e => { const f = e.target.closest('.paso'); if (!f) return; const p = pasos[f.dataset.i]; if (e.target.tagName === 'SELECT') p.c = e.target.value; else { p.n = e.target.value; tocado = true; } cuenta(); });
+  $('pasos').addEventListener('click', e => { const f = e.target.closest('.paso'), b = e.target.closest('button'); if (!b) return; const p = pasos[f.dataset.i]; if (b.className === 'ir') va(p.t); else { tocado = true; pasos.splice(f.dataset.i, 1); if (pasos.length && f.dataset.i === '0') pasos[0].t = 0; lista(); } });
+  $('final').addEventListener('click', () => { const n = donde(); if (!pasos.length || n <= pasos[0].t) { $('aviso').textContent = T().llevaFinal; return; } fin = n; $('aviso').textContent = T().finalEn(fin); cuenta(); });
   for (const i of ['cambios', 'coste']) $(i).addEventListener('input', cuenta);
   $('imprimir').addEventListener('click', () => print());
-  $('bajar').addEventListener('click', () => { const u = URL.createObjectURL(new Blob([M.csv(M.mide(pasos, fin))], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'cambio-de-formato.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+  $('bajar').addEventListener('click', () => { const u = URL.createObjectURL(new Blob([M.csv(M.mide(pasos, fin), I.cual())], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'cambio-de-formato.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
   $('fichero').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); const k = `smed:${f.name}:${f.size}`;
     const abre = () => {
-      propio = true; corre = false; clave = k; pasos = []; fin = v.duration; $('escena').hidden = true; v.hidden = false; v.playbackRate = vel;
+      propio = true; corre = false; clave = k; pasos = []; tocado = false; fin = v.duration; $('escena').hidden = true; v.hidden = false; v.playbackRate = vel;
       try { const g = JSON.parse(localStorage.getItem(k)); if (g && Array.isArray(g.pasos)) { pasos = g.pasos.filter(p => Number.isFinite(p.t) && p.c in M.CLASES).map(p => ({ t: p.t, n: String(p.n), c: p.c })); if (g.fin > 0) fin = Math.min(g.fin, v.duration); } } catch { /* de cero */ }
       $('aviso').textContent = ''; lista(); boton();
     };
     // Algunos vídeos grabados no dicen cuánto duran hasta que se salta al final.
     v.onloadedmetadata = () => { if (Number.isFinite(v.duration)) return abre(); v.ondurationchange = () => { if (!Number.isFinite(v.duration)) return; v.ondurationchange = null; v.currentTime = 0; abre(); }; v.currentTime = 1e7; };
-    v.onerror = () => { $('explica').textContent = 'Tu navegador no puede abrir ese vídeo. Prueba con MP4 o WebM.'; };
+    v.onerror = () => { $('explica').textContent = T().noVideo; };
     v.src = url; e.target.value = '';
   });
   for (const x of ['timeupdate', 'seeked', 'play', 'pause']) v.addEventListener(x, () => { if (propio) { marca(); boton(); } });
@@ -176,6 +218,17 @@
   requestAnimationFrame(function cuadro(n) { const d = Math.min(.1, (n - antes) / 1000); antes = n; if (corre && !propio) { t += d * 30 * vel; if (t >= M.EJEMPLO.fin) { t = M.EJEMPLO.fin; corre = false; boton(); } marca(); } requestAnimationFrame(cuadro); });
   const mira = new ResizeObserver(() => { if (!propio) escena(actual()); }); mira.observe($('escena'));
   document.fonts?.ready.then(() => { if (!propio) escena(actual()); });
+
+  // Al cambiar de idioma se repintan los textos que escribe el programa; los pasos del
+  // ejemplo solo se traducen si el usuario no los ha tocado.
+  document.addEventListener('idioma', () => {
+    document.title = T().titulo;
+    const d = document.querySelector('meta[name=description]'); if (d) d.setAttribute('content', T().desc);
+    if (!propio && !tocado) pasos = delEjemplo();
+    $('aviso').textContent = '';
+    lista(); boton();
+  });
+  document.title = T().titulo;
   lista(); boton();
 }
 </script>

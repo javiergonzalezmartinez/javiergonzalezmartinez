@@ -8,6 +8,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:12px}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+/* Los dos idiomas están escritos en la página; se ve el que diga <html lang>. */
+html[lang=es] [lang=en],html[lang=en] [lang=es]{display:none}
 h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,4.6vw,52px)}
 h2{font-size:clamp(28px,3.2vw,38px)}
@@ -25,6 +27,8 @@ img,svg,canvas,video{display:block;max-width:100%}
 .vuelta a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
 .vuelta a:first-child{margin-right:auto}
 .vuelta a:hover{text-decoration:underline}
+.vuelta #idioma{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:6px;background:none;font-weight:600}
+.vuelta #idioma:hover{background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14))}
 .entrada{margin-top:12px;font-size:19px}
 .nota{color:var(--suave);font-size:15px}
 .papel{background:var(--papel)}

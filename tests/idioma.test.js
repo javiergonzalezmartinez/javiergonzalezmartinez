@@ -1,0 +1,58 @@
+const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const RAIZ = path.join(__dirname, '..', 'docs');
+// Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
+const PAGINAS = ['cambio-de-formato'];
+
+const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
+
+// Lo que se lee en un idioma: fuera los scripts, los estilos y los <span> del otro idioma.
+function texto(html, l) {
+  const otro = l === 'en' ? 'es' : 'en';
+  let h = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  h = h.replace(new RegExp(`<span lang="${otro}">[\\s\\S]*?</span>`, 'g'), ' ');
+  h = h.replace(/<[^>]+>/g, ' ');
+  return h.replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const ESPANOL = [' el ', ' la ', ' los ', ' las ', ' del ', ' que ', ' para ', ' con ', ' una ', ' por ', ' más ', ' sin '];
+const INGLES = [' the ', ' and ', ' with ', ' that ', ' your ', ' you ', ' this ', ' from ', ' what ', ' when '];
+const encuentra = (t, lista) => lista.filter(x => t.includes(x));
+
+test('el conmutador de idioma guarda la elección y avisa a la página', () => {
+  const j = fs.readFileSync(path.join(RAIZ, 'idioma.js'), 'utf8');
+  a.match(j, /localStorage\.setItem\(CLAVE/);
+  a.match(j, /localStorage\.getItem\(CLAVE/);
+  a.match(j, /new CustomEvent\('idioma'/);
+  a.match(j, /raiz\.lang = guardado/);
+});
+
+test('el CSS enseña un solo idioma y hay botón para cambiar', () => {
+  const c = fs.readFileSync(path.join(RAIZ, 'comun.css'), 'utf8');
+  a.match(c, /html\[lang=es\] \[lang=en\],html\[lang=en\] \[lang=es\]\{display:none\}/);
+  a.match(c, /#idioma\{/);
+});
+
+for (const p of PAGINAS) {
+  test(`${p}: español por defecto, botón de idioma y las dos versiones escritas`, () => {
+    const h = lee(p);
+    a.match(h, /<html lang="es">/);
+    a.match(h, /<button type="button" id="idioma">English<\/button>/);
+    a.match(h, /<script src="\.\.\/idioma\.js"><\/script>/);
+    const es = (h.match(/<span lang="es">/g) || []).length, en = (h.match(/<span lang="en">/g) || []).length;
+    a.ok(es >= 10, `solo ${es} textos en español`);
+    a.equal(en, es, 'cada texto en español tiene su pareja en inglés');
+  });
+
+  test(`${p}: el inglés no lleva texto en español y al revés`, () => {
+    const h = lee(p);
+    a.deepEqual(encuentra(texto(h, 'en'), ESPANOL), [], 'quedan restos en español en el inglés');
+    a.deepEqual(encuentra(texto(h, 'es'), INGLES), [], 'quedan restos en inglés en el español');
+  });
+}
+
+test('el CSV del cambio de formato sale en los dos idiomas', () => {
+  const M = require('../docs/cambio-de-formato/motor.js');
+  const m = M.mide(M.EJEMPLO.pasos, M.EJEMPLO.fin);
+  a.match(M.csv(m), /^﻿Paso;Empieza;Segundos;Qué es/);
+  a.match(M.csv(m, 'en'), /^﻿Step;Starts;Seconds;What it is/);
+  a.match(M.csv(m, 'en'), /;Machine stopped/);
+});
