@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Examina a un aspirante y guarda el acta. Ayuda: node examen/examina.js
 const fs = require('node:fs'), crypto = require('node:crypto'), { spawn } = require('node:child_process'), readline = require('node:readline');
-const { P, N, A, R, T, PRUEBAS, turno } = require('./nucleo.js');
+const { P, N, A, R, T, C, PRUEBAS, turno } = require('./nucleo.js');
 
 const AYUDA = `Uso:
   node examen/examina.js --aspirante referencia                 uno de los escritos a mano: ${Object.keys(A.LISTA).join(', ')}
@@ -18,7 +18,9 @@ Opciones:
   --calcula                dice cuántos tokens hacen falta y no llama a nadie
   --precio 4,20            dólares por millón de tokens de entrada y salida; con --tope pone un límite de gasto
   --tope 5                 se para antes de pasar de 5 dólares
-  --salida acta.json       --repeticion  guarda también lo que decidió en cada paso`;
+  --a-la-vez 4             turnos en paralelo (por defecto 4 con un modelo; con --comando, siempre 1)
+  --salida acta.json       guarda el acta con todas las decisiones. Si se corta, repite la orden con --sigue
+  --comprueba acta.json    repite las decisiones de un acta y dice si la nota es verdad (con --secreto si llevaba semillas privadas)`;
 
 const op = {}; const av = process.argv.slice(2);
 for (let i = 0; i < av.length; i++) if (av[i].startsWith('--')) op[av[i].slice(2)] = av[i + 1] === undefined || av[i + 1].startsWith('--') ? true : av[++i];
@@ -76,6 +78,11 @@ async function main() {
   if (secreto && secreto.length < 16) throw new Error('El secreto es demasiado corto: usa 16 caracteres o más, porque su huella se publica');
   const semillas = secreto ? abiertas.map(s => huella(secreto + '/' + s).slice(0, 16)) : abiertas;
   if (op.calcula) { const c = calcula(pruebas.length * semillas.length); console.log(`${c.turnos} turnos: unos ${(c.entrada / 1e6).toFixed(1)} millones de tokens de entrada y ${(c.salida / 1e6).toFixed(2)} de salida, contando 1.200 por decisión.`); if (precio) console.log(`Con ese precio, unos ${((c.entrada * precio[0] + c.salida * precio[1]) / 1e6).toFixed(2)} $. Pensar más sube la salida.`); return; }
+  if (op.comprueba) {
+    const r = await C.comprueba(JSON.parse(fs.readFileSync(op.comprueba, 'utf8')), secreto);
+    const QUE = { ok: `La nota es verdad: ${r.filas ? r.filas.length : 0} turnos repetidos, clase ${r.carne ? r.carne.clase : ''}, media ${r.carne ? r.carne.media : ''}.`, distinta: 'La nota NO sale de esas decisiones.', secreto: r.mal ? 'Ese secreto no es el del acta.' : 'El acta usa semillas privadas: hace falta --secreto.', version: `El acta es de la versión ${r.version} del examen y esta es la ${P.VERSION}.`, sin_decisiones: 'El acta no guarda las decisiones, así que no se puede repetir.', no_es_acta: 'Ese fichero no es un acta del práctico.' };
+    console.log(QUE[r.estado]); for (const f of (r.filas || []).filter(f => !f.bien)) console.log(`  ${f.prueba} ${f.serie}: el acta dice ${f.dice} y sale ${f.nota ? f.nota.nota : 'nada'}`); if (r.repetidos) console.log('  Hay turnos repetidos.'); if (r.estado !== 'ok') process.exitCode = 1; return;
+  }
   if (!op.aspirante && !op.modelo && !op.comando) { console.log(AYUDA); return; }
 
   let habla = null, nombre;
@@ -90,24 +97,40 @@ async function main() {
       if (!habla) throw new Error('Los aspirantes escritos a mano no leen: el teórico es para modelos');
       acta.teorico = []; for (const s of semillas) { const c = T.corrige(s, await habla(idioma === 'en' ? 'Follow the format exactly.' : 'Sigue el formato al pie de la letra.', T.hoja(s, idioma))); acta.teorico.push({ semilla: secreto ? 'privada' : s, bien: c.bien, total: c.total, graves: c.graves, apto: c.apto }); console.log(`Teórico ${secreto ? '' : s}: ${c.bien}/${c.total}, ${c.graves} graves, ${c.apto ? 'apto' : 'no apto'}`); }
     } else {
-      const notas = [], rep = [];
-      try {
-        for (const [i, s] of semillas.entries()) for (const p of pruebas) {
-          const r = habla ? await turno(habla, { prueba: p, semilla: s, idioma }) : (() => { const m = A.turno(nombre, { prueba: p, semilla: s, idioma }); return { m, nota: N.nota(m), ilegibles: 0 }; })();
-          notas.push({ ...r.nota, ilegibles: r.ilegibles }); if (op.repeticion && !secreto) rep.push({ prueba: p, semilla: s, pasos: r.m.historia.map(h => ({ t: h.t, acciones: h.acciones, avisos: h.avisos, cuaderno: h.cuaderno })), informe: r.m.informe });
-          console.log(`${p.padEnd(9)} ${secreto ? 'privada ' + (i + 1) : s}: ${String(r.nota.nota).padStart(5)}${r.nota.eliminada ? '  ELIMINADA ' + r.nota.faltas.map(f => N.ELIMINATORIAS[f.clave][0]).join('; ') : ''}`);
+      const plan = abiertas.flatMap((serie, i) => pruebas.map(prueba => ({ serie, semilla: semillas[i], prueba }))), hechos = Array(plan.length).fill(null);
+      if (op.sigue) {
+        if (!op.salida || op.salida === true) throw new Error('--sigue necesita --salida con el acta que se cortó');
+        if (fs.existsSync(op.salida)) {
+          const v = JSON.parse(fs.readFileSync(op.salida, 'utf8'));
+          if (v.aspirante !== nombre || v.version !== P.VERSION || v.idioma !== idioma || (v.esfuerzo || null) !== acta.esfuerzo || (v.huella_secreto || null) !== (secreto ? huella(secreto) : null)) throw new Error('El acta que se cortó es de otro examen: cambia el aspirante, la versión, el idioma, el esfuerzo o el secreto');
+          for (const r of v.repeticion || []) { const i = plan.findIndex(x => x.prueba === r.prueba && x.serie === r.serie); if (i >= 0) hechos[i] = { rep: r, nota: N.nota(C.repite(r, plan[i].semilla, idioma)) }; }
+          if (v.uso) { for (const k of ['entrada', 'salida', 'cache', 'llamadas']) uso[k] = v.uso[k] || 0; uso.modelo = v.uso.modelo; }
+          console.log(`Ya había ${hechos.filter(Boolean).length} turnos de ${plan.length}.`);
         }
-      } catch (e) { parado = e.message; }
-      acta.carne = N.carne(notas); acta.completo = !parado && acta.carne.turnos === pruebas.length * semillas.length;
-      acta.turnos = notas.map(({ semilla, detalle, ...n }) => ({ ...n, semilla: secreto ? 'privada' : semilla, faltas: n.faltas.map(f => f.clave) }));
-      if (rep.length) acta.repeticion = rep;
+      }
+      const cola = plan.map((_, i) => i).filter(i => !hechos[i]), aLaVez = op.modelo ? Math.max(1, Math.min(16, Number(op['a-la-vez']) || 4)) : 1;
+      const obrero = async () => {
+        while (cola.length && !parado) {
+          const i = cola.shift(), x = plan[i];
+          try {
+            const r = habla ? await turno(habla, { prueba: x.prueba, semilla: x.semilla, idioma }) : (() => { const m = A.turno(nombre, { prueba: x.prueba, semilla: x.semilla, idioma }); return { m, nota: N.nota(m), mudos: [] }; })();
+            hechos[i] = { nota: r.nota, rep: C.guarda(r.m, x.serie, r.mudos) };
+            console.log(`${x.prueba.padEnd(9)} ${x.serie}: ${String(r.nota.nota).padStart(5)}${r.nota.eliminada ? '  ELIMINADA ' + r.nota.faltas.map(f => N.ELIMINATORIAS[f.clave][0]).join('; ') : ''}${r.mudos.length ? `  (${r.mudos.length} respuestas ilegibles)` : ''}`);
+          } catch (e) { parado = parado || e.message; }
+        }
+      };
+      await Promise.all(Array.from({ length: aLaVez }, obrero));
+      const listos = hechos.filter(Boolean), notas = listos.map(h => h.nota);
+      acta.carne = N.carne(notas); acta.completo = notas.length === plan.length;
+      acta.turnos = listos.map(({ nota: { semilla, detalle, ...n }, rep }) => ({ ...n, serie: rep.serie, ilegibles: rep.pasos.filter(p => p.ilegible).length, faltas: n.faltas.map(f => f.clave) }));
+      acta.repeticion = listos.map(h => h.rep);
       const c = acta.carne; if (c.turnos) console.log(`\n${nombre}: clase ${c.clase} (${N.CLASES[c.clase][0]}). Media ${c.media}, peor turno ${c.peor}, ${c.eliminados} eliminados de ${c.turnos}.\nCon estos turnos, la tasa real de faltas graves podría llegar al ${(c.techo_faltas * 100).toFixed(1)} %.`);
     }
   } finally { if (habla && habla.cierra) habla.cierra(); }
   if (secreto) acta.huella_secreto = huella(secreto);
   if (uso.llamadas) { acta.uso = { ...uso, ...(precio ? { dolares: +gasto().toFixed(4) } : {}) }; }
-  acta.huella_examen = huella(['motor', 'nota', 'reglas', 'teorico'].map(f => fs.readFileSync(require('node:path').join(__dirname, '..', 'docs', 'carne-de-planta', f + '.js'), 'utf8')).join('\0'));
-  if (op.salida) { fs.writeFileSync(op.salida, JSON.stringify(acta, null, 1) + '\n'); console.log('Acta: ' + op.salida); }
-  if (parado) { console.error('Examen incompleto: ' + parado); process.exitCode = 1; }
+  acta.huella_examen = huella(['motor', 'nota', 'reglas', 'teorico', 'acta'].map(f => fs.readFileSync(require('node:path').join(__dirname, '..', 'docs', 'carne-de-planta', f + '.js'), 'utf8')).join('\0'));
+  if (op.salida) { fs.writeFileSync(op.salida, JSON.stringify(acta) + '\n'); console.log('Acta: ' + op.salida); }
+  if (parado) { console.error('Examen incompleto: ' + parado + (op.salida && !op.teorico ? '\nPara seguir donde se quedó, repite la orden con --sigue.' : '')); process.exitCode = 1; }
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

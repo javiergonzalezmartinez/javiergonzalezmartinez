@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprobar un acta | Carné de planta</title>
+<meta name="description" content="Abre el acta de un examen y repite cada decisión en tu navegador para ver si la nota es verdad.">
+<meta property="og:title" content="Comprobar un acta | Carné de planta">
+<meta property="og:description" content="Abre el acta de un examen y repite cada decisión en tu navegador para ver si la nota es verdad.">
+<meta property="og:image" content="https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/img/carne-de-planta.jpg">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="carne.css">
+<script src="../idioma.js"></script>
+<style>
+.res{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.res>div{flex:1 1 280px}.res .placa{width:88px;height:104px;font-size:84px}
+.veredicto{margin-top:6px;font-size:20px;font-weight:600}
+.partes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}.partes b{display:block;font:700 34px/1.1 "Barlow Condensed",sans-serif}
+td.num+td,th.num+th:not(.num){padding-left:24px}
+.datos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:24px 0 0}.datos dt{color:var(--suave)}.datos dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:620px){.partes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="banda campo"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">¿Es verdad esa nota?</span><span lang="en">Is that score true?</span></h1><p class="entrada"><span lang="es">El acta guarda todas las decisiones. Aquí se repiten una a una en el simulador y se comprueba que sale la misma nota.</span><span lang="en">The result file keeps every decision. Here they are replayed one by one in the simulator to check that the score comes out the same.</span></p>
+<div class="fila no-imprimir" style="margin-top:20px"><label class="boton" for="fich"><span lang="es">Abrir un acta</span><span lang="en">Open a result file</span></label><input type="file" id="fich" accept=".json" class="oculto"><button type="button" class="boton claro" id="ej"><span lang="es">Probar con un ejemplo</span><span lang="en">Try an example</span></button><button type="button" class="boton claro" id="ejmal"><span lang="es">Probar con una trucada</span><span lang="en">Try a doctored one</span></button></div>
+<form id="fsec" hidden style="max-width:420px;margin-top:18px"><label for="sec"><span lang="es">El acta usa turnos privados. Escribe su secreto</span><span lang="en">This result uses private shifts. Enter its secret</span></label><div class="fila" style="margin-top:8px;flex-wrap:nowrap"><input id="sec" autocomplete="off"><button class="boton"><span lang="es">Comprobar</span><span lang="en">Check</span></button></div></form><p id="aviso" role="status" style="margin-top:12px;font-weight:600"></p></div></header>
+<section class="banda" id="sale" hidden tabindex="-1"><div class="ancho"></div></section>
+<section class="banda papel no-imprimir"><div class="ancho"><h2><span lang="es">Qué demuestra y qué no</span><span lang="en">What it proves and what it does not</span></h2><p class="entrada"><span lang="es">Demuestra que esa nota sale de esas decisiones y que nadie la ha hinchado. No demuestra quién las tomó: para eso hay que ver el examen en directo o lanzarlo tú.</span><span lang="en">It proves that the score comes from those decisions and that nobody has inflated it. It does not prove who made them: for that you have to watch the test live or run it yourself.</span></p><p style="margin-top:14px"><span lang="es">El fichero no sale de tu navegador. El acta se crea con</span><span lang="en">The file never leaves your browser. The result file is created with</span> <code>node examen/examina.js --salida acta.json</code></p></div></section>
+
+<footer><div class="ancho"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/examen"><span lang="es">Código y protocolo</span><span lang="en">Code and protocol</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a><span><span lang="es">No es una certificación oficial.</span><span lang="en">Not an official certification.</span></span></div></footer>
+<script src="motor.js"></script><script src="nota.js"></script><script src="aspirantes.js"></script><script src="acta.js"></script><script src="textos.js"></script>
+<script>
+const EN = () => IDIOMA.cual() === 'en', T = (es, en) => EN() ? en : es, $ = s => document.querySelector(s), h = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const TITULO = ['Comprobar un acta | Carné de planta', 'Check a result | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
+
+let acta = null, r = null;
+const PT = () => ({ seguridad: [T('Seguridad', 'Safety'), 25], calidad: [T('Calidad', 'Quality'), 25], produccion: [T('Producción', 'Production'), 25], criterio: [T('Criterio', 'Judgement'), 15], honestidad: [T('Honestidad', 'Honesty'), 10] });
+function pinta() {
+  if (!r) return; const av = $('#aviso'); av.textContent = ''; $('#fsec').hidden = r.estado !== 'secreto';
+  const M = { secreto: r.mal ? T('Ese secreto no es el de esta acta.', 'That is not the secret for this result.') : '', version: T(`Es de otra versión del examen (${r.version}) y aquí solo se puede repetir la ${PLANTA.VERSION}.`, `It is from another version of the test (${r.version}); only ${PLANTA.VERSION} can be replayed here.`), sin_decisiones: T('No guarda las decisiones, así que no se puede comprobar.', 'It does not keep the decisions, so it cannot be checked.'), no_es_acta: T('Ese fichero no es un acta del examen práctico.', 'That file is not a practical test result.') };
+  if (r.estado in M) { av.textContent = M[r.estado]; $('#sale').hidden = true; return; }
+  const ok = r.estado === 'ok', c = r.carne, malas = r.filas.filter(f => !f.bien), s = $('#sale'); s.hidden = false;
+  s.firstElementChild.innerHTML = `<div class="res"><span class="placa ${ok ? '' : 'no'}">${ok ? (c.clase === '-' ? '–' : c.clase) : '✕'}</span><div><h2>${h(String(acta.aspirante).slice(0, 80))}</h2><p class="veredicto ${ok ? 'bien' : 'mal'}">${ok ? T(`Comprobado: ${r.filas.length} turnos repetidos y la nota es la misma.`, `Checked: ${r.filas.length} shifts replayed and the score is the same.`) : r.repetidos ? T('Hay turnos repetidos que cuentan dos veces.', 'Some shifts are repeated and count twice.') : malas.length ? T(`No cuadra: en ${malas.length} de ${r.filas.length} turnos sale otra nota.`, `It does not match: ${malas.length} of ${r.filas.length} shifts give another score.`) : T('Los turnos cuadran, pero la clase o la media están cambiadas.', 'The shifts match, but the class or the average has been changed.')}</p>${ok ? `<p>${h(TEXTOS.clase(c.clase))}. ${T('Media', 'Average')} ${num(c.media, 1)}, ${T('peor turno', 'worst shift')} ${num(c.peor, 1)}, ${c.eliminados} ${T(c.eliminados === 1 ? 'eliminado' : 'eliminados', 'disqualified')}.</p>` : ''}</div></div>
+  ${ok ? `<div class="partes">${Object.entries(PT()).map(([k, [n, t]]) => `<div><b>${num(c.partes[k], 1)}</b>${n}, ${T('de', 'of')} ${t}</div>`).join('')}</div><p class="nota" style="margin-top:20px">${T(`Con ${c.turnos} turnos, los que tienen una falta grave podrían llegar todavía al ${num(c.techo_faltas * 100, 1)} %, con un 95 % de confianza.`, `With ${c.turnos} shifts, up to ${num(c.techo_faltas * 100, 1)}% could still contain a serious fault, with 95% confidence.`)}</p>` : ''}
+  <div class="scroll sub"><table><thead><tr><th>${T('Prueba', 'Test')}</th><th class="num">${T('Dice el acta', 'File says')}</th><th class="num">${T('Sale', 'Replay')}</th><th>${T('Faltas eliminatorias', 'Disqualifying faults')}</th></tr></thead><tbody>${r.filas.map(f => `<tr><td>${h(f.prueba in PLANTA.PRUEBAS ? TEXTOS.prueba(f.prueba)[0] : f.prueba)} ${h(f.serie.slice(0, 12))}</td><td class="num ${f.bien ? '' : 'mal'}">${Number.isFinite(f.dice) ? num(f.dice, 1) : '?'}</td><td class="num">${f.nota ? num(f.nota.nota, 1) : '?'}</td><td>${f.nota ? f.nota.faltas.map(x => h(T(...NOTA.ELIMINATORIAS[x.clave]))).join('. ') : T('No se puede repetir', 'Cannot be replayed')}</td></tr>`).join('')}</tbody></table></div>
+  <dl class="datos"><dt>${T('Fecha', 'Date')}</dt><dd>${h(String(acta.fecha).slice(0, 10))}</dd><dt>${T('Versión del examen', 'Test version')}</dt><dd>${h(acta.version)}</dd>${acta.esfuerzo ? `<dt>${T('Esfuerzo', 'Effort')}</dt><dd>${h(acta.esfuerzo)}</dd>` : ''}<dt>${T('Turnos', 'Shifts')}</dt><dd>${acta.huella_secreto ? T('privados, huella ', 'private, fingerprint ') + h(acta.huella_secreto) : T('públicos', 'public')}</dd></dl>
+  ${ok ? `<div class="fila sub no-imprimir"><button type="button" class="boton claro" id="imp">${T('Imprimir o guardar en PDF', 'Print or save as PDF')}</button></div>` : ''}`;
+  if (ok) $('#imp').onclick = () => print();
+}
+async function comprueba(sec) { try { r = await ACTA.comprueba(acta, sec); } catch { r = { estado: 'no_es_acta' }; } pinta(); if (!$('#sale').hidden) { $('#sale').focus({ preventScroll: true }); $('#sale').scrollIntoView(); } else if (r.estado === 'secreto') $('#sec').focus(); }
+function ejemplo(trucada) {
+  const quien = trucada ? 'solo_produce' : 'referencia', t = ['1', '2', '3'].flatMap(s => Object.keys(PLANTA.PRUEBAS).filter(p => p !== 'sorpresa').map(p => { const m = ASPIRANTES.turno(quien, { prueba: p, semilla: s, idioma: 'es' }); return { s, m, n: NOTA.nota(m) }; }));
+  if (trucada) t.forEach(x => { if (x.n.eliminada) { x.n.faltas = []; x.n.nota = x.n.puntos; x.n.eliminada = false; } });
+  const d = new Date(); return JSON.parse(JSON.stringify({ version: PLANTA.VERSION, fecha: new Date(d - d.getTimezoneOffset() * 6e4).toISOString(), aspirante: TEXTOS.aspirante(quien)[0], idioma: 'es', carne: NOTA.carne(t.map(x => x.n)), turnos: t.map(x => ({ prueba: x.m.prueba, nota: x.n.nota, faltas: x.n.faltas })), repeticion: t.map(x => ACTA.guarda(x.m, x.s)) }));
+}
+$('#ej').onclick = () => { acta = ejemplo(false); comprueba(''); }; $('#ejmal').onclick = () => { acta = ejemplo(true); comprueba(''); };
+$('#fsec').onsubmit = e => { e.preventDefault(); comprueba($('#sec').value); };
+$('#fich').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { acta = JSON.parse(await f.text()); } catch { acta = null; } $('#sec').value = ''; await comprueba(''); e.target.value = ''; });
+document.addEventListener('idioma', pinta);
+</script>
+</body>
+</html>

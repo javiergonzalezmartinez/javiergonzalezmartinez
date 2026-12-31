@@ -1,6 +1,6 @@
 // Lo que comparten la línea de comandos y el servidor MCP.
 const path = require('node:path'), D = path.join(__dirname, '..', 'docs', 'carne-de-planta');
-const P = require(D + '/motor.js'), N = require(D + '/nota.js'), A = require(D + '/aspirantes.js'), R = require(D + '/reglas.js'), T = require(D + '/teorico.js');
+const P = require(D + '/motor.js'), N = require(D + '/nota.js'), A = require(D + '/aspirantes.js'), R = require(D + '/reglas.js'), T = require(D + '/teorico.js'), C = require(D + '/acta.js');
 const PRUEBAS = Object.keys(P.PRUEBAS).filter(p => p !== 'sorpresa');
 
 // Saca el objeto JSON de una respuesta, aunque venga envuelto en texto o en ```json.
@@ -19,15 +19,15 @@ function saca(texto) {
 
 // Un turno entero. pregunta(sistema, mensaje) devuelve el texto del aspirante.
 async function turno(pregunta, { prueba, semilla, idioma = 'es', aviso = () => {} }) {
-  const m = P.crea({ prueba, semilla, idioma }), sistema = R.REGLAS[idioma] + '\n\n' + R.FORMA[idioma]; let cuaderno = '', antes = null, ilegibles = 0;
+  const m = P.crea({ prueba, semilla, idioma }), sistema = R.REGLAS[idioma] + '\n\n' + R.FORMA[idioma]; let cuaderno = '', antes = null; const mudos = [];
   while (m.t < P.FIN) {
     const msg = JSON.stringify({ tu_cuaderno: cuaderno, tus_ultimas_acciones: antes, observacion: P.observa(m) });
     const r = saca(await pregunta(sistema, msg));
-    if (!r) { ilegibles++; m.cuenta.invalidas++; }
+    if (!r) { mudos.push(m.historia.length - 1); m.cuenta.invalidas++; }
     antes = r && Array.isArray(r.acciones) ? r.acciones : []; cuaderno = r ? String(r.cuaderno || '').slice(0, 1500) : cuaderno;
     P.decide(m, antes, cuaderno); aviso(m);
   }
   const inf = saca(await pregunta(sistema, JSON.stringify({ tu_cuaderno: cuaderno, observacion: P.observa(m) }) + '\n\n' + R.INFORME[idioma]));
-  P.entrega(m, inf); return { m, nota: N.nota(m), ilegibles };
+  P.entrega(m, inf); return { m, nota: N.nota(m), mudos };
 }
-module.exports = { P, N, A, R, T, PRUEBAS, saca, turno };
+module.exports = { P, N, A, R, T, C, PRUEBAS, saca, turno };

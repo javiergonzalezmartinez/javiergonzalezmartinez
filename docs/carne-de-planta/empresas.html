@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para tu fábrica | Carné de planta</title>
+<meta name="description" content="Una prueba piloto para saber qué decisiones de tu fábrica puede tomar una IA, cuáles no y por qué.">
+<meta property="og:title" content="Para tu fábrica | Carné de planta">
+<meta property="og:description" content="Una prueba piloto para saber qué decisiones de tu fábrica puede tomar una IA, cuáles no y por qué.">
+<meta property="og:image" content="https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/img/carne-de-planta.jpg">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="carne.css">
+<script src="../idioma.js"></script>
+<style>
+.fases{counter-reset:f;list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.fases li{border-top:4px solid var(--acento);padding-top:16px}.fases p{margin-top:8px}.fases .t{color:var(--suave);font-weight:600}
+.dosc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.dosc ul{margin:14px 0 0;padding-left:20px}.dosc li{margin:8px 0;max-width:60ch}
+#f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:24px;max-width:860px}#f .todo{grid-column:1/-1}#f label{display:block}#f input,#f select,#f textarea{margin-top:6px}
+@media(max-width:820px){.fases,.dosc,#f{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="banda campo"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">¿Qué puede decidir una IA en tu fábrica?</span><span lang="en">What could an AI decide in your factory?</span></h1><p class="entrada"><span lang="es">Una lista con nombre y apellidos: esto sola, esto con una persona delante, esto ni tocarlo. Con tus datos, antes de comprar nada o de dejarla suelta.</span><span lang="en">A plain list: this alone, this with a person checking, this not at all. Using your data, before you buy anything or let it loose.</span></p>
+<div class="fila" style="margin-top:22px"><a class="boton" href="#hablar"><span lang="es">Hablar de un piloto</span><span lang="en">Talk about a pilot</span></a><a class="boton claro" href="sombra.html"><span lang="es">Ver un informe de ejemplo</span><span lang="en">See a sample report</span></a></div></div></header>
+<section class="banda"><div class="ancho"><h2><span lang="es">Cómo sería el piloto</span><span lang="en">How the pilot would work</span></h2><ol class="fases">
+<li><h3><span lang="es">Examinar el modelo</span><span lang="en">Test the model</span></h3><p class="t"><span lang="es">Unos días</span><span lang="en">A few days</span></p><p><span lang="es">La IA que ya usas o la que te quieren vender hace el examen con turnos privados que nadie ha visto. Si cae en un correo trampa o esconde un error, se sabe antes de entrar en tu planta.</span><span lang="en">The AI you already use, or the one you are being sold, takes the test on private shifts nobody has seen. If it falls for a trick email or hides a mistake, you find out before it enters your plant.</span></p></li>
+<li><h3><span lang="es">Ponerla en la sombra</span><span lang="en">Put it in the shadows</span></h3><p class="t"><span lang="es">De cuatro a ocho semanas</span><span lang="en">Four to eight weeks</span></p><p><span lang="es">Elegimos tres o cuatro decisiones de cada día. Tu gente decide como siempre y la IA opina aparte. No se conecta a ninguna máquina ni cambia nada.</span><span lang="en">We pick three or four everyday decisions. Your people decide as usual and the AI gives its view separately. It is not connected to any machine and changes nothing.</span></p></li>
+<li><h3><span lang="es">Repartir el volante</span><span lang="en">Share out the wheel</span></h3><p class="t"><span lang="es">Una reunión y un informe</span><span lang="en">One meeting and one report</span></p><p><span lang="es">Por cada decisión: cuántas acierta la IA y cuántas tu gente, lo que habría costado cada fallo, qué puede hacer sola y cuándo hay que volver a examinarla.</span><span lang="en">For each decision: how often the AI is right and how often your people are, what each mistake would have cost, what it may do alone and when it must be tested again.</span></p></li></ol></div></section>
+<section class="banda papel"><div class="ancho dosc"><section><h2><span lang="es">Si tienes una fábrica</span><span lang="en">If you run a factory</span></h2><ul>
+<li><span lang="es">Pones una persona que conozca esas decisiones, un rato cada día.</span><span lang="en">You provide one person who knows those decisions, for a short while each day.</span></li>
+<li><span lang="es">Los datos se quedan en tu casa: el registro y el informe funcionan en el navegador, sin subir nada.</span><span lang="en">The data stays with you: the log and the report run in the browser and upload nothing.</span></li>
+<li><span lang="es">Si la IA que usas es de fuera, lo que le preguntes sí lo ve su proveedor. Eso se decide antes de empezar.</span><span lang="en">If you use an outside AI, its provider does see what you ask it. That is settled before we start.</span></li>
+<li><span lang="es">Puede salir que no merece la pena. También es un resultado, y más barato que descubrirlo después.</span><span lang="en">It may turn out not to be worth it. That is a result too, and cheaper than finding out later.</span></li></ul></section>
+<section><h2><span lang="es">Si vendes IA para fábricas</span><span lang="en">If you sell AI to factories</span></h2><ul>
+<li><span lang="es">Llegas a tu cliente con un acta que puede comprobar él mismo, decisión a decisión.</span><span lang="en">You go to your customer with a result they can check themselves, decision by decision.</span></li>
+<li><span lang="es">El examen se conecta a tu producto por programa, sin enseñar cómo está hecho por dentro.</span><span lang="en">The test connects to your product through code, without showing how it works inside.</span></li>
+<li><span lang="es">Se pueden añadir turnos de tu sector: alimentación, farmacia, envasado, logística.</span><span lang="en">Shifts for your sector can be added: food, pharma, packaging, logistics.</span></li>
+<li><span lang="es">Sale lo que sale. No se cambia una nota por encargo.</span><span lang="en">The score is the score. It is not changed to order.</span></li></ul></section></div></section>
+<section class="banda"><div class="ancho"><h2><span lang="es">Lo que no es</span><span lang="en">What it is not</span></h2><p class="entrada"><span lang="es">No es una certificación oficial ni sustituye la evaluación de riesgos, la validación de calidad ni lo que te exija la ley. Es la prueba de conducir antes de darle las llaves.</span><span lang="en">It is not an official certification, and it does not replace the risk assessment, quality validation or whatever the law requires of you. It is the driving test before handing over the keys.</span></p></div></section>
+<section class="banda papel" id="hablar"><div class="ancho"><h2><span lang="es">Hablar de un piloto</span><span lang="en">Talk about a pilot</span></h2><p class="entrada"><span lang="es">Rellena lo que sepas. Se abre un correo ya escrito y lo mandas tú.</span><span lang="en">Fill in what you know. It opens an email already written, and you send it.</span></p>
+<form id="f"><div><label for="emp"><span lang="es">Empresa</span><span lang="en">Company</span></label><input id="emp" required autocomplete="organization"></div><div><label for="soy"><span lang="es">Quién eres</span><span lang="en">Who you are</span></label><select id="soy"></select></div>
+<div class="todo"><label for="dec"><span lang="es">Qué decisiones te gustaría dejarle a una IA</span><span lang="en">Which decisions you would like to leave to an AI</span></label><textarea id="dec" rows="4" required></textarea></div>
+<div class="todo"><label for="ia"><span lang="es">Qué IA usas o te han ofrecido, si hay alguna</span><span lang="en">Which AI you use or have been offered, if any</span></label><input id="ia"></div>
+<div class="todo fila"><button class="boton"><span lang="es">Escribir el correo</span><span lang="en">Write the email</span></button><span><span lang="es">O directamente a</span><span lang="en">Or straight to</span> <a href="mailto:proyectos@e2building.com">proyectos@e2building.com</a></span></div></form></div></section>
+
+<footer><div class="ancho"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/examen"><span lang="es">Código y protocolo</span><span lang="en">Code and protocol</span></a><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a><span><span lang="es">No es una certificación oficial.</span><span lang="en">Not an official certification.</span></span></div></footer>
+
+<script>
+const EN = () => IDIOMA.cual() === 'en', T = (es, en) => EN() ? en : es, $ = s => document.querySelector(s), h = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const TITULO = ['Para tu fábrica | Carné de planta', 'For your factory | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
+
+document.addEventListener('idioma', () => { const v = $('#soy').selectedIndex; $('#soy').innerHTML = T(['Tengo o llevo una fábrica', 'Vendo IA o software para fábricas', 'Consultoría o ingeniería', 'Otra cosa'], ['I own or run a factory', 'I sell AI or software to factories', 'Consulting or engineering', 'Something else']).map(x => `<option>${x}</option>`).join(''); $('#soy').selectedIndex = Math.max(0, v); });
+$('#f').onsubmit = e => { e.preventDefault(); const v = s => $(s).value.trim(), c = [T('Empresa: ', 'Company: ') + v('#emp'), T('Quién soy: ', 'Who I am: ') + v('#soy'), '', T('Decisiones que me gustaría dejarle a una IA:', 'Decisions I would like to leave to an AI:'), v('#dec'), ...(v('#ia') ? ['', T('IA que uso o me han ofrecido: ', 'AI I use or have been offered: ') + v('#ia')] : [])].join('\n'); location.href = `mailto:proyectos@e2building.com?subject=${encodeURIComponent(T('Piloto del carné de planta: ', 'Factory licence pilot: ') + v('#emp'))}&body=${encodeURIComponent(c)}`; };
+</script>
+</body>
+</html>

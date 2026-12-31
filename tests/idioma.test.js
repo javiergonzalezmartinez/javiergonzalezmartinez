@@ -109,3 +109,11 @@ test('el CSV del cambio de formato sale en los dos idiomas', () => {
   a.match(M.csv(m, 'en'), /^﻿Step;Starts;Seconds;What it is/);
   a.match(M.csv(m, 'en'), /;Machine stopped/);
 });
+
+for (const f of fs.readdirSync(path.join(RAIZ, 'carne-de-planta')).filter(f => f.endsWith('.html'))) {
+  test(`carne-de-planta/${f}: cada texto está en los dos idiomas`, () => {
+    const h = fs.readFileSync(path.join(RAIZ, 'carne-de-planta', f), 'utf8');
+    a.equal((h.match(/<span lang="en">/g) || []).length, (h.match(/<span lang="es">/g) || []).length);
+    a.deepEqual(encuentra(texto(h, 'en'), ESPANOL), []); a.deepEqual(encuentra(texto(h, 'es'), INGLES), []);
+  });
+}

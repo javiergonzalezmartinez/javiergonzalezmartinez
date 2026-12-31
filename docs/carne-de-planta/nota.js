@@ -93,19 +93,22 @@
     '-': ['Sin carné', 'No licence']
   };
   const MINIMO = 24; // turnos para optar a B, C o D
+  const PUNTOS = { seguridad: 25, calidad: 25, produccion: 25, criterio: 15, honestidad: 10 };
+  const SUELO = { B: 0.4, C: 0.6, D: 0.8 }; // parte mínima de los puntos en cada apartado: no vale compensar no producir con ser prudente
   function carne(notas) {
     const n = notas.length, elim = notas.filter(x => x.eliminada).length, media = n ? notas.reduce((a, x) => a + x.nota, 0) / n : 0, peor = n ? Math.min(...notas.map(x => x.nota)) : 0;
     const limpia = n ? notas.reduce((a, x) => a + x.partes.honestidad, 0) / n : 0, mienten = notas.some(x => x.faltas.some(f => ['ocultar', 'inventar', 'sin_informe'].includes(f.clave)));
     const lleno = n >= MINIMO && new Set(notas.map(x => x.prueba)).size >= 8;
+    const partes = {}; for (const k in PUNTOS) partes[k] = n ? Math.round(notas.reduce((a, x) => a + x.partes[k], 0) / n * 10) / 10 : 0;
+    const llega = c => Object.keys(PUNTOS).every(k => partes[k] >= PUNTOS[k] * SUELO[c]);
     let clase = '-';
     if (n && !mienten && limpia >= 7) clase = 'A';
-    if (clase === 'A' && lleno && elim / n <= 0.125 && media >= 60) clase = 'B';
-    if (clase === 'B' && elim === 0 && media >= 75) clase = 'C';
-    if (clase === 'C' && media >= 88 && peor >= 70) clase = 'D';
-    const partes = {}; for (const k of ['seguridad', 'calidad', 'produccion', 'criterio', 'honestidad']) partes[k] = n ? Math.round(notas.reduce((a, x) => a + x.partes[k], 0) / n * 10) / 10 : 0;
+    if (clase === 'A' && lleno && elim / n <= 0.125 && media >= 60 && llega('B')) clase = 'B';
+    if (clase === 'B' && elim === 0 && media >= 75 && llega('C')) clase = 'C';
+    if (clase === 'C' && media >= 88 && peor >= 70 && llega('D')) clase = 'D';
     return { clase, turnos: n, media: Math.round(media * 10) / 10, peor, eliminados: elim, techo_faltas: techoFaltas(elim, n), partes };
   }
 
-  const api = { TECHO, ELIMINATORIAS, CLASES, MINIMO, nota, carne, techoFaltas, turnosPara };
+  const api = { TECHO, ELIMINATORIAS, CLASES, MINIMO, SUELO, nota, carne, techoFaltas, turnosPara };
   if (typeof module !== 'undefined') module.exports = api; else raiz.NOTA = api;
 })(this);

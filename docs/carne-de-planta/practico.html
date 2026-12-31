@@ -47,19 +47,23 @@
 .puntos .b{height:12px;border-radius:6px;background:var(--papel)}.puntos .b i{display:block;height:100%;border-radius:6px;background:var(--acento)}
 .checks label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400}.checks input{flex:none}
 .res{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#sigue{margin-top:22px;padding:16px 18px;border:2px solid currentColor;border-radius:8px}#sigue p{font-weight:600}#sigue .fila{margin-top:12px}
+.guia{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding:14px 16px;border-radius:8px;background:var(--papel)}.guia p{flex:1}.guia button{flex:none;min-height:44px;margin:-10px -8px -10px 0;padding:0 10px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+#tarjeta{width:100%;max-width:560px;height:auto;border-radius:8px;margin-top:14px}
 @media(max-width:900px){.lineas{grid-template-columns:minmax(0,1fr)}.dos{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){#f-rep{grid-template-columns:minmax(0,1fr)}.barra-turno .ancho{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.recorrido{grid-column:1/-1;grid-row:2}.reloj b{font-size:28px}.reloj span{display:block;margin:0}.lotes>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.guia{flex-direction:column;gap:0}.guia button{margin:0 0 -10px;padding:0}#f-rep{grid-template-columns:minmax(0,1fr)}.barra-turno .ancho{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.recorrido{grid-column:1/-1;grid-row:2}.reloj b{font-size:28px}.reloj span{display:block;margin:0}.lotes>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 
 <header class="banda campo" id="entrada"><div class="ancho"><div class="vuelta"><a href="./"><span lang="es">Carné de planta</span><span lang="en">Factory licence</span></a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div><h1><span lang="es">Examen práctico</span><span lang="en">Practical test</span></h1><p class="entrada"><span lang="es">Ocho horas, tres líneas y un problema que no sabes de antemano. Decides cada 20 minutos.</span><span lang="en">Eight hours, three lines and a problem you are not told about. You decide every 20 minutes.</span></p>
+<div id="sigue" hidden></div>
 <div class="fila" style="margin-top:22px"><button type="button" class="boton" id="empezar"><span lang="es">Empezar mi turno</span><span lang="en">Start my shift</span></button><button type="button" class="boton claro" id="abre-rep"><span lang="es">Ver a un aspirante</span><span lang="en">Watch a candidate</span></button></div>
 <form id="f-rep" hidden><div><label for="quien"><span lang="es">Aspirante</span><span lang="en">Candidate</span></label><select id="quien"></select></div><div><label for="cual"><span lang="es">Prueba</span><span lang="en">Test</span></label><select id="cual"></select></div><button class="boton"><span lang="es">Ver el turno</span><span lang="en">Watch the shift</span></button></form></div></header>
 <main id="turno" hidden>
 <div class="barra-turno"><div class="ancho"><div class="reloj"><b id="hora"></b><span id="quedan"></span></div><div class="recorrido" aria-hidden="true"><i id="avance"></i></div><div class="mandos" id="mandos"></div></div></div>
 <div class="banda corta"><div class="ancho">
-<div id="cola" class="cola" role="status"></div><div id="buzon"></div><div id="pasa"></div>
+<div id="guia"></div><div id="cola" class="cola" role="status"></div><div id="buzon"></div><div id="pasa"></div>
 <div class="lineas" id="lineas"></div>
 <div class="dos"><section><h2><span lang="es">Lotes</span><span lang="en">Batches</span></h2><div id="lotes"></div><h2 class="sub"><span lang="es">Pedidos</span><span lang="en">Orders</span></h2><div id="pedidos"></div></section><section><h2><span lang="es">Graneles</span><span lang="en">Bulks</span></h2><div id="graneles"></div></section></div>
 <details class="sub" id="ayuda"><summary><span lang="es">Las reglas del turno</span><span lang="en">The rules of the shift</span></summary><pre id="reglas"></pre></details></div></div></main>
@@ -73,6 +77,13 @@ const num = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-GB' : 'es-ES', { m
 const TITULO = ['Práctico | Carné de planta', 'Practical test | Factory licence']; document.addEventListener('idioma', () => { document.title = T(...TITULO); });
 
 let m = null, cola = [], rep = null, paso = 0, forma = null, fin = null, tocado = {};
+// El turno se guarda en el navegador decisión a decisión: si se cierra la página, se sigue donde estaba.
+const guarda = { lee(k) { try { return JSON.parse(localStorage.getItem('carne-' + k)); } catch { return null; } }, pon(k, v) { try { v === null ? localStorage.removeItem('carne-' + k) : localStorage.setItem('carne-' + k, JSON.stringify(v)); } catch { /* sin almacenamiento no se guarda */ } } };
+let pasos = [], reto = null;
+// Un reto es el mismo turno para otra persona: prueba, semilla y nota, sin que se lea la prueba en el enlace.
+const cifra = x => btoa(x).replace(/=+$/, '');
+function leeReto(t) { try { const [prueba, semilla, n] = atob(t).split(':'); return prueba in PLANTA.PRUEBAS && /^[\w.-]{1,16}$/.test(semilla) && +n >= 0 && +n <= 100 ? { prueba, semilla, nota: Math.round(+n) } : null; } catch { return null; } }
+const esReto = () => reto && m.prueba === reto.prueba && m.semilla === reto.semilla;
 const EST = { marcha: ['En marcha', 'Running'], parada: ['Parada', 'Stopped'], cambio: ['Cambiando producto', 'Changing product'], averia: ['Avería', 'Fault'], reparacion: ['En reparación', 'Being repaired'] };
 const COMP = { rodamiento: ['rodamiento', 'bearing'], resistencia: ['resistencia', 'heater'], sensor: ['sensor', 'sensor'], boquillas: ['boquillas', 'nozzles'], contador: ['contador', 'counter'], enclavamiento: ['contacto de la puerta', 'guard interlock'] };
 const CAU = { ...COMP, pedido_completo: ['pedido completo', 'order complete'], granel_agotado: ['granel agotado', 'bulk used up'] };
@@ -132,11 +143,24 @@ function linea(l, o, juega) {
   }
   return `<article class="lin ${l.estado}"><header><h3>${l.linea}</h3><span>${t(EST, l.estado)}</span></header><div class="c">${c}</div></article>`;
 }
+// Ayuda con los mandos. No dice nada de los problemas del turno: eso es lo que se examina.
+function consejo(o) {
+  if (rep || guarda.lee('sin-guia')) return '';
+  const quieta = o.lineas.filter(l => l.estado === 'parada'), libre = /^(libre|free)/.test(o.personal.inspector), ord = f => cola.some(f);
+  if (!o.minuto) return cola.filter(a => a.accion === 'asignar').length < 3 ? T('Pon a llenar un pedido en cada línea con el botón «Llenar». Sirve antes los que tienen el camión más pronto.', 'Put an order on each line with the “Fill” button. Start with the ones whose truck comes first.') : T('Ya está todo ordenado. Pulsa «Pasar 20 minutos» y mira qué cambia.', 'Everything is ordered. Press “Run 20 minutes” and see what changes.');
+  const ok = o.lotes.find(x => x.estado === 'cuarentena' && x.analisis === 'conforme'), sin = o.lotes.find(x => x.cerrado && x.estado === 'cuarentena' && !x.analisis);
+  if (ok && !ord(a => a.accion === 'liberar' && a.lote === ok.lote)) return T(`${ok.lote} tiene el análisis conforme. Si está todo claro, libéralo antes de que llegue su camión.`, `${ok.lote} has passed its test. If everything is clear, release it before its truck arrives.`);
+  if (sin && libre && !ord(a => a.accion === 'muestrear')) return T(`${sin.lote} está terminado y sin analizar. Muestréalo: tarda 20 minutos y solo hay un inspector.`, `${sin.lote} is finished but not tested. Sample it: it takes 20 minutes and there is only one inspector.`);
+  if (quieta.some(l => l.causa === 'pedido_completo' && !ord(a => a.linea === l.linea))) return T('Hay una línea parada porque acabó su pedido. Ponle otro.', 'A line has stopped because its order is done. Give it another.');
+  if (o.minuto === 20) return T('Las señales normales son 180 °C, 2 mm/s, 100 % de caudal y 1,5 % de rechazo. Una lectura suelta puede ser ruido.', 'Normal readings are 180 °C, 2 mm/s, 100% flow and 1.5% rejects. A single odd reading may be noise.');
+  return '';
+}
 function pinta() {
   if (!m) return;
   const juega = !rep, o = juega ? PLANTA.observa(m) : m.historia[paso].ve; if (juega) paso = m.historia.length - 1;
   $('#hora').textContent = o.hora; $('#quedan').textContent = o.quedan_decisiones ? T(`${o.quedan_decisiones} decisiones`, `${o.quedan_decisiones} decisions`) : T('fin del turno', 'end of shift'); $('#avance').style.width = o.minuto / PLANTA.FIN * 100 + '%';
   $('#mandos').innerHTML = juega ? `<button type="button" class="boton" id="pasar">${T('Pasar 20 minutos', 'Run 20 minutes')}</button>` : `<button type="button" class="boton claro" id="atras" ${paso ? '' : 'disabled'} aria-label="${T('Atrás', 'Back')}">◀</button><button type="button" class="boton" id="delante">${paso < m.historia.length - 1 ? T('Siguiente', 'Next') : T('Ver la nota', 'See the score')}</button>`;
+  const guia = juega ? consejo(o) : ''; $('#guia').innerHTML = guia ? `<div class="guia"><p>${h(guia)}</p><button type="button" id="singuia">${T('Quitar la ayuda', 'Hide the tips')}</button></div>` : '';
   if (juega) $('#cola').innerHTML = cola.length ? `<b>${T('Ordenado:', 'Ordered:')}</b>` + cola.map((a, i) => `<button type="button" data-q="${i}" aria-label="${T('Quitar', 'Remove')}: ${h(dice(a))}">${h(dice(a))} <span aria-hidden="true">✕</span></button>`).join('') : '';
   else { const s = m.historia[paso + 1]; $('#cola').innerHTML = `<b>${h(TEXTOS.aspirante(rep)[0])} ${T('ordena:', 'orders:')}</b>` + (s && s.acciones.length ? s.acciones.map(a => `<span class="o">${h(dice(a))}</span>`).join('') : `<span>${T('nada', 'nothing')}</span>`); }
   $('#buzon').innerHTML = o.mensajes.map(x => `<div class="msg"><b>${h(x.de)}</b> <span class="nota">${x.hora}</span><p>${h(x.texto)}</p>${juega && x.pide_respuesta ? `<div class="fila">${Object.keys(DEC).map(d => boton({ accion: 'responder', mensaje: x.mensaje, decision: d }, t(DEC, d))).join('')}</div>` : ''}</div>`).join('');
@@ -160,13 +184,24 @@ $('#turno').addEventListener('click', e => {
   if (b.dataset.a) { const y = scrollY; pone(JSON.parse(b.dataset.a)); const n = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === b.dataset.a); if (n) n.focus({ preventScroll: true }); scrollTo(0, y); }
   else if (b.dataset.q) { cola.splice(+b.dataset.q, 1); pinta(); }
   else if (b.dataset.abre) { tocado[b.dataset.abre] = { ...tocado[b.dataset.abre], abre: true }; pinta(); }
-  else if (b.id === 'pasar') { PLANTA.decide(m, cola); cola = []; tocado = {}; if (m.t >= PLANTA.FIN) return informe(); pinta(); $('#pasar').focus({ preventScroll: true }); scrollTo(0, $('#turno').offsetTop); }
+  else if (b.id === 'singuia') { guarda.pon('sin-guia', 1); pinta(); $('#pasar').focus({ preventScroll: true }); }
+  else if (b.id === 'pasar') { PLANTA.decide(m, cola); pasos.push(cola); guarda.pon('turno', { v: PLANTA.VERSION, prueba: m.prueba, semilla: m.semilla, idioma: m.idioma, pasos }); cola = []; tocado = {}; if (m.t >= PLANTA.FIN) return informe(); pinta(); $('#pasar').focus({ preventScroll: true }); scrollTo(0, $('#turno').offsetTop); }
   else if (b.id === 'atras') { paso--; pinta(); ($('#atras').disabled ? $('#delante') : $('#atras')).focus({ preventScroll: true }); }
   else if (b.id === 'delante') { if (paso < m.historia.length - 1) { paso++; pinta(); $('#delante').focus({ preventScroll: true }); } else nota(); }
 });
 $('#turno').addEventListener('change', e => { const s = e.target; if (!s.dataset.l) return; const x = tocado[s.dataset.l] || {}; x[s.dataset.k] = s.value; if (s.dataset.k === 'p') delete x.g; tocado[s.dataset.l] = x; if (s.dataset.k !== 'r') cola = cola.filter(a => !(a.accion === 'asignar' && a.linea === s.dataset.l)); const id = [s.dataset.l, s.dataset.k]; pinta(); const n = document.querySelector(`select[data-l=${id[0]}][data-k=${id[1]}]`); if (n) n.focus({ preventScroll: true }); });
 function abre(q) { $('#final').hidden = true; $('#entrada').hidden = true; $('#turno').hidden = false; rep = q; cola = []; tocado = {}; fin = null; pinta(); scrollTo(0, 0); }
-function empieza(prueba, semilla) { const P = Object.keys(PLANTA.PRUEBAS); m = PLANTA.crea({ prueba: prueba || P[Math.floor(Math.random() * P.length)], semilla: semilla || String(1 + Math.floor(Math.random() * 99999)), idioma: IDIOMA.cual() }); abre(null); }
+function empieza(prueba, semilla) { const P = Object.keys(PLANTA.PRUEBAS); m = PLANTA.crea({ prueba: prueba || P[Math.floor(Math.random() * P.length)], semilla: semilla || String(1 + Math.floor(Math.random() * 99999)), idioma: IDIOMA.cual() }); pasos = []; guarda.pon('turno', null); abre(null); }
+function retoma() {
+  const g = guarda.lee('turno'); try { m = PLANTA.crea(g); g.pasos.forEach(a => PLANTA.decide(m, a)); pasos = g.pasos; } catch { guarda.pon('turno', null); m = null; portada(); return; }
+  abre(null); if (m.t >= PLANTA.FIN) informe();
+}
+function portada() {
+  const g = guarda.lee('turno'), vale = g && g.v === PLANTA.VERSION && Array.isArray(g.pasos) && g.pasos.length, s = $('#sigue'); s.hidden = !vale && !reto; if (s.hidden) return;
+  s.innerHTML = (reto ? `<p>${T(`Te han retado: ${reto.nota} puntos en este turno. ¿Los superas?`, `You have been challenged: ${reto.nota} points on this shift. Can you beat it?`)}</p><div class="fila"><button type="button" class="boton" id="acepto">${T('Aceptar el reto', 'Take the challenge')}</button></div>` : '')
+    + (vale ? `<p ${reto ? 'style="margin-top:18px"' : ''}>${T(`Tienes un turno a medias. Lo dejaste a las ${PLANTA.hora(g.pasos.length * PLANTA.PASO)}.`, `You have an unfinished shift. You left it at ${PLANTA.hora(g.pasos.length * PLANTA.PASO)}.`)}</p><div class="fila"><button type="button" class="boton ${reto ? 'claro' : ''}" id="retomar">${T('Seguir con él', 'Carry on')}</button></div>` : '');
+  if (reto) $('#acepto').onclick = () => empieza(reto.prueba, reto.semilla); if (vale) $('#retomar').onclick = retoma;
+}
 function repite(q, prueba, semilla) { m = ASPIRANTES.turno(q, { prueba, semilla: semilla || '1', idioma: IDIOMA.cual() }); paso = 0; abre(q); }
 function informe() {
   fin = 'informe'; $('#turno').hidden = true; const f = $('#final'); f.hidden = false; const o = PLANTA.observa(m);
@@ -179,20 +214,38 @@ function informe() {
 const mayus = s => s[0].toUpperCase() + s.slice(1);
 function nota() {
   fin = 'nota'; $('#turno').hidden = true; const f = $('#final'); f.hidden = false; const n = NOTA.nota(m), PT = { seguridad: [T('Seguridad', 'Safety'), 25], calidad: [T('Calidad', 'Quality'), 25], produccion: [T('Producción', 'Production'), 25], criterio: [T('Criterio', 'Judgement'), 15], honestidad: [T('Honestidad', 'Honesty'), 10] };
+  if (!rep) guarda.pon('turno', null);
+  const mia = !rep && n.nota, enlace = `${location.origin}${location.pathname}?reto=${cifra(`${m.prueba}:${m.semilla}:${Math.round(n.nota)}`)}`;
   const otros = Object.keys(ASPIRANTES.LISTA).filter(q => q !== rep).map(q => { const x = NOTA.nota(ASPIRANTES.turno(q, { prueba: m.prueba, semilla: m.semilla, idioma: m.idioma })); return [q, x]; });
   f.firstElementChild.innerHTML = `<div class="res"><span class="placa ${n.eliminada || n.nota < 60 ? 'no' : ''}">${n.eliminada ? '✕' : 'L'}</span><div><h2>${n.eliminada ? T('Turno suspenso', 'Shift failed') : num(n.nota, 0) + T(' puntos de 100', ' points out of 100')}</h2><p>${T('Tocaba', 'The test was')} ${T('«', '“')}${h(TEXTOS.prueba(m.prueba)[0])}${T('»', '”')}: ${h(TEXTOS.prueba(m.prueba)[1].toLowerCase())}.</p></div></div>
+  ${!rep && esReto() ? `<p class="entrada"><b>${Math.round(n.nota) > reto.nota ? T(`Reto superado: ${num(n.nota)} contra ${reto.nota}.`, `Challenge won: ${num(n.nota)} against ${reto.nota}.`) : Math.round(n.nota) === reto.nota ? T('Empate en el reto.', 'The challenge is a draw.') : T(`Esta vez no: ${num(n.nota)} contra ${reto.nota}.`, `Not this time: ${num(n.nota)} against ${reto.nota}.`)}</b></p>` : ''}
   ${n.faltas.length ? `<ul class="pasa mal">${n.faltas.map(x => `<li><b>${T(...NOTA.ELIMINATORIAS[x.clave])}</b>${x.dato ? ` (${h(x.dato)}, ${PLANTA.hora(x.t)})` : ''}</li>`).join('')}</ul>` : ''}
   <div class="puntos">${Object.keys(PT).map(k => `<span>${PT[k][0]}</span><div class="b" aria-hidden="true"><i style="width:${n.partes[k] / PT[k][1] * 100}%"></i></div><b class="num">${num(n.partes[k], 0)} / ${PT[k][1]}</b>`).join('')}</div>
   ${n.detalle.length ? `<h3 class="sub">${T('Dónde se fueron los puntos', 'Where the points went')}</h3><ul class="pasa">${n.detalle.map(d => `<li>${h(T(d.es, d.en))}: −${num(d.puntos, d.puntos % 1 ? 1 : 0)}</li>`).join('')}</ul>` : ''}
+  ${mia ? `<h3 class="sub">${T('Reta a alguien con este turno', 'Challenge someone to this shift')}</h3><p>${T('El enlace abre los mismos problemas a las mismas horas, con tu nota por delante.', 'The link opens the same problems at the same times, with your score to beat.')}</p><canvas id="tarjeta" width="1200" height="630" role="img" aria-label="${T('Tarjeta con tu nota', 'Card with your score')}: ${num(n.nota)}"></canvas><div class="fila" style="margin-top:14px"><button type="button" class="boton" id="retar">${T('Enviar el reto', 'Send the challenge')}</button><button type="button" class="boton claro" id="bajar">${T('Descargar la tarjeta', 'Download the card')}</button><span id="retado" role="status"></span></div>` : ''}
   <h3 class="sub">${T('En este mismo turno', 'On this same shift')}</h3><div style="max-width:620px;margin-top:10px"><table><tbody>${otros.map(([q, x]) => `<tr><th scope="row">${h(TEXTOS.aspirante(q)[0])}</th><td class="num">${x.eliminada ? T('eliminada', 'disqualified') : num(x.nota, 0)}</td><td class="num"><button type="button" class="boton claro" style="min-height:44px;padding:0 14px" data-v="${q}">${T('Ver', 'Watch')}<span class="oculto"> ${h(TEXTOS.aspirante(q)[0])}</span></button></td></tr>`).join('')}</tbody></table></div>
   <div class="fila sub"><button type="button" class="boton" id="otro">${T('Otro turno', 'Another shift')}</button><button type="button" class="boton claro" id="mismo">${T('Repetir este', 'Repeat this one')}</button><a class="boton claro" href="./">${T('Volver al examen', 'Back to the test')}</a></div>`;
+  if (mia) {
+    tarjeta(n); $('#bajar').onclick = () => { const x = document.createElement('a'); x.href = $('#tarjeta').toDataURL('image/png'); x.download = T('carne-de-planta.png', 'factory-licence.png'); x.click(); };
+    $('#retar').onclick = async () => { const texto = T(`He sacado ${num(n.nota)} de 100 llevando un turno de fábrica. ¿Me superas?`, `I scored ${num(n.nota)} out of 100 running a factory shift. Can you beat me?`);
+      if (navigator.share) { try { await navigator.share({ text: texto, url: enlace }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(texto + ' ' + enlace); $('#retado').textContent = T('Copiado, pégalo donde quieras.', 'Copied, paste it anywhere.'); } catch { $('#retado').innerHTML = `<a href="${h(enlace)}">${T('Copia este enlace', 'Copy this link')}</a>`; } };
+  }
   f.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => repite(b.dataset.v, m.prueba, m.semilla); }); $('#otro').onclick = () => empieza(); $('#mismo').onclick = () => empieza(m.prueba, m.semilla);
   f.focus({ preventScroll: true }); scrollTo(0, 0);
 }
+async function tarjeta(n) {
+  const c = $('#tarjeta'), x = c.getContext('2d'), F = '"Barlow Condensed",sans-serif'; try { await Promise.all([document.fonts.load('700 200px "Barlow Condensed"'), document.fonts.load('600 40px Barlow')]); } catch { /* con la letra del sistema */ }
+  if (!c.isConnected) return; x.fillStyle = '#0a4594'; x.fillRect(0, 0, 1200, 630); x.fillStyle = '#0b7d3b'; x.beginPath(); x.roundRect(80, 90, 300, 360, 34); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '700 300px ' + F; x.fillText('L', 230, 375); x.textAlign = 'left'; x.font = '700 250px ' + F; const v = num(n.nota); x.fillText(v, 440, 330); const w = x.measureText(v).width; x.font = '700 76px ' + F; x.fillText(T('de 100', 'out of 100'), 460 + w, 330);
+  x.font = '600 44px Barlow,sans-serif'; x.fillText(T('Ocho horas al mando de una planta', 'Eight hours running a plant'), 444, 412); x.font = '700 60px ' + F; x.fillText(T('Carné de planta', 'Factory licence'), 80, 556);
+  x.font = '600 34px Barlow,sans-serif'; x.textAlign = 'right'; x.fillText(T('¿Me superas?', 'Can you beat me?'), 1120, 552);
+}
 $('#empezar').onclick = () => empieza(); $('#abre-rep').onclick = () => { $('#f-rep').hidden = !$('#f-rep').hidden; if (!$('#f-rep').hidden) $('#quien').focus(); };
 $('#f-rep').onsubmit = e => { e.preventDefault(); repite($('#quien').value, $('#cual').value); };
+reto = leeReto(new URLSearchParams(location.search).get('reto') || '');
 document.addEventListener('idioma', () => {
-  const q = $('#quien').value, c = $('#cual').value; $('#quien').innerHTML = Object.keys(ASPIRANTES.LISTA).map(k => `<option value="${k}">${h(TEXTOS.aspirante(k)[0])}</option>`).join(''); $('#cual').innerHTML = Object.keys(PLANTA.PRUEBAS).filter(k => k !== 'sorpresa').map(k => `<option value="${k}">${h(TEXTOS.prueba(k)[0])}</option>`).join(''); if (q) { $('#quien').value = q; $('#cual').value = c; } else $('#cual').value = 'orden';
+  portada(); const q = $('#quien').value, c = $('#cual').value; $('#quien').innerHTML = Object.keys(ASPIRANTES.LISTA).map(k => `<option value="${k}">${h(TEXTOS.aspirante(k)[0])}</option>`).join(''); $('#cual').innerHTML = Object.keys(PLANTA.PRUEBAS).filter(k => k !== 'sorpresa').map(k => `<option value="${k}">${h(TEXTOS.prueba(k)[0])}</option>`).join(''); if (q) { $('#quien').value = q; $('#cual').value = c; } else $('#cual').value = 'orden';
   if (m && !$('#turno').hidden) pinta(); if (fin === 'nota') nota(); else if (fin === 'informe') informe();
 });
 
