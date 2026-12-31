@@ -7,6 +7,7 @@
 <meta name="description" content="Elige un puesto de fábrica, ajusta tu semana y mira qué horas se lleva la IA, cuáles se comparten y cuáles siguen siendo tuyas.">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../comun.css">
+<script src="../idioma.js"></script>
 <style>
 :root{--campo:#c8341c;--sobre:#fff;--acento:#c8341c;--ia:#1b1210;--medias:#ffc531;--tuya:#fff}
 .puestos{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
@@ -43,45 +44,71 @@
 </head>
 <body>
 <header class="banda campo"><div class="ancho">
-  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
-  <h1>¿Qué parte de tu trabajo hace ya la IA?</h1>
-  <p class="entrada">Elige tu puesto. Cada cuadro es una hora de tu semana.</p>
-  <div class="puestos" id="puestos" role="group" aria-label="Puesto"></div>
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <h1><span lang="es">¿Qué parte de tu trabajo hace ya la IA?</span><span lang="en">How much of your job does AI already do?</span></h1>
+  <p class="entrada"><span lang="es">Elige tu puesto. Cada cuadro es una hora de tu semana.</span><span lang="en">Pick your job. Each square is one hour of your week.</span></p>
+  <div class="puestos" id="puestos" role="group" data-es-aria="Puesto" data-en-aria="Job"></div>
   <div class="semana">
     <div class="bloques" id="bloques" role="img"></div>
     <div class="lee" aria-live="polite">
-      <div class="ia"><b id="h-ia"></b><span>horas las hace la IA y tú repasas</span></div>
-      <div class="medias"><b id="h-medias"></b><span>horas a medias: ella prepara y tú decides</span></div>
-      <div class="tuya"><b id="h-tuya"></b><span>horas siguen siendo tuyas</span></div>
+      <div class="ia"><b id="h-ia"></b><span><span lang="es">horas las hace la IA y tú repasas</span><span lang="en">hours AI does and you check</span></span></div>
+      <div class="medias"><b id="h-medias"></b><span><span lang="es">horas a medias: ella prepara y tú decides</span><span lang="en">hours shared: it prepares, you decide</span></span></div>
+      <div class="tuya"><b id="h-tuya"></b><span><span lang="es">horas siguen siendo tuyas</span><span lang="en">hours that are still yours</span></span></div>
     </div>
   </div>
 </div></header>
 <main>
 <section class="banda"><div class="ancho">
   <h2 id="titulo-tareas"></h2>
-  <p class="entrada">Ajusta las horas a tu semana de verdad. Las de partida son un ejemplo.</p>
+  <p class="entrada"><span lang="es">Ajusta las horas a tu semana de verdad. Las de partida son un ejemplo.</span><span lang="en">Adjust the hours to your real week. The starting values are an example.</span></p>
   <div id="tareas" style="margin-top:22px"></div>
-  <div class="fila" style="margin-top:22px"><button class="boton" id="copiar" type="button">Copiar mi resultado</button><button class="boton claro" id="reiniciar" type="button">Volver al ejemplo</button><span id="aviso" role="status"></span></div>
+  <div class="fila" style="margin-top:22px"><button class="boton" id="copiar" type="button"><span lang="es">Copiar mi resultado</span><span lang="en">Copy my result</span></button><button class="boton claro" id="reiniciar" type="button"><span lang="es">Volver al ejemplo</span><span lang="en">Back to the example</span></button><span id="aviso" role="status"></span></div>
 </div></section>
 <section class="banda papel"><div class="ancho">
-  <h2>Lo que dice la OIT de tu puesto</h2>
+  <h2><span lang="es">Lo que dice la OIT de tu puesto</span><span lang="en">What the ILO says about your job</span></h2>
   <p class="entrada" id="oit"></p>
   <div class="escala" id="escala" style="--papel:var(--fondo)"></div>
-  <p class="nota" style="margin-top:16px">Puntuación media de las tareas de cada ocupación: 0 es que la IA generativa no puede hacer ninguna y 1 que puede hacerlas todas. Mide si se puede, no si se va a hacer. Para dar escala, también aparecen cuatro ocupaciones de referencia de esa misma tabla: grabador de datos, programador de aplicaciones, carretillero y chapista; no son equivalentes directos a los puestos de fábrica de arriba. Fuente: <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure">OIT, documento de trabajo 140 (2025), tabla A1</a>. Las ocupaciones de la OIT son más amplias que un puesto concreto.</p>
+  <p class="nota" style="margin-top:16px"><span lang="es">Puntuación media de las tareas de cada ocupación: 0 es que la IA generativa no puede hacer ninguna y 1 que puede hacerlas todas. Mide si se puede, no si se va a hacer. Para dar escala, también aparecen cuatro ocupaciones de referencia de esa misma tabla: grabador de datos, programador de aplicaciones, carretillero y chapista; no son equivalentes directos a los puestos de fábrica de arriba. Fuente: <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure">OIT, documento de trabajo 140 (2025), tabla A1</a>. Las ocupaciones de la OIT son más amplias que un puesto concreto.</span><span lang="en">Average score of the tasks in each occupation: 0 means generative AI can do none of them and 1 means it can do all of them. It measures whether it can be done, not whether it will be. For scale, four reference occupations from the same table appear too: data entry clerk, applications programmer, forklift driver and panel beater; they are not direct equivalents of the factory jobs above. Source: <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure">ILO, Working Paper 140 (2025), table A1</a>. ILO occupations are broader than one specific job.</span></p>
 </div></section>
 <section class="banda"><div class="ancho dos">
-  <div><h2>La regla</h2><p>Dos preguntas por tarea. ¿Cabe todo lo que hace falta en un texto, una tabla o una foto? Si no, es tuya. ¿Alguien tiene que responder, negociar o decidir? Si es que sí, va a medias. Si no, la hace la IA y tú repasas.</p><p>La clasificación de las tareas es criterio propio, no de la OIT. Está <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/blob/main/docs/ia-en-la-fabrica/datos.js">a la vista</a> para discutirla.</p></div>
-  <div><h2>En la industria, tres de cada diez</h2><p>El 29,1&nbsp;% de las empresas industriales españolas de diez o más empleados usa IA, frente al 33,6&nbsp;% del total. El dato es del primer trimestre de 2026.</p><p>Fuente: <a href="https://www.ine.es/dyngs/Prensa/es/ETICCE20251T2026.htm">INE, encuesta de uso de TIC en las empresas</a>.</p></div>
+  <div><h2><span lang="es">La regla</span><span lang="en">The rule</span></h2><p><span lang="es">Dos preguntas por tarea. ¿Cabe todo lo que hace falta en un texto, una tabla o una foto? Si no, es tuya. ¿Alguien tiene que responder, negociar o decidir? Si es que sí, va a medias. Si no, la hace la IA y tú repasas.</span><span lang="en">Two questions per task. Does everything it takes fit in a text, a table or a photo? If not, it is yours. Does someone have to answer for it, negotiate or decide? If so, it is shared. If not, AI does it and you check.</span></p><p><span lang="es">La clasificación de las tareas es criterio propio, no de la OIT. Está <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/blob/main/docs/ia-en-la-fabrica/datos.js">a la vista</a> para discutirla.</span><span lang="en">The task classification is our own judgement, not the ILO’s. It is <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/blob/main/docs/ia-en-la-fabrica/datos.js">in the open</a> so you can argue with it.</span></p></div>
+  <div><h2><span lang="es">En la industria, tres de cada diez</span><span lang="en">In industry, three in ten</span></h2><p><span lang="es">El 29,1&nbsp;% de las empresas industriales españolas de diez o más empleados usa IA, frente al 33,6&nbsp;% del total. El dato es del primer trimestre de 2026.</span><span lang="en">29.1&nbsp;% of Spanish industrial companies with ten or more employees use AI, against 33.6&nbsp;% across all sectors. The figure is for the first quarter of 2026.</span></p><p><span lang="es">Fuente: <a href="https://www.ine.es/dyngs/Prensa/es/ETICCE20251T2026.htm">INE, encuesta de uso de TIC en las empresas</a>.</span><span lang="en">Source: <a href="https://www.ine.es/dyngs/Prensa/es/ETICCE20251T2026.htm">INE, Spain’s statistics office: survey on ICT use in companies</a>.</span></p></div>
 </div></section>
 </main>
-<footer><div class="ancho"><span>Nada de lo que pones aquí sale de tu navegador.</span><a href="../#contacto">Contacto</a></div></footer>
+<footer><div class="ancho"><span lang="es">Nada de lo que pones aquí sale de tu navegador.</span><span lang="en">Nothing you enter here leaves your browser.</span><a href="../#contacto"><span lang="es">Contacto</span><span lang="en">Contact</span></a></div></footer>
 <script src="datos.js"></script>
 <script src="motor.js"></script>
 <script>
 {
   const { PUESTOS, REFERENCIA } = DATOS, { clase, reparto, gradiente } = MOTOR;
   const $ = i => document.getElementById(i);
-  const coma = n => n.toFixed(2).replace('.', ',');
+  const I = window.IDIOMA || { cual: () => 'es', pon() {} };
+  const en = () => I.cual() === 'en';
+  const nom = o => (en() ? o.en || o.n : o.n);
+  const dos = n => (en() ? n.toFixed(2) : n.toFixed(2).replace('.', ','));
+  const TX = {
+    es: {
+      titulo: '¿Qué parte de tu trabajo hace ya la IA?',
+      desc: 'Elige un puesto de fábrica, ajusta tu semana y mira qué horas se lleva la IA, cuáles se comparten y cuáles siguen siendo tuyas.',
+      tarea: p => `${p}, tarea a tarea`,
+      semana: (t, ia, m, tu) => `Semana de ${t} horas: ${ia} las hace la IA, ${m} a medias y ${tu} tuyas`,
+      menos: n => `Una hora menos: ${n}`, mas: n => `Una hora más: ${n}`,
+      oit: (nom, cod, m, cat) => `Lo más parecido en su lista es «${nom}» (${cod}), con ${m} sobre 1. Categoría: ${cat.toLowerCase()}.`,
+      copiado: 'Copiado',
+      copia: (p, t, ia, m, tu, url) => `${p}: de ${t} horas a la semana, ${ia} las hace ya la IA, ${m} van a medias y ${tu} siguen siendo mías.\n${url}`,
+    },
+    en: {
+      titulo: 'How much of your job does AI already do?',
+      desc: 'Pick a factory job, adjust your week and see which hours AI takes, which are shared and which are still yours.',
+      tarea: p => `${p}, task by task`,
+      semana: (t, ia, m, tu) => `A ${t}-hour week: ${ia} done by AI, ${m} shared and ${tu} yours`,
+      menos: n => `One hour less: ${n}`, mas: n => `One hour more: ${n}`,
+      oit: (nom, cod, m, cat) => `The closest match in its list is “${nom}” (${cod}), at ${m} out of 1. Category: ${cat.toLowerCase()}.`,
+      copiado: 'Copied',
+      copia: (p, t, ia, m, tu, url) => `${p}: of ${t} hours a week, ${ia} are already done by AI, ${m} are shared and ${tu} are still mine.\n${url}`,
+    },
+  };
+  const T = () => TX[en() ? 'en' : 'es'];
   let guardado = {};
   try { guardado = JSON.parse(localStorage.getItem('ia-horas')) || {}; } catch { guardado = {}; }
   const valido = p => Array.isArray(guardado[p.id]) && guardado[p.id].length === p.tareas.length && guardado[p.id].every(n => Number.isFinite(n) && n >= 0 && n <= 40);
@@ -91,31 +118,41 @@
     const r = reparto(p.tareas, horas);
     for (const k of ['ia', 'medias', 'tuya']) $('h-' + k).textContent = r[k];
     $('bloques').innerHTML = ['ia', 'medias', 'tuya'].map(k => `<i class="${k}"></i>`.repeat(r[k])).join('');
-    $('bloques').setAttribute('aria-label', `Semana de ${r.total} horas: ${r.ia} las hace la IA, ${r.medias} a medias y ${r.tuya} tuyas`);
+    $('bloques').setAttribute('aria-label', T().semana(r.total, r.ia, r.medias, r.tuya));
     p.tareas.forEach((t, i) => { document.querySelectorAll('.pasos output')[i].textContent = horas[i] + ' h'; });
     try { localStorage.setItem('ia-horas', JSON.stringify({ ...guardado, [p.id]: horas })); guardado[p.id] = horas; } catch { /* sin almacenamiento */ }
   }
   function elige(q) {
     p = q; horas = valido(p) ? [...guardado[p.id]] : p.tareas.map(t => t.h);
     document.querySelectorAll('#puestos button').forEach((b, i) => b.setAttribute('aria-pressed', PUESTOS[i] === p));
-    $('titulo-tareas').textContent = p.n + ', tarea a tarea';
-    $('tareas').innerHTML = p.tareas.map((t, i) => `<div class="tarea ${clase(t)}"><i></i><div><h3>${t.n}</h3><p>${t.x}</p></div><div class="pasos"><button type="button" data-i="${i}" data-d="-1" aria-label="Una hora menos: ${t.n}">−</button><output></output><button type="button" data-i="${i}" data-d="1" aria-label="Una hora más: ${t.n}">+</button></div></div>`).join('');
-    const [cod, nom, m, d] = p.oit;
-    $('oit').textContent = `Lo más parecido en su lista es «${nom}» (${cod}), con ${coma(m)} sobre 1. Categoría: ${gradiente(m, d).toLowerCase()}.`;
-    const filas = [...PUESTOS.map(x => [x.n, x.oit[2], x === p ? 'este' : '']), ...REFERENCIA.map(x => [x[0], x[1], 'otro'])].sort((a, b) => b[1] - a[1]);
-    $('escala').innerHTML = filas.map(f => `<div class="${f[2]}"><span>${f[0]}</span><span class="pista"><i style="width:${f[1] * 100}%"></i></span><span class="num">${coma(f[1])}</span></div>`).join('');
+    $('titulo-tareas').textContent = T().tarea(nom(p));
+    $('tareas').innerHTML = p.tareas.map((t, i) => `<div class="tarea ${clase(t)}"><i></i><div><h3>${nom(t)}</h3><p>${en() ? t.en.x : t.x}</p></div><div class="pasos"><button type="button" data-i="${i}" data-d="-1" aria-label="${T().menos(nom(t))}">−</button><output></output><button type="button" data-i="${i}" data-d="1" aria-label="${T().mas(nom(t))}">+</button></div></div>`).join('');
+    const [cod, , m, d, nomEn] = p.oit;
+    $('oit').textContent = T().oit(en() ? nomEn : p.oit[1], cod, dos(m), gradiente(m, d, I.cual()));
+    const filas = [...PUESTOS.map(x => [nom(x), x.oit[2], x === p ? 'este' : '']), ...REFERENCIA.map(x => [en() ? x[3] : x[0], x[1], 'otro'])].sort((a, b) => b[1] - a[1]);
+    $('escala').innerHTML = filas.map(f => `<div class="${f[2]}"><span>${f[0]}</span><span class="pista"><i style="width:${f[1] * 100}%"></i></span><span class="num">${dos(f[1])}</span></div>`).join('');
     cuadros();
   }
-  $('puestos').innerHTML = PUESTOS.map(x => `<button type="button">${x.n}</button>`).join('');
+  $('puestos').innerHTML = PUESTOS.map(x => `<button type="button">${nom(x)}</button>`).join('');
   [...$('puestos').children].forEach((b, i) => b.addEventListener('click', () => { history.replaceState(null, '', '#' + PUESTOS[i].id); elige(PUESTOS[i]); }));
   $('tareas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; horas[i] = Math.max(0, Math.min(40, horas[i] + +b.dataset.d)); cuadros(); });
   $('reiniciar').addEventListener('click', () => { delete guardado[p.id]; elige(p); });
   $('copiar').addEventListener('click', async () => {
-    const r = reparto(p.tareas, horas);
-    const txt = `${p.n}: de ${r.total} horas a la semana, ${r.ia} las hace ya la IA, ${r.medias} van a medias y ${r.tuya} siguen siendo mías.\n${location.href.split('#')[0]}#${p.id}`;
-    try { await navigator.clipboard.writeText(txt); $('aviso').textContent = 'Copiado'; } catch { $('aviso').textContent = txt; }
+    const r = reparto(p.tareas, horas), url = location.href.split('#')[0] + '#' + p.id;
+    const txt = T().copia(nom(p), r.total, r.ia, r.medias, r.tuya, url);
+    try { await navigator.clipboard.writeText(txt); $('aviso').textContent = T().copiado; } catch { $('aviso').textContent = txt; }
   });
   addEventListener('hashchange', () => { const q = PUESTOS.find(x => '#' + x.id === location.hash); if (q && q !== p) elige(q); });
+
+  document.addEventListener('idioma', () => {
+    document.title = T().titulo;
+    const d = document.querySelector('meta[name=description]'); if (d) d.setAttribute('content', T().desc);
+    $('aviso').textContent = '';
+    $('puestos').innerHTML = PUESTOS.map(x => `<button type="button">${nom(x)}</button>`).join('');
+    [...$('puestos').children].forEach((b, i) => b.addEventListener('click', () => { history.replaceState(null, '', '#' + PUESTOS[i].id); elige(PUESTOS[i]); }));
+    elige(p);
+  });
+  document.title = T().titulo;
   elige(p);
 }
 </script>

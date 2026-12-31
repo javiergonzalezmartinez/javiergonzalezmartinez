@@ -1,7 +1,7 @@
 // Un cambio es una lista de pasos con su instante de inicio y un final. Lo demás sale de ahí.
 (function (raiz) {
   const CLASES = { parada: 'Con la máquina parada', marcha: 'Se puede hacer en marcha', sobra: 'Sobra' };
-  const CLASES_EN = { parada: 'Machine stopped', marcha: 'Can run while the machine runs', sobra: 'Waste' };
+  const CLASES_EN = { parada: 'Machine stopped', marcha: 'Can be done while running', sobra: 'Waste' };
   function mide(pasos, fin) {
     const p = pasos.filter(x => x.t < fin).sort((a, b) => a.t - b.t).map((x, i, l) => ({ ...x, dura: (i + 1 < l.length ? l[i + 1].t : fin) - x.t }));
     const s = { parada: 0, marcha: 0, sobra: 0 };

@@ -1,14 +1,15 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
 // Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato'];
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
 // Lo que se lee en un idioma: fuera los scripts, los estilos y los <span> del otro idioma.
 function texto(html, l) {
   const otro = l === 'en' ? 'es' : 'en';
-  let h = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  // El <title> y la descripción son españoles en el HTML y los traduce el script: aquí no cuentan.
+  let h = html.replace(/<head>[\s\S]*?<\/head>/i, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
   h = h.replace(new RegExp(`<span lang="${otro}">[\\s\\S]*?</span>`, 'g'), ' ');
   h = h.replace(/<[^>]+>/g, ' ');
   return h.replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -48,6 +49,20 @@ for (const p of PAGINAS) {
     a.deepEqual(encuentra(texto(h, 'es'), INGLES), [], 'quedan restos en inglés en el español');
   });
 }
+
+test('cada puesto y cada tarea de IA tienen su versión en inglés', () => {
+  const { PUESTOS, REFERENCIA } = require('../docs/ia-en-la-fabrica/datos.js');
+  const M = require('../docs/ia-en-la-fabrica/motor.js');
+  PUESTOS.forEach(p => {
+    a.ok(p.en, `${p.n} sin nombre en inglés`);
+    a.equal(p.oit.length, 5, `${p.n} sin la ocupación de la OIT en inglés`);
+    p.tareas.forEach(t => { a.ok(t.en && t.en.n && t.en.x, `${p.n} / ${t.n} sin inglés`); });
+  });
+  REFERENCIA.forEach(r => a.ok(r[3], `${r[0]} sin nombre en inglés`));
+  a.equal(M.gradiente(.38, .11), 'Exposición mínima');
+  a.equal(M.gradiente(.38, .11, 'en'), 'Minimal exposure');
+  a.equal(M.gradiente(.70, .03, 'en'), 'Maximum exposure');
+});
 
 test('el CSV del cambio de formato sale en los dos idiomas', () => {
   const M = require('../docs/cambio-de-formato/motor.js');
