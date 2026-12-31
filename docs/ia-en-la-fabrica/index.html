@@ -84,7 +84,8 @@
   const $ = i => document.getElementById(i);
   const I = window.IDIOMA || { cual: () => 'es', pon() {} };
   const en = () => I.cual() === 'en';
-  const nom = o => (en() ? o.en || o.n : o.n);
+  // En los puestos o.en es el nombre; en las tareas es { n, x }.
+  const nom = o => (!en() || !o.en ? o.n : typeof o.en === 'string' ? o.en : o.en.n);
   const dos = n => (en() ? n.toFixed(2) : n.toFixed(2).replace('.', ','));
   const TX = {
     es: {
