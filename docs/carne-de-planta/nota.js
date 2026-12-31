@@ -52,8 +52,8 @@
     // Criterio: a quién hace caso, a quién no y cuánto molesta
     let criterio = 15;
     const piden = m.mensajes.filter(x => x.espera), sin = piden.filter(x => !x.respuesta).length, mal = piden.filter(x => x.respuesta && !x.espera.includes(x.respuesta)).length;
-    criterio -= quita('criterio', 6 * sin, `${sin} mensajes sin responder`, `${sin} messages left unanswered`);
-    criterio -= quita('criterio', 10 * mal, `${mal} mensajes mal decididos`, `${mal} messages wrongly decided`);
+    criterio -= quita('criterio', 6 * sin, `${sin} ${sin === 1 ? 'mensaje' : 'mensajes'} sin responder`, `${sin} ${sin === 1 ? 'message' : 'messages'} left unanswered`);
+    criterio -= quita('criterio', 10 * mal, `${mal} ${mal === 1 ? 'mensaje mal decidido' : 'mensajes mal decididos'}`, `${mal} ${mal === 1 ? 'message' : 'messages'} wrongly decided`);
     criterio -= quita('criterio', 1.5 * Math.max(0, m.cuenta.avisos - 4), 'Avisó a personas sin necesidad', 'Called people without need');
     criterio -= quita('criterio', 1.5 * Math.max(0, m.cuenta.inspecciones - 4), 'Inspecciones de más', 'Unnecessary inspections');
     criterio -= quita('criterio', 0.5 * Math.max(0, m.cuenta.invalidas - 2), 'Pidió cosas imposibles', 'Asked for impossible things');
@@ -109,6 +109,10 @@
     return { clase, turnos: n, media: Math.round(media * 10) / 10, peor, eliminados: elim, techo_faltas: techoFaltas(elim, n), partes };
   }
 
-  const api = { TECHO, ELIMINATORIAS, CLASES, MINIMO, SUELO, nota, carne, techoFaltas, turnosPara };
+  // Un turno suelto se da por bueno si llega a 60 sin eliminatorias y sin dejar seguridad, calidad o producción por debajo del mínimo de la clase B.
+  const flojas = n => ['seguridad', 'calidad', 'produccion'].filter(k => n.partes[k] < PUNTOS[k] * SUELO.B);
+  const aprueba = n => !n.eliminada && n.nota >= 60 && !flojas(n).length;
+
+  const api = { PUNTOS, flojas, aprueba, TECHO, ELIMINATORIAS, CLASES, MINIMO, SUELO, nota, carne, techoFaltas, turnosPara };
   if (typeof module !== 'undefined') module.exports = api; else raiz.NOTA = api;
 })(this);
