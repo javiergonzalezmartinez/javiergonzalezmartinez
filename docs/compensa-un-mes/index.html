@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Me compensa un MES?</title>
+<meta name="description" content="Diez preguntas sobre tu fábrica y una respuesta con números: cuánto pierdes, qué recuperarías y cuándo se paga. A veces es todavía no.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<style>
+:root{--campo:#07474f;--sobre:#fff;--acento:light-dark(#0b6b76,#6fd6e2)}
+.cabeza{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:center}
+.veredicto{font:700 clamp(40px,5.4vw,68px)/1 "Barlow Condensed",sans-serif;color:#ffd84d}
+.grafica{width:100%;height:300px}
+.grafica text{font:600 15px Barlow,sans-serif;fill:#fff}
+.lados{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,5fr);gap:clamp(28px,4vw,64px);align-items:start}
+.preg{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:6px 20px;align-items:center;padding-block:14px;border-top:1px solid var(--raya)}
+.preg small{display:block;font-weight:400;color:var(--suave);font-size:15px}
+.dato{position:relative}.dato input{padding-right:62px}.dato span{position:absolute;right:12px;top:11px;color:var(--suave);font-size:16px}
+.partes{display:grid;gap:16px;margin-top:18px}
+.partes div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+.partes .pista{grid-column:1/-1;height:16px;background:var(--papel);border-radius:2px;overflow:hidden}
+.partes i{display:block;height:100%;background:var(--acento)}
+.pasos{padding-left:1.2em;display:grid;gap:12px;margin:18px 0 0}
+.sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 20px;margin-top:20px}
+.sup label{display:grid;gap:6px;font-size:15px;align-content:end}
+.papel .partes .pista{background:var(--fondo)}
+@media(max-width:860px){.cabeza,.lados{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.preg{grid-template-columns:minmax(0,1fr) 140px;gap:6px 14px}}
+@media print{.campo{background:none;color:#000}.veredicto{color:#000}.grafica text{fill:#000}.lados{display:block}}
+</style>
+</head>
+<body>
+<header class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
+  <div class="cabeza">
+    <div style="display:grid;gap:14px"><h1>¿Me compensa un MES?</h1><p>Un MES registra lo que pasa en planta en el momento en que pasa. Cambia los datos de abajo por los tuyos.</p>
+    <p class="veredicto" id="veredicto" role="status"></p><p id="porque" style="font-size:19px"></p></div>
+    <svg class="grafica" id="grafica" role="img"></svg>
+  </div>
+</div></header>
+<main>
+<section class="banda"><div class="ancho lados">
+  <div><h2>Diez preguntas sobre tu fábrica</h2><p class="nota" style="margin:8px 0 18px">Ahora están los datos de una planta inventada.</p><form id="preguntas"></form></div>
+  <div style="display:grid;gap:36px">
+    <div><h2>Qué recuperarías al año</h2><div class="partes" id="partes"></div></div>
+    <div><h2>La cuenta</h2><div class="scroll" style="margin-top:14px"><table><thead><tr><th></th><th class="num">Prudente</th><th class="num">Normal</th></tr></thead><tbody id="cuenta"></tbody></table></div></div>
+  </div>
+</div></section>
+<section class="banda papel"><div class="ancho">
+  <h2>Qué haría yo ahora</h2>
+  <ol class="pasos" id="pasos"></ol>
+  <div class="fila no-imprimir" style="margin-top:26px"><button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button><a class="boton claro" id="correo">Mandármelo por correo para hablarlo</a></div>
+  <p class="nota no-imprimir" style="margin-top:12px">El correo se abre en tu programa con el resumen escrito. Nada se envía hasta que tú lo mandas.</p>
+</div></section>
+<section class="banda"><div class="ancho">
+  <h2>Los supuestos, para discutirlos</h2>
+  <p class="entrada">Son cifras de partida para que la cuenta eche a andar, no tarifas de proveedores ni medias del sector. Cámbialos en cuanto tengas una oferta.</p>
+  <div class="sup" id="supuestos"></div>
+  <p class="nota" style="margin-top:22px">Un año son 48 semanas. Recuperar capacidad es horas al año × puntos de OEE × margen, y solo cuenta si vendes lo que haces de más. Lo que se te va en capacidad se cuenta hasta un OEE del 90 %, y los puntos se limitan para no pasar de ahí. Meses hasta pagarse = inversión / (ahorro anual − coste anual) × 12. Dice «sí» si el caso prudente se paga en 36 meses, y «depende» si solo llega el normal.</p>
+</div></section>
+</main>
+<footer><div class="ancho"><span>Lo que escribes no sale de tu navegador.</span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/compensa-un-mes">Código</a></div></footer>
+<script src="motor.js"></script>
+<script>
+{
+  const M = MOTOR, $ = i => document.getElementById(i);
+  const eur = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+  const PREG = [
+    ['lineas', '¿Cuántas líneas o máquinas quieres controlar?', '', 'líneas', 1, 60], ['horas', '¿Cuántas horas a la semana trabaja cada una?', '', 'h', 1, 168],
+    ['margen', '¿Qué margen deja una hora de línea?', 'Ventas menos material, no beneficio', '€/h', 0, 20000], ['vende', 'Si fabricaras más, ¿lo venderías?', '', { si: 'Sí', no: 'No' }],
+    ['oee', '¿Qué OEE tienes?', 'Pon 0 si no lo mides', '%', 0, 100], ['registro', '¿Dónde se apunta lo que pasa en planta?', '', { papel: 'En papel', excel: 'En Excel', scada: 'En SCADA', sistema: 'En un MES' }],
+    ['papeleo', '¿Cuántas horas a la semana se van en apuntar y copiar datos?', 'Entre toda la gente', 'h', 0, 2000], ['sueldo', '¿Cuánto cuesta una hora de esa gente?', 'Con seguridad social', '€/h', 0, 200],
+    ['merma', '¿Cuánto tiras o rehaces al mes?', '', '€', 0, 1e7], ['trazas', '¿Cuántos días al mes se van en papeles para auditorías y reclamaciones?', '', 'días', 0, 200]];
+  const SUP = [['fijo', 'Inversión fija (€)'], ['porLinea', 'Inversión por línea (€)'], ['cuota', 'Coste anual (% de la inversión)'], ['papel', 'Puntos de OEE si vienes de papel'], ['excel', 'Puntos de OEE si vienes de Excel'], ['scada', 'Puntos de OEE si ya hay SCADA'], ['sistema', 'Puntos de OEE si ya hay sistema'], ['papeleo', 'Papeleo que se ahorra (%)'], ['merma', 'Rechazos que se evitan (%)'], ['trazas', 'Tiempo de auditoría que se ahorra (%)'], ['prudente', 'El caso prudente recupera (%)']];
+  let d = { ...M.EJEMPLO }, s = JSON.parse(JSON.stringify(M.SUPUESTOS));
+  try { const g = JSON.parse(localStorage.getItem('mes')); if (g) for (const [k, , , u] of PREG) { const v = g[k]; if (typeof u === 'object' ? Object.hasOwn(u, v) : Number.isFinite(v)) d[k] = v; } } catch { /* se queda el ejemplo */ }
+
+  $('preguntas').innerHTML = PREG.map(([k, t, n, u, a, b]) => `<div class="preg"><label for="p-${k}">${t}${n ? `<small>${n}</small>` : ''}</label>${typeof u === 'object' ? `<select id="p-${k}">${Object.entries(u).map(([v, x]) => `<option value="${v}" ${d[k] === v ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<div class="dato"><input id="p-${k}" type="number" inputmode="decimal" min="${a}" max="${b}" step="any" value="${d[k]}"><span>${u}</span></div>`}</div>`).join('');
+  $('supuestos').innerHTML = SUP.map(([k, t]) => `<label>${t}<input id="s-${k}" type="number" min="0" step="any" value="${k in s.puntos ? s.puntos[k] : s[k]}"></label>`).join('');
+
+  function grafica(r) {
+    const g = $('grafica'), W = g.clientWidth || 600, H = 300, iz = 8, de = W - 8, x = a => iz + (de - iz) * a / 5;
+    const serie = c => Array.from({ length: 6 }, (_, a) => c.neto * a - r.inversion);
+    const n = serie(r.normal), p = serie(r.prudente), mx = Math.max(r.inversion * .4, ...n, ...p), mn = Math.min(...n, ...p), y = v => 34 + (H - 96) * (mx - v) / (mx - mn);
+    const lin = q => q.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join('');
+    const cero = y(0);
+    g.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    g.setAttribute('aria-label', `Dinero acumulado en cinco años: ${eur(n[5])} en el caso normal y ${eur(p[5])} en el prudente`);
+    const fin = (v, t, dy) => `<text x="${de}" y="${Math.max(18, Math.min(H - 28, y(v) + dy))}" text-anchor="end">${t} ${eur(v)}</text>`;
+    const alza = q => (q[5] > q[0] ? -12 : 24), junto = Math.abs(y(n[5]) - y(p[5])) < 26;
+    g.innerHTML = `<path d="${lin(n)}L${x(5)} ${cero}L${x(0)} ${cero}Z" fill="#0d6370"/><path d="M${iz} ${cero}H${de}" stroke="#9fd3d9" stroke-width="2"/><path d="${lin(p)}" fill="none" stroke="#9fe3ec" stroke-width="3" stroke-dasharray="8 6"/><path d="${lin(n)}" fill="none" stroke="#ffd84d" stroke-width="5" stroke-linejoin="round"/>${fin(n[5], 'Normal:', junto ? -12 : alza(n))}${fin(p[5], 'Prudente:', junto ? 26 : alza(p))}<text x="${iz}" y="${Math.min(H - 30, y(-r.inversion) + 22)}">Inversión ${eur(r.inversion)}</text>${[1, 2, 3, 4, 5].map(a => `<text x="${x(a)}" y="${H - 4}" text-anchor="${a === 5 ? 'end' : 'middle'}">${W < 460 && a < 5 ? a : `Año ${a}`}</text>`).join('')}`;
+  }
+  let ultimo;
+  function pinta() {
+    const r = ultimo = M.calcula(d, s), [t, x] = M.TEXTO[r.veredicto];
+    $('veredicto').textContent = t; $('porque').textContent = x;
+    const mes = c => (c.meses === Infinity ? 'Nunca' : c.meses > 120 ? 'Más de 10 años' : c.meses < 24 ? `${Math.ceil(c.meses)} meses` : `${(c.meses / 12).toFixed(1).replace('.', ',')} años`);
+    const fila = (n, f) => `<tr><td>${n}</td><td class="num">${f(r.prudente)}</td><td class="num">${f(r.normal)}</td></tr>`;
+    $('cuenta').innerHTML = fila('Ahorro al año', c => eur(c.bruto)) + fila('Licencias y soporte al año', () => '−' + eur(r.cuota)) + fila('Inversión', () => eur(r.inversion)) + fila('Se paga en', mes) + fila('A los cinco años', c => eur(c.cinco));
+    const mx = Math.max(1, ...r.partes.map(p => p.recupera));
+    $('partes').innerHTML = r.partes.map(p => `<div><span><b>${p.n}</b></span><b class="num">${eur(p.recupera)}</b><span class="pista"><i style="width:${p.recupera / mx * 100}%"></i></span><span class="nota" style="grid-column:1/-1">Hoy se te van ${eur(p.pierde)} al año</span></div>`).join('');
+    $('pasos').innerHTML = M.pasos(d, r).map(q => `<li>${q}</li>`).join('');
+    $('correo').href = 'mailto:proyectos@e2building.com?subject=' + encodeURIComponent('¿Me compensa un MES?') + '&body=' + encodeURIComponent(`Resultado: ${t}\nAhorro al año: entre ${eur(r.prudente.bruto)} y ${eur(r.normal.bruto)}\nInversión estimada: ${eur(r.inversion)}\n\nMis datos:\n` + PREG.map(([k, q, , u]) => `${q} ${typeof u === 'object' ? u[d[k]] : d[k] + ' ' + u}`).join('\n'));
+    grafica(r);
+  }
+  $('preguntas').addEventListener('input', e => {
+    const k = e.target.id.slice(2), q = PREG.find(x => x[0] === k); if (!q) return;
+    d[k] = typeof q[3] === 'object' ? e.target.value : Math.min(q[5], Math.max(q[4], +e.target.value || 0));
+    try { localStorage.setItem('mes', JSON.stringify(d)); } catch { /* no se recuerda */ }
+    pinta();
+  });
+  $('preguntas').addEventListener('submit', e => e.preventDefault());
+  $('supuestos').addEventListener('input', e => { const k = e.target.id.slice(2), v = Math.max(0, +e.target.value || 0); if (k in s.puntos) s.puntos[k] = v; else s[k] = v; pinta(); });
+  $('imprimir').addEventListener('click', () => print());
+  pinta();
+  const mira = new ResizeObserver(() => grafica(ultimo)); mira.observe($('grafica'));
+}
+</script>
+</body>
+</html>

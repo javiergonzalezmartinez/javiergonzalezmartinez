@@ -1,0 +1,53 @@
+/* Lo que comparten los seis proyectos pequeños. Cada uno pone sus colores en --campo, --sobre y --acento. */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fuentes/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fuentes/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fuentes/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--fondo:light-dark(#fff,#12151d);--tinta:light-dark(#171b26,#f0f2f8);--suave:light-dark(#525a6e,#b3bacb);--raya:light-dark(#d5d9e3,#343b4c);--papel:light-dark(#f2f4f8,#1c212d);--bien:light-dark(#0f7a4a,#5cd69a);--mal:light-dark(#c2331a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(28px,3.2vw,38px)}
+h3{font-size:24px}
+p{margin:0;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+img,svg,canvas,video{display:block;max-width:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.banda{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.ancho{max-width:1240px;margin-inline:auto}
+.campo{background:var(--campo);color:var(--sobre);padding-top:0}
+.campo :focus-visible{outline-color:var(--sobre)}
+.vuelta{display:flex;flex-wrap:wrap;gap:0 24px;padding-block:8px;margin-bottom:clamp(12px,2vw,28px)}
+.vuelta a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.vuelta a:first-child{margin-right:auto}
+.vuelta a:hover{text-decoration:underline}
+.entrada{margin-top:12px;font-size:19px}
+.nota{color:var(--suave);font-size:15px}
+.papel{background:var(--papel)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:2px solid var(--tinta);border-radius:6px;background:var(--tinta);color:var(--fondo);font-weight:600;text-decoration:none}
+.boton.claro{background:none;color:inherit;border-color:currentColor}
+.boton:disabled{opacity:.45;cursor:default}
+.campo .boton{background:var(--sobre);border-color:var(--sobre);color:var(--campo)}
+.campo .boton.claro{background:none;color:inherit;border-color:currentColor}
+.fila{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+input,select,textarea{min-height:46px;font-size:17px;padding:6px 12px;border:1px solid light-dark(#8b93a6,#6b748a);border-radius:6px;background:var(--fondo);color:var(--tinta);width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acento)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acento)}
+label{font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--raya);vertical-align:top}
+th{font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.cifra{font:700 clamp(40px,6vw,76px)/.95 "Barlow Condensed",sans-serif}
+footer{padding:22px max(5vw,16px);background:var(--papel);color:var(--suave);font-size:15px}
+footer .ancho{display:flex;flex-wrap:wrap;gap:6px 24px}
+.solo-impresa{display:none}
+@media print{.vuelta,.no-imprimir,footer{display:none!important}.solo-impresa{display:block}body{font-size:12pt}.banda{padding:12pt 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

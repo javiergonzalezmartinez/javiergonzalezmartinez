@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de control</title>
+<meta name="description" content="Seis averías en una línea de pasteurizado. Mira ocho señales en directo y encuentra la causa antes de tirar demasiado producto.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<style>
+/* Una sala de control se mira a oscuras: aquí solo hay tema oscuro. */
+:root{--campo:#0c1016;--sobre:#e9eef5;--acento:#56d4ea;--fondo:#0c1016;--papel:#171e28;--raya:#2b3644;--suave:#a5b2c2;--mal:#ff6b57;--aviso:#ffc531}
+.campo{padding-bottom:20px}
+.arriba{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end}
+.marcador{display:flex;gap:28px;text-align:right}
+.marcador span{display:block;color:var(--suave);font-size:15px}
+.marcador b{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.sinoptico{width:100%;margin-top:22px;background:#111823;border-radius:8px}
+.sinoptico .tubo{fill:none;stroke:#3b4c61;stroke-width:16;stroke-linejoin:round}
+.sinoptico .agua{fill:none;stroke:#56d4ea;stroke-width:6;stroke-dasharray:14 12;animation:corre 1s linear infinite}
+.sinoptico .vapor{stroke:#ffb27a}
+@keyframes corre{to{stroke-dashoffset:-26}}
+.quieto .agua{animation:none}
+.sinoptico .eq{fill:#26323f;stroke:#7489a1;stroke-width:3}
+.sinoptico text{fill:#c9d4e0;font:600 17px Barlow,sans-serif}
+.sinoptico .val rect{fill:#05080c;stroke:#3b4c61;stroke-width:2}
+.sinoptico .val text{fill:#8dfab8;font-size:20px}
+.sinoptico .val.mal rect{stroke:#ff6b57;fill:#4a120b}.sinoptico .val.mal text{fill:#fff}
+.puesto{display:grid;grid-template-columns:minmax(0,8fr) minmax(270px,4fr);gap:20px;margin-top:20px;align-items:start}
+.tend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tend div{background:var(--papel);border-radius:6px;padding:10px 12px;border:2px solid transparent}
+.tend .mal{border-color:var(--mal)}
+.tend span{display:block;font-size:15px;line-height:1.2;min-height:2.4em;color:var(--suave)}
+.tend b{font:700 27px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tend canvas{width:100%;height:74px;margin-top:4px}
+.lado{display:grid;gap:14px}
+.alarmas{background:var(--papel);border-radius:6px;padding:12px 14px;height:212px;overflow-y:auto}
+.alarmas h2,.causas h2{font-size:22px;margin-bottom:8px}
+.alarmas p{font-size:15px;padding:5px 0;border-top:1px solid var(--raya)}
+.alarmas time{color:var(--suave);margin-right:8px;font-variant-numeric:tabular-nums}
+.causas{margin-top:18px}
+.causas .rej{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.causas button{min-height:56px;padding:8px 14px;border:2px solid #56d4ea;border-radius:6px;background:none;color:#e9eef5;font-weight:600;text-align:left;line-height:1.2}
+.causas button:hover:not(:disabled){background:#56d4ea;color:#0c1016}
+.causas button:disabled{opacity:.45;border-color:#7489a1;cursor:default}
+.causas .no{text-decoration:line-through}
+.causas .bien{background:#8dfab8;border-color:#8dfab8;color:#0c1016;opacity:1!important}
+.caja{background:var(--papel);border-left:0;border-radius:8px;padding:20px;margin-top:18px;display:grid;gap:12px}
+.caja.ok{background:#12382a}.caja.fin{background:#1f2c3d}
+.caja table{max-width:620px}
+@media(max-width:900px){.puesto{grid-template-columns:minmax(0,1fr)}.tend{grid-template-columns:repeat(2,minmax(0,1fr))}.alarmas{height:150px}.arriba{grid-template-columns:minmax(0,1fr)}.marcador{text-align:left}.causas .rej{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.sinoptico{display:none}.tend{gap:8px}.tend div{padding:8px 10px}.tend canvas{height:54px}.tend span{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos">Más proyectos</a></div>
+  <div class="arriba"><div><h1>Sala de control</h1><p class="entrada" id="estado" role="status"></p></div>
+  <div class="marcador"><div><span>Avería</span><b id="cual"></b></div><div><span>Sin resolver</span><b id="tiempo"></b></div><div><span>Producto perdido</span><b id="litros"></b></div></div></div>
+  <svg class="sinoptico" id="sinoptico" viewBox="0 0 1200 330" role="img" aria-label="Esquema de la línea: depósito, bomba, intercambiador, filtro y llenadora">
+    <path class="tubo" d="M20 60H110V90M200 230H330M400 230H470V150H640M640 150H760V230H850M930 230H1040"/><path class="tubo" d="M560 20V90"/>
+    <path class="agua" d="M20 60H110V90M200 230H330M400 230H470V150H640M640 150H760V230H850M930 230H1040"/><path class="agua vapor" d="M560 20V90"/>
+    <rect class="eq" x="60" y="90" width="140" height="190" rx="10"/><rect id="lleno" x="66" y="150" width="128" height="124" fill="#2b8ca0"/>
+    <circle class="eq" cx="365" cy="230" r="36"/><path d="M350 210l36 20-36 20z" fill="#56d4ea"/>
+    <rect class="eq" x="490" y="90" width="150" height="120" rx="6"/><path d="M505 190l20-80 20 80 20-80 20 80 20-80 20 80" fill="none" stroke="#ffb27a" stroke-width="5"/>
+    <path class="eq" d="M548 36l24 20v-20l-24 20z"/>
+    <path class="eq" d="M850 190h80v60l-40 40-40-40z"/><path d="M862 210h56M862 225h56M862 240h56" stroke="#7489a1" stroke-width="4"/>
+    <rect class="eq" x="1040" y="150" width="120" height="130" rx="6"/><path d="M1056 280v-46l8-14v-14h14v14l8 14v46zM1112 280v-46l8-14v-14h14v14l8 14v46z" fill="#56d4ea"/>
+    <text x="130" y="308" text-anchor="middle">Depósito</text><text x="365" y="292" text-anchor="middle">Bomba</text><text x="565" y="236" text-anchor="middle">Intercambiador</text><text x="600" y="34">Vapor</text><text x="890" y="314" text-anchor="middle">Filtro</text><text x="1100" y="308" text-anchor="middle">Llenadora</text>
+    <g id="valores"></g>
+  </svg>
+  <div class="causas"><h2>¿Qué ha pasado?</h2><div class="rej" id="causas"></div></div>
+  <div id="caja" class="caja" hidden tabindex="-1"></div>
+  <div class="puesto"><div class="tend" id="tend"></div>
+  <div class="lado"><div class="alarmas" tabindex="0" aria-label="Alarmas"><h2>Alarmas</h2><div id="alarmas"></div></div><button class="boton claro" type="button" id="pausa">Pausar</button></div></div>
+</div></main>
+<section class="banda papel"><div class="ancho" style="display:grid;gap:14px">
+  <h2>Cómo leerlo</h2>
+  <p>La primera alarma no siempre es la causa. Mira qué señales se mueven juntas y cuáles van al revés de lo que deberían: ahí suele estar la respuesta.</p>
+  <p class="nota">La línea y sus averías son inventadas y están simplificadas. Un segundo de reloj son diez de planta. Cada fallo al diagnosticar suma tres minutos de planta, lo que se tarda en ir, mirar y volver. El producto perdido se cuenta a 10 m³/h mientras dura la avería.</p>
+</div></section>
+<footer><div class="ancho"><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/sala-de-control">Código</a><a href="../#contacto">Contacto</a></div></footer>
+<script src="motor.js"></script>
+<script>
+{
+  const M = MOTOR, S = M.SENALES, $ = i => document.getElementById(i), RITMO = 10, LARGO = 300;
+  const POS = { LT: [130, 190], II: [365, 172], P1: [796, 176], P2: [986, 200], FT: [262, 200], T1: [702, 122], VT: [480, 46], T2: [1100, 126] };
+  const num = (k, v) => v.toFixed(S[k].d || 0).replace('.', ',') + ' ' + S[k].u;
+  const reloj = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  let orden, i, e, hist, multa, fallos, resuelta, pausa = false, partes, semilla;
+
+  $('valores').innerHTML = Object.entries(POS).map(([k, [x, y]]) => `<g class="val" id="v-${k}"><rect x="${x - 50}" y="${y - 18}" width="100" height="30" rx="4"/><text x="${x}" y="${y + 4}" text-anchor="middle"></text></g>`).join('');
+  $('tend').innerHTML = Object.entries(S).map(([k, s]) => `<div id="t-${k}"><span>${s.n}</span><b></b><canvas></canvas></div>`).join('');
+  $('causas').innerHTML = Object.entries(M.AVERIAS).map(([k, a]) => `<button type="button" data-k="${k}">${a.n}</button>`).join('');
+
+  function turno() { semilla = Math.floor(Math.random() * 1e9); orden = M.turno(semilla); i = 0; partes = []; averia(); }
+  function averia() {
+    e = M.crea(orden[i], semilla + i, 40 + (semilla + i * 37) % 50); hist = Object.fromEntries(Object.keys(S).map(k => [k, []])); multa = 0; fallos = 0; resuelta = false;
+    for (let t = -LARGO; t < 0; t += 2) for (const k in S) hist[k].push(S[k].v + (e.r() - .5) * 2 * S[k].r);
+    $('caja').hidden = true;
+    document.querySelectorAll('#causas button').forEach(b => { b.disabled = false; b.className = ''; });
+    $('estado').textContent = 'Todo normal, de momento. Vigila las señales.'; pinta(true);
+  }
+  const perdido = () => Math.max(0, e.t - e.calma) + multa;
+  function pinta(todo) {
+    for (const k in S) {
+      const mal = !!e.activas[k], v = e.ve[k] ?? S[k].v;
+      $('v-' + k).setAttribute('class', 'val' + (mal ? ' mal' : '')); $('v-' + k).lastChild.textContent = num(k, v);
+      const c = $('t-' + k); c.className = mal ? 'mal' : ''; c.children[1].textContent = num(k, v); traza(c.lastChild, k, mal);
+    }
+    const h = 1.78 * (e.ve.LT ?? 60); $('lleno').setAttribute('y', 274 - h); $('lleno').setAttribute('height', h);
+    const p = perdido(), aviso = e.alarmas.length || p > 120;
+    $('cual').textContent = `${i + 1} de 6`; $('tiempo').textContent = aviso ? reloj(p) : '0:00'; $('litros').textContent = aviso ? Math.round(p * 10000 / 3600).toLocaleString('es-ES') + ' l' : '0 l';
+    if (e.alarmas.length && !resuelta && !fallos) $('estado').textContent = 'Algo va mal. Busca la causa, no el síntoma.';
+    if (todo || $('alarmas').childElementCount !== e.alarmas.length) $('alarmas').innerHTML = e.alarmas.map(a => `<p><time>${reloj(a.t)}</time>${S[a.k].n}, ${a.est === 'alto' ? 'alta' : 'baja'}</p>`).join('') || '<p id="nada">Ninguna.</p>';
+  }
+  function traza(c, k, mal) {
+    const w = c.clientWidth, h = c.clientHeight, dp = devicePixelRatio || 1; if (!w) return;
+    if (c.width !== Math.round(w * dp)) { c.width = Math.round(w * dp); c.height = Math.round(h * dp); }
+    const g = c.getContext('2d'), s = S[k], y = v => h - 3 - (v - s.min) / (s.max - s.min) * (h - 6), d = hist[k];
+    g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h);
+    g.fillStyle = '#1f3a35'; g.fillRect(0, y(s.alto), w, y(s.bajo) - y(s.alto));
+    g.beginPath(); d.forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](j / (LARGO / 2 - 1) * w, y(v))); g.strokeStyle = mal ? '#ff8a79' : '#8dfab8'; g.lineWidth = 2; g.stroke();
+  }
+  $('causas').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b || resuelta) return;
+    if (!e.alarmas.length) { $('estado').textContent = 'Todavía no ha saltado nada. Espera a tener una pista.'; return; }
+    if (b.dataset.k !== e.averia) { fallos++; multa += 180; b.disabled = true; b.className = 'no'; $('estado').textContent = `No era «${b.textContent.toLowerCase()}». Has perdido tres minutos.`; return pinta(); }
+    resuelta = true; b.className = 'bien'; document.querySelectorAll('#causas button').forEach(x => { x.disabled = true; });
+    const a = M.AVERIAS[e.averia], p = perdido(); partes.push({ n: a.n, p, fallos });
+    $('estado').textContent = `Resuelto: ${a.n.toLowerCase()}.`;
+    const fin = i === 5, c = $('caja'); c.className = 'caja ok';
+    c.innerHTML = `<h2>${a.n}</h2><p>${a.porque}</p><p><b>Qué se hace:</b> ${a.accion}</p><div class="fila"><button class="boton" type="button" id="sigue">${fin ? 'Ver el parte del turno' : 'Siguiente avería'}</button></div>`;
+    c.hidden = false; pinta(); $('sigue').focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' });
+    $('sigue').onclick = () => { if (!fin) { i++; averia(); scrollTo(0, 0); } else parte(); };
+  });
+  function parte() {
+    const p = partes.reduce((s, x) => s + x.p, 0), f = partes.reduce((s, x) => s + x.fallos, 0), l = Math.round(p * 10000 / 3600).toLocaleString('es-ES'), c = $('caja');
+    let mejor = null; try { mejor = +localStorage.getItem('sala-mejor') || null; if (!mejor || p < mejor) localStorage.setItem('sala-mejor', p); } catch { /* sin récord */ }
+    c.className = 'caja fin';
+    c.innerHTML = `<h2>Parte del turno: ${l} litros perdidos</h2><p>${f === 0 ? 'Seis de seis a la primera.' : `Seis averías resueltas con ${f} ${f === 1 ? 'diagnóstico equivocado' : 'diagnósticos equivocados'}.`} ${mejor ? (p < mejor ? 'Es tu mejor turno.' : `Tu mejor turno: ${reloj(mejor)}.`) : ''}</p><table><tbody>${partes.map(x => `<tr><td>${x.n}</td><td class="num">${reloj(x.p)}</td><td class="num">${x.fallos ? `${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'}` : 'a la primera'}</td></tr>`).join('')}</tbody></table><div class="fila"><button class="boton" type="button" id="otro">Otro turno</button><button class="boton claro" type="button" id="copia">Copiar el resultado</button><span id="dicho" role="status"></span></div>`;
+    $('otro').onclick = () => { turno(); scrollTo(0, 0); };
+    $('copia').onclick = async () => { const t = `Sala de control: seis averías, ${reloj(p)} de parada, ${l} litros perdidos y ${f} ${f === 1 ? 'fallo' : 'fallos'}.\n${location.href}`; try { await navigator.clipboard.writeText(t); $('dicho').textContent = 'Copiado'; } catch { $('dicho').textContent = t; } };
+  }
+  $('pausa').addEventListener('click', () => { pausa = !pausa; $('pausa').textContent = pausa ? 'Seguir' : 'Pausar'; $('sinoptico').classList.toggle('quieto', pausa); });
+  turno();
+  setInterval(() => {
+    if (pausa || resuelta || document.hidden) return;
+    M.paso(e, RITMO / 5);
+    for (const k in S) { hist[k].push(e.ve[k]); if (hist[k].length > LARGO / 2) hist[k].shift(); }
+    pinta();
+  }, 200);
+}
+</script>
+</body>
+</html>

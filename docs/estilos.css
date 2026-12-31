@@ -101,6 +101,9 @@ nav button{background:none;border:0;padding:0;font:inherit;font-weight:600;curso
 .tres article{display:flex;flex-direction:column;gap:12px}
 .tres img{aspect-ratio:3/2;object-fit:cover}
 .tres p{color:var(--claro)}
+.seis{row-gap:clamp(36px,4vw,56px)}
+.seis img{aspect-ratio:16/9}
+.seis p{color:var(--suave)}
 .entrada{margin-top:14px;font-size:19px;color:var(--suave)}
 .proy + .entrada{margin-top:clamp(34px,5vw,64px)}
 
