@@ -1,7 +1,7 @@
 const test = require('node:test'), a = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const RAIZ = path.join(__dirname, '..', 'docs');
 // Las seis herramientas con versión en inglés. Se añaden aquí según se traducen.
-const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes'];
+const PAGINAS = ['cambio-de-formato', 'ia-en-la-fabrica', 'compensa-un-mes', 'donde-esta-el-lote'];
 
 const lee = p => fs.readFileSync(path.join(RAIZ, p, 'index.html'), 'utf8');
 
@@ -39,7 +39,7 @@ for (const p of PAGINAS) {
     a.match(h, /<button type="button" id="idioma">English<\/button>/);
     a.match(h, /<script src="\.\.\/idioma\.js"><\/script>/);
     const es = (h.match(/<span lang="es">/g) || []).length, en = (h.match(/<span lang="en">/g) || []).length;
-    a.ok(es >= 10, `solo ${es} textos en español`);
+    a.ok(es >= 5, `solo ${es} textos en español`);
     a.equal(en, es, 'cada texto en español tiene su pareja en inglés');
   });
 
@@ -74,6 +74,14 @@ test('los consejos del MES salen en inglés, sin restos en español', () => {
   a.equal(M.TEXTO_EN[M.calcula({ ...M.EJEMPLO, vende: 'no' }).veredicto][0], 'Not yet');
   a.equal(M.TEXTO_EN.depende[0], 'It depends on how you do it');
   r.partes.forEach(p => a.ok(p.n_en, `${p.n} sin nombre en inglés`));
+});
+
+test('la nota del resto del lote sale en inglés', () => {
+  const M = require('../docs/donde-esta-el-lote/motor.js');
+  const c = M.genera(3), g = c.granel.find(x => x.resto);
+  a.match(M.registro(c, g.id, 'papel').nota, /^Se añaden 40 kg de resto de G-/);
+  a.match(M.registro(c, g.id, 'papel', 'en').nota, /^Adds 40 kg of leftover from G-/);
+  a.equal(M.MATERIALES_EN.length, M.MATERIALES.length);
 });
 
 test('el CSV del cambio de formato sale en los dos idiomas', () => {

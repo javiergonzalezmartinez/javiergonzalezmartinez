@@ -3,6 +3,7 @@
   const MINUTOS = { papel: 12, excel: 3, mes: 2 };
   const CLIENTES = ['Hospital Norte', 'Farmacias Alba', 'Mayorista Tajo', 'Hospital Sur', 'Export. Lisboa', 'Mayorista Ebro', 'Farmacias Duna'];
   const MATERIALES = ['Principio activo', 'Lactosa', 'Estearato'];
+  const MATERIALES_EN = ['Active ingredient', 'Lactose', 'Stearate'];
   function azar(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   function intento(semilla) {
@@ -42,11 +43,13 @@
     const cl = new Set(c.terminado.filter(p => pt.has(p.id)).flatMap(p => p.clientes));
     return { granel: g, terminado: pt, clientes: cl };
   }
-  function registro(c, id, metodo) {
+  // idioma: 'es' por defecto, para que lo que ya había siga saliendo igual.
+  function registro(c, id, metodo, idioma) {
     const g = c.granel.find(x => x.id === id);
     if (g) {
       const mp = g.mp.map(m => (metodo === 'excel' && id === c.errata && m === c.malo.id ? m.slice(0, -1) + 'O' : m));
-      return { tipo: 'granel', id, mp, nota: g.resto ? `Se añaden 40 kg de resto de ${g.resto}.` : '' };
+      const nota = !g.resto ? '' : idioma === 'en' ? `Adds 40 kg of leftover from ${g.resto}.` : `Se añaden 40 kg de resto de ${g.resto}.`;
+      return { tipo: 'granel', id, mp, nota };
     }
     const p = c.terminado.find(x => x.id === id);
     return { tipo: 'terminado', id, granel: p.granel, clientes: p.clientes, nota: '' };
@@ -57,6 +60,6 @@
     return { minutos, escapados, demas, clientesEnRiesgo: [...new Set(c.terminado.filter(p => escapados.includes(p.id)).flatMap(p => p.clientes))], perfecto: !escapados.length && !demas.length };
   }
   const reloj = m => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
-  const api = { MINUTOS, MATERIALES, genera, afectados, registro, evalua, reloj };
+  const api = { MINUTOS, MATERIALES, MATERIALES_EN, genera, afectados, registro, evalua, reloj };
   if (typeof module !== 'undefined') module.exports = api; else raiz.MOTOR = api;
 })(this);
