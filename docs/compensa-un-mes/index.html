@@ -50,13 +50,14 @@
 <section class="banda papel"><div class="ancho">
   <h2>Qué haría yo ahora</h2>
   <ol class="pasos" id="pasos"></ol>
-  <div class="fila no-imprimir" style="margin-top:26px"><button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button><a class="boton claro" id="correo">Mandármelo por correo para hablarlo</a></div>
+  <div class="fila no-imprimir" style="margin-top:26px"><button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button><a class="boton claro" id="correo">Mandármelo por correo para hablarlo</a><a class="nota" href="https://e2building.com/">e2building.com</a></div>
   <p class="nota no-imprimir" style="margin-top:12px">El correo se abre en tu programa con el resumen escrito. Nada se envía hasta que tú lo mandas.</p>
 </div></section>
 <section class="banda"><div class="ancho">
   <h2>Los supuestos, para discutirlos</h2>
   <p class="entrada">Son cifras de partida para que la cuenta eche a andar, no tarifas de proveedores ni medias del sector. Cámbialos en cuanto tengas una oferta.</p>
   <div class="sup" id="supuestos"></div>
+  <p class="nota" style="margin-top:12px">5 puntos es el máximo razonable; si no mides el OEE, empieza por 2 o 3.</p>
   <p class="nota" style="margin-top:22px">Un año son 48 semanas. Recuperar capacidad es horas al año × puntos de OEE × margen, y solo cuenta si vendes lo que haces de más. Lo que se te va en capacidad se cuenta hasta un OEE del 90 %, y los puntos se limitan para no pasar de ahí. Meses hasta pagarse = inversión / (ahorro anual − coste anual) × 12. Dice «sí» si el caso prudente se paga en 36 meses, y «depende» si solo llega el normal.</p>
 </div></section>
 </main>
@@ -66,6 +67,7 @@
 {
   const M = MOTOR, $ = i => document.getElementById(i);
   const eur = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+  const horasLinea = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' }) + ' h de línea al año';
   const PREG = [
     ['lineas', '¿Cuántas líneas o máquinas quieres controlar?', '', 'líneas', 1, 60], ['horas', '¿Cuántas horas a la semana trabaja cada una?', '', 'h', 1, 168],
     ['margen', '¿Qué margen deja una hora de línea?', 'Ventas menos material, no beneficio', '€/h', 0, 20000], ['vende', 'Si fabricaras más, ¿lo venderías?', '', { si: 'Sí', no: 'No' }],
@@ -99,7 +101,8 @@
     const fila = (n, f) => `<tr><td>${n}</td><td class="num">${f(r.prudente)}</td><td class="num">${f(r.normal)}</td></tr>`;
     $('cuenta').innerHTML = fila('Ahorro al año', c => eur(c.bruto)) + fila('Licencias y soporte al año', () => '−' + eur(r.cuota)) + fila('Inversión', () => eur(r.inversion)) + fila('Se paga en', mes) + fila('A los cinco años', c => eur(c.cinco));
     const mx = Math.max(1, ...r.partes.map(p => p.recupera));
-    $('partes').innerHTML = r.partes.map(p => `<div><span><b>${p.n}</b></span><b class="num">${eur(p.recupera)}</b><span class="pista"><i style="width:${p.recupera / mx * 100}%"></i></span><span class="nota" style="grid-column:1/-1">Hoy se te van ${eur(p.pierde)} al año</span></div>`).join('');
+    const capacidad = d.lineas * d.horas * 48 * Math.max(0, 90 - d.oee) / 100;
+    $('partes').innerHTML = r.partes.map(p => `<div><span><b>${p.n}</b></span><b class="num">${eur(p.recupera)}</b><span class="pista"><i style="width:${p.recupera / mx * 100}%"></i></span><span class="nota" style="grid-column:1/-1">${p.id === 'capacidad' ? `Capacidad teórica hasta un OEE del 90 %: ${horasLinea(capacidad)}` : `Hoy se te van ${eur(p.pierde)} al año`}</span></div>`).join('');
     $('pasos').innerHTML = M.pasos(d, r).map(q => `<li>${q}</li>`).join('');
     $('correo').href = 'mailto:proyectos@e2building.com?subject=' + encodeURIComponent('¿Me compensa un MES?') + '&body=' + encodeURIComponent(`Resultado: ${t}\nAhorro al año: entre ${eur(r.prudente.bruto)} y ${eur(r.normal.bruto)}\nInversión estimada: ${eur(r.inversion)}\n\nMis datos:\n` + PREG.map(([k, q, , u]) => `${q} ${typeof u === 'object' ? u[d[k]] : d[k] + ' ' + u}`).join('\n'));
     grafica(r);
