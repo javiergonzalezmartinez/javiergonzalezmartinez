@@ -4,12 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Planta } from '../gemelo/motor/planta.js';
 import { LSKU, SKUS, LUGARES } from '../gemelo/motor/datos.js';
-import { tablaMPS, programaPrensa, explosion } from '../gemelo/motor/plan.js';
+import { tablaMPS, programaPrensa, explosion, escenario } from '../gemelo/motor/plan.js';
 import { ajuste, datosDe, base as deSerie } from '../gemelo/motor/ajustes.js';
 import { compara } from '../gemelo/motor/compara.js';
 import { FESTIVOS, laborable, periodo } from '../gemelo/motor/datos.js';
 import { ruta } from '../gemelo/motor/rutas.js';
 import { DIA, HORA, suma } from '../gemelo/motor/nucleo.js';
+import { AGENTES } from '../gemelo/motor/agentes.js';
+import { alertas, cadena } from '../gemelo/motor/torre.js';
+import { responde, sugiere } from '../gemelo/motor/porque.js';
+import { leeXlsx, leeTexto, resume, ejemplo } from '../gemelo/motor/hoja.js';
+import { calibra } from '../gemelo/motor/calibra.js';
+import { Mando } from '../gemelo/ui/mando.js';
 
 const huella = s => JSON.stringify([s.t, s.cuenta.expedidas, s.kwh, s.id, s.nPT, s.averias.length]);
 const base = new Planta(); base.corre(14 * DIA + 11 * HORA);
@@ -50,3 +56,26 @@ test('los datos de una máquina real van y vuelven sin cambiar', () => { for (co
 test('una máquina más lenta y con más averías baja su OEE y se repite igual', () => { const s = new Planta({}, 7); s.interviene('ajuste', { m: 'S4', v: ajuste('S4', { ciclo: 68, mtbf: 2, mttr: 40, malas: 3 }) }); s.corre(8 * DIA); const n = new Planta({}, 7); n.corre(8 * DIA); const md = p => suma(p.dias.filter(d => d.oee.S4), d => d.oee.S4.oee); assert.ok(md(s) < md(n) * .92, `${md(s)} ${md(n)}`); const r = new Planta({}, 7, s.interv.map(i => ({ ...i, v: { ...i.v } }))); r.corre(8 * DIA); assert.equal(huella(r), huella(s)); });
 test('en festivo no se trabaja y la luz va siempre al periodo más barato', () => { assert.ok(FESTIVOS.size > 5); for (const d of FESTIVOS.keys()) { assert.equal(laborable(d), false); assert.equal(periodo(d * DIA + 11 * HORA), 6); } assert.equal(periodo(5 * DIA + 11 * HORA), 6); assert.notEqual(periodo(DIA + 11 * HORA), 6); });
 test('el comparador repite con distinta suerte y sin cambio no inventa diferencias', () => { const g = compara({ semilla: 7, interv: [], t: 2 * DIA, cambios: [], dias: 4, veces: 2 }); let r; do r = g.next(); while (!r.done); const [a, b] = r.value; assert.equal(a.length, 2); assert.deepEqual(a, b); assert.notDeepEqual(a[0], a[1]); });
+
+// ---------- agentes, datos que mienten, servicios y mando ----------
+const otd = s => { const d = s.dias.filter(x => x.trabajado); return suma(d, x => x.enviosOk) / suma(d, x => x.envios); };
+const todos = v => Object.fromEntries(Object.values(AGENTES).map(a => [a.k, a.niv.includes(v) ? v : 0]));
+test('las intervenciones nuevas también se repiten igual', () => {
+  const a = new Planta(todos(1), 7); a.corre(1.3 * DIA); a.interviene('miente', { q: 'etiqueta' }); a.interviene('programa', { l: [{ t: 'T20', f: .5 }, { t: 'T10', f: 1 }] }); a.interviene('param', { k: 'robots', v: 'amr' }); a.corre(1.4 * DIA); a.interviene('aire'); a.interviene('mando', { op: 'faltan', l: ['S4'] }); a.interviene('mando', { op: 'ett' }); a.corre(2.4 * DIA); a.interviene('vertido'); a.interviene('vacios'); a.interviene('obstaculo'); for (let t = a.t; t < 4 * DIA && !a.decis.some(d => d.estado === 'Propuesta'); t += 600) a.corre(t); const d = a.decis.find(x => x.estado === 'Propuesta'); assert.ok(d); a.interviene('decide', { id: d.id, si: true }); assert.notEqual(d.estado, 'Propuesta'); assert.equal(d.quien, 'Tú'); a.corre(7 * DIA);
+  const b = new Planta(todos(1), 7, a.interv.map(i => ({ ...i }))); b.corre(7 * DIA); assert.equal(huella(b), huella(a)); assert.equal(b.nDec, a.nDec);
+});
+test('con poco colchón y proveedores que fallan, el agente de compras salva los envíos', () => { const p = { stockPT: .5, ssAcero: 1, ssComp: 1, fiabProv: .35, coches: 600 }, a = new Planta(p), b = new Planta({ ...p, agCom: 2 }); a.corre(18 * DIA); b.corre(18 * DIA); assert.ok(otd(b) > otd(a) + .1, `${otd(a)} ${otd(b)}`); assert.ok(b.decis.every(d => d.ag === 'com')); });
+test('ningún agente toca la seguridad y todos tienen límite y responsable', () => { for (const a of Object.values(AGENTES)) { assert.ok(a.no.length > 20 && a.dueno, a.n); assert.equal(a.niv[0], 0); } });
+test('una etiqueta cambiada para la línea aunque el sistema diga que hay material', () => { const s = new Planta({ inventario: 'no' }, 7); s.corre(3 * DIA + 9 * HORA); s.interviene('miente', { q: 'etiqueta' }); s.corre(12 * DIA); const m = s.ment[0]; assert.ok(m.fin, 'se descubre'); assert.ok(m.pasos.some(p => p[2]), 'para una línea'); const d = new Planta({ inventario: 'dron' }, 7); d.corre(3 * DIA + 9 * HORA); d.interviene('miente', { q: 'etiqueta' }); d.corre(12 * DIA); assert.ok(d.ment[0].fin && d.ment[0].fin < m.fin); assert.ok(!d.ment[0].pasos.some(p => p[2])); });
+test('los contenedores no se crean ni se pierden', () => { for (const f of ['LAR', 'TRA', 'BAN']) { const e = base.env[f]; assert.ok(e.aqui >= 0); assert.ok(e.cli.every(x => x.n > 0)); } const s = new Planta({}, 5); s.corre(4 * DIA); s.interviene('vacios'); s.corre(9 * DIA); assert.ok(suma(Object.values(s.env), e => e.carton) > 0); });
+test('la línea de montaje no cuenta la noche como tiempo de trabajo', () => { for (const d of base.dias) for (const m of ['M1', 'M2', 'M3']) { if (!d.trabajado) assert.ok(!d.oee[m], `${m} día ${d.d}`); else assert.ok(d.oee[m].ab < 17 * HORA, `${m} ${d.oee[m].ab / HORA}`); } });
+test('un orden de prensa fijado se respeta', () => { const l = ['T31', 'T10', 'T21'].map(t => ({ t, f: 1 })), p = programaPrensa(base, 5, l).filter(x => !x.curso); assert.deepEqual(p.slice(0, 3).map(x => x.t), ['T31', 'T10', 'T21']); assert.ok(p[0].fijo); });
+test('más demanda ocupa más y abrir sábados ocupa menos', () => { const a = escenario(base), b = escenario(base, { f: 1.2 }), c = escenario(base, { f: 1.2, sab: 1 }); assert.ok(b.peor.uso > a.peor.uso); assert.ok(c.peor.uso < b.peor.uso); assert.ok(c.extra > 0); });
+test('la torre de control y las preguntas contestan sin huecos', () => { const T = JSON.stringify([alertas(base), cadena(base), ...sugiere(base).map(q => responde(base, q)), ...['¿por qué está parada S4?', 'dónde está el cuello', 'qué acero se acaba', 'cuánto cuesta', 'blablá', 'BAN-0000001', 'EXP-1'].map(q => responde(base, q))]); assert.doesNotMatch(T, /undefined|NaN|Infinity|\[object/); for (const q of sugiere(base)) assert.ok(responde(base, q).tit, q); });
+test('un envío que sale mal guarda su causa', () => { const s = new Planta({ stockPT: .3, coches: 640 }, 7); s.corre(3 * DIA + 7 * HORA); s.interviene('averia', { m: 'S4' }); s.interviene('mando', { op: 'faltan', l: ['M3.1', 'M3.2'] }); s.corre(9 * DIA); const l = s.salidas.filter(e => e.causa); assert.ok(l.length); for (const e of l) { assert.ok(e.causa.raiz && e.causa.pasos.length); assert.equal(responde(s, `¿por qué salió mal ${e.id}?`).pasos.length, e.causa.pasos.length); } });
+test('un turno jugado con cabeza puntúa más que uno temerario', () => { const juega = l => { const s = new Planta({}, 7); s.corre(2 * DIA + 6 * HORA + 60); const m = new Mando(() => s, () => {}); m.arranca(); let i = 0, g = 0; while (m.on && g++ < 99) { s.corre(m.prox()); m.paso(); if (m.carta) m.elige(Math.min(m.carta.ops.length - 1, l[i++])); } assert.ok(m.fin); assert.equal(m.fin.dec.length, 7); return m.fin.nota; }; assert.ok(juega([0, 0, 0, 0, 0, 0, 0]) > juega([2, 2, 2, 1, 0, 2, 1]) + 1); });
+test('lee un Excel de verdad y un texto pegado', async () => {
+  const b = readFileSync(new URL('./paradas.xlsx', import.meta.url)), h = await leeXlsx(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); const x = resume(h).l; assert.deepEqual(x.map(m => m.n).sort(), ['L1', 'L2']); assert.equal(Math.round(x.find(m => m.n === 'L2').mttr), 12); assert.deepEqual(x.find(m => m.n === 'L1').mot[0].map((v, i) => i ? Math.round(v) : v), ['Cambio', 95]);
+  const r = resume(leeTexto('Equipo;Desde;Hasta;Causa\nPrensa;02/11/2026 08:00;02/11/2026 08:30;Rotura\nPrensa;02/11/2026 12:00;02/11/2026 12:02;Atasco\nTotal;;;')); assert.equal(r.l.length, 1); assert.equal(r.l[0].paros, 1); assert.equal(r.l[0].cortos, 1); assert.equal(Math.round(r.l[0].mttr), 30); const e = resume(ejemplo()); assert.equal(e.l.length, 3); for (const m of e.l) assert.ok(m.oee > 50 && m.oee < 100 && m.mtbf > 0);
+});
+test('el ajuste automático acerca el OEE al que se mide', () => { const g = calibra({ semilla: 7, interv: [], t: 2 * DIA, real: { S4: 70, M3: 68 }, dias: 7, vueltas: 5 }); let r; do r = g.next(); while (!r.done); assert.ok(r.value.err < 4 && r.value.err < r.value.antes, JSON.stringify(r.value)); });

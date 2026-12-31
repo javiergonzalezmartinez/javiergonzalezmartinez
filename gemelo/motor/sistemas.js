@@ -15,11 +15,12 @@ export const SIS = {
   gar: { n: 'Garita y báscula', nivel: 1, que: 'Matrículas, documentos y pesos de cada camión.' },
   esc: { n: 'Escáneres', nivel: 1, que: 'La pistola que lee cada etiqueta en muelles, almacén y líneas.' },
   flota: { n: 'Carretillas y AGV', nivel: 1, que: 'Reciben órdenes de transporte y confirman cada entrega.' },
+  age: { n: 'Agentes de IA', nivel: 3, que: 'Leen lo que saben los demás y proponen o deciden, según el permiso que tengan. En esta planta son reglas simuladas.' },
   plc: { n: 'PLC de máquina', nivel: 2, que: 'El control de cada máquina: ciclos, alarmas y sensores.' },
 };
 const LAT = { edi: 40, cli: 40, prov: 40, erp: 4, wms: 2, mes: 2, qms: 3, gmao: 3, gar: 2, esc: 1, flota: 1, plc: .3 };
-export const MOVS = { 101: 'Entrada de mercancía', 122: 'Devolución al proveedor', 261: 'Consumo en fabricación', 262: 'Anula un consumo', 321: 'De inspección a libre', 551: 'Desguace', 601: 'Salida a cliente' };
-const SIGNO = { 101: 1, 122: -1, 261: -1, 262: 1, 321: 0, 551: -1, 601: -1 };
+export const MOVS = { 101: 'Entrada de mercancía', 122: 'Devolución al proveedor', 261: 'Consumo en fabricación', 262: 'Anula un consumo', 321: 'De inspección a libre', 551: 'Desguace', 702: 'Diferencia de inventario', 601: 'Salida a cliente' };
+const SIGNO = { 101: 1, 122: -1, 261: -1, 262: 1, 321: 0, 551: -1, 601: -1, 702: -1 };
 export const NMAT = m => BOBINAS[m]?.nombre || COMPRAS[m]?.nombre || SKUS[m]?.nombre || m;
 
 export function conSistemas(Planta) {
@@ -43,6 +44,6 @@ export function versiones(s) {
   return [
     { n: 'Acero', um: 'kg', real: suma(ac, h => h.kg), l: [['erp', suma(Object.keys(BOBINAS), b => s.sap[b])], ['wms', suma(ac, h => h !== M.bob ? h.kg : 0)], ['mes', M.bob ? M.bob.kg : 0]], por: 'El ERP descuenta la bobina entera cuando se monta en la prensa. El WMS ya no la ve. Solo la prensa sabe lo que queda.' },
     { n: 'Producto terminado', um: 'uds.', real, l: [['erp', suma(LSKU, k => s.sap[k])], ['wms', real - enlinea], ['mes', real]], por: 'El MES cuenta cada pieza al salir de la línea. El ERP y el WMS no saben nada hasta que se completa el contenedor.' },
-    ...['TOR', 'JUN'].map(c => { const lado = suma(s.lmaq, m => m.lado?.[c] || 0); return { n: COMPRAS[c].nombre, um: 'uds.', real: s.comp[c].n + lado, l: [['erp', s.sap[c]], ['wms', s.comp[c].n], ['mes', lado]], por: 'El WMS lo da por salido al ponerlo a pie de línea. El ERP lo descuenta después, por receta, cuando se completa cada contenedor.' }; }),
+    ...['TOR', 'JUN'].map(c => { const lado = suma(s.lmaq, m => m.lado?.[c] || 0); return { n: COMPRAS[c].nombre, um: 'uds.', real: s.comp[c].n - s.comp[c].oculto + lado, l: [['erp', s.sap[c]], ['wms', s.comp[c].n], ['mes', lado]], por: 'El WMS lo da por salido al ponerlo a pie de línea. El ERP lo descuenta después, por receta, cuando se completa cada contenedor.' }; }),
   ];
 }

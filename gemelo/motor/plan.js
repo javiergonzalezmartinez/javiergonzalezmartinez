@@ -65,15 +65,16 @@ export function mrp(s, adelanto) { // adelanto: en el arranque, pedidos que ya v
 export function vigila(s, p) { s.en(p.t - 2 * HORA - s.t, () => { if (p.estado !== 'Pedido') return; if (s.t < p.t - 2 * HORA - 1) return vigila(s, p); p.estado = 'En camino'; s.albaran(p); s.en(p.t - s.t, () => { p.estado = 'Llegando'; s.proc(s.camionEntrada(p)); }); }); }
 
 // Proyección de las próximas campañas con el mismo criterio que usa la prensa
-export function programaPrensa(s, n = 9) {
+export function programaPrensa(s, n = 9, orden = s.plan.orden || []) {
+  orden = orden.map(x => ({ ...x })); const bajo = {};
   const m = s.maq.PR1, st = { ...s.nP }, l = []; let t = s.t, act = m.troquel; const int = suma(PASOS_CAMBIO.filter(x => x[2]), x => x[1]) * MIN * s.p.cambio, avanza = seg => { const a = t; while (seg > 0) { const c = s.cal(t); if (!c.ok) { gasta(c.hasta - t, false); t = c.hasta + .1; continue; } const k = Math.min(seg, c.hasta - t); gasta(k, true); t += k + .1; seg -= k; } return [a, t]; };
-  const gasta = (k, ab) => { if (!ab) return; for (const p in st) st[p] -= s.uso.pza[p] * k / (15 * HORA); };
+  const gasta = (k, ab) => { if (!ab) return; for (const p in st) { st[p] -= s.uso.pza[p] * k / (15 * HORA); const d = st[p] / s.uso.pza[p]; if (!bajo[p] || d < bajo[p][0]) bajo[p] = [d, t + k]; if (d < 0 && !bajo[p][2]) bajo[p][2] = t + k; } };
   if (m.quedan > 0) { const T = TROQUELES[act]; const [a, b] = avanza(m.quedan * 60 / (T.gpm * s.p.gpm * m.aj.vel) * 1.12); for (const p in T.sale) st[p] += m.quedan * T.sale[p]; l.push({ t: act, ini: a, fin: b, golpes: m.quedan, curso: true }); }
   for (let v = 0; l.length < n && v < 90; v++) {
-    let k = null, cm = 1e9; for (const q in TROQUELES) { if (q === act && m.quedan) { /* puede repetir */ } let c = 1e9; for (const p in TROQUELES[q].sale) c = Math.min(c, st[p] / s.uso.pza[p]); if (c < cm) { cm = c; k = q; } }
-    if (cm > .95) { avanza(30 * MIN); continue; } const T = TROQUELES[k], p = Object.keys(T.sale)[0], cont = PIEZAS[p].cont / T.sale[p], g = Math.ceil(s.uso.pza[p] * s.p.loteDias / T.sale[p] / cont) * cont; let ci = null; if (k !== act) ci = avanza(int); const [a, b] = avanza(g * 60 / (T.gpm * s.p.gpm * m.aj.vel) * 1.12); for (const x in T.sale) st[x] += g * T.sale[x]; l.push({ t: k, ini: a, fin: b, cambio: ci, golpes: g, cob: cm }); act = k;
+    let k = null, cm = 1e9, fijo = orden.shift(); if (fijo) { k = fijo.t; cm = Math.min(...Object.keys(TROQUELES[k].sale).map(p => st[p] / s.uso.pza[p])); } else for (const q in TROQUELES) { if (q === act && m.quedan) { /* puede repetir */ } let c = 1e9; for (const p in TROQUELES[q].sale) c = Math.min(c, st[p] / s.uso.pza[p]); if (c < cm) { cm = c; k = q; } }
+    if (cm > .95 && !fijo) { avanza(30 * MIN); continue; } const T = TROQUELES[k], p = Object.keys(T.sale)[0], cont = PIEZAS[p].cont / T.sale[p], g = Math.ceil(s.uso.pza[p] * s.p.loteDias * (fijo?.f || 1) / T.sale[p] / cont) * cont; let ci = null; if (k !== act) ci = avanza(int); const [a, b] = avanza(g * 60 / (T.gpm * s.p.gpm * m.aj.vel) * 1.12); for (const x in T.sale) st[x] += g * T.sale[x]; l.push({ t: k, ini: a, fin: b, cambio: ci, golpes: g, cob: cm, fijo: !!fijo }); act = k;
   }
-  return l;
+  l.bajo = bajo; return l;
 }
 // Explosión MRP por semanas de un material
 export function explosion(s, tipo, ref, n = 8) {
@@ -82,4 +83,11 @@ export function explosion(s, tipo, ref, n = 8) {
     const u = usoDiario(s, w0 + i), d = esB ? u.bob[ref] : u.comp[ref], bruto = d * (i ? labs(w0 + i) : Math.max(0, labs(w0) - hoy)), ss = d * (esB ? s.p.ssAcero : s.p.ssComp), rec = suma(s.pedidos, p => porLlegar(p) && Math.floor(p.t / DIA / 7) === w0 + i ? (esB ? (p.acero ? p.bobs.filter(x => x === ref).length * lote : 0) : p.ref === ref ? p.palets * COMPRAS[ref].palet : 0) : 0);
     let fin = st + rec - bruto, plan = 0; if (fin < ss && i > Math.floor(pl / 7) - (pl % 7 ? 0 : 1)) { plan = Math.ceil((ss - fin) / lote) * lote; fin += plan; } filas.push({ w: w0 + i, bruto, rec, neto: Math.max(0, bruto + ss - st - rec), plan, fin, ss }); st = fin;
   } return { ini, pl, lote, filas };
+}
+
+// ¿Y si...? El mismo máster plan con otra demanda u otros turnos, sin tocar la planta
+export function escenario(s, c = {}) {
+  const P = Object.create(s), w0 = Math.floor((s.t + 3 * HORA) / DIA / 7); P.p = { ...s.p, ...(c.p || {}) }; P.plan = { ...s.plan, dem: s.plan.dem.map((x, w) => w > w0 && w >= w0 + (c.desde || 1) ? Math.round(x * (c.f || 1)) : x) }; P.sabados = new Set(s.sabados); if (c.sab) for (let i = 0; i < 10; i++) P.sabados.add((w0 + i) * 7 + 5);
+  const t = tablaMPS(P), fut = t.slice(1, 7); let peor = null; for (const f of fut) for (const r in f.rccp) if (!peor || f.rccp[r].uso > peor.uso) peor = { r, w: f.w, uso: f.rccp[r].uso }; const cab = Math.floor(P.p.coches * 0 + suma(fut, f => f.coches / labs(f.w)) / fut.length / Math.max(.01, peor.uso)), h = s.p.costeHora, gente = s.gente.filter(p => p.equipo === 'A').length + 4;
+  return { t, peor, tope: cab, extra: (c.sab ? gente * 8 * h * 1.5 : 0) + (c.p?.noche && !s.p.noche ? gente * 8 * h * 1.25 * 5 : 0) + (c.p?.agv ? (c.p.agv - s.p.agv) * 45 * 5 : 0) };
 }

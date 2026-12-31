@@ -29,8 +29,8 @@ export const huella = txt => { let h = 2166136261; for (let i = 0; i < txt.lengt
 
 export class Sim {
   constructor() { this.t = 0; this.h = []; this.n = 0; this.hechos = 0; }
-  en(dt, fn) { // programa fn dentro de dt segundos
-    const e = { t: this.t + (dt > 0 ? dt : 0), n: this.n++, fn }, h = this.h; let i = h.push(e) - 1;
+  en(dt, fn, tras = 0) { // programa fn dentro de dt segundos
+    const e = { t: this.t + (dt > 0 ? dt : 0), n: tras + this.n++, fn }, h = this.h; let i = h.push(e) - 1;
     while (i > 0) { const p = (i - 1) >> 1; if (h[p].t < e.t || (h[p].t === e.t && h[p].n < e.n)) break; h[i] = h[p]; i = p; }
     h[i] = e;
   }

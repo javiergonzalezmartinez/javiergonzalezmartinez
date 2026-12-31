@@ -9,6 +9,7 @@ import { NOMQ } from './nombres.js';
 import { b, ver, dn, min, hora, fecha, cuando, salud, chip } from './paneles.js';
 import { n0, n1, pc, eur, barras } from './graficos.js';
 import { albaran, puertas } from './muelles.js';
+import { DECIDE, MIENTE } from './pantallas.js';
 
 const T = (cab, filas, vacio = 'Nada por ahora.') => filas.length ? `<div class="scroll"><table><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr class="${f.cl || ''}">${f.map((c, i) => i ? `<td>${c ?? ''}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<p class="nada">${vacio}</p>`;
 const hilo = (id, txt = id) => `<button class="enl" data-a="hilo" data-id="${id}">${txt}</button>`;
@@ -19,14 +20,14 @@ const euro = m => BOBINAS[m]?.eur ?? COMPRAS[m]?.eur ?? SKUS[m]?.precio;
 
 // ---------- cómo viaja el dato ----------
 const POS = { // ancho y alto del lienzo, y centro de cada caja
-  a: { w: 1000, h: 515, bw: 158, bh: 58, lej: 2.4, cli: [170, 44], edi: [500, 44], prov: [830, 44], erp: [500, 178], gmao: [125, 322], qms: [375, 322], mes: [625, 322], wms: [875, 322], plc: [250, 480], esc: [500, 480], flota: [735, 480], gar: [915, 480], filas: [[0, 'Fuera'], [134, 'Negocio'], [276, 'Gestión de planta'], [436, 'Máquinas, manos y camiones']] },
-  m: { w: 380, h: 560, bw: 86, bh: 50, lej: 2, cli: [62, 62], edi: [190, 62], prov: [318, 62], erp: [190, 200], gmao: [47, 356], qms: [142, 356], mes: [237, 356], wms: [332, 356], plc: [47, 530], esc: [142, 530], flota: [237, 530], gar: [332, 530], filas: [[10, 'Fuera'], [150, 'Negocio'], [302, 'Gestión de planta'], [478, 'Máquinas, manos y camiones']] },
+  a: { w: 1000, h: 515, bw: 158, bh: 58, lej: 2.4, cli: [170, 44], edi: [500, 44], prov: [830, 44], erp: [500, 178], age: [860, 178], gmao: [125, 322], qms: [375, 322], mes: [625, 322], wms: [875, 322], plc: [250, 480], esc: [500, 480], flota: [735, 480], gar: [915, 480], filas: [[0, 'Fuera'], [134, 'Negocio'], [276, 'Gestión de planta'], [436, 'Máquinas, manos y camiones']] },
+  m: { w: 380, h: 560, bw: 86, bh: 50, lej: 2, cli: [62, 62], edi: [190, 62], prov: [318, 62], erp: [170, 200], age: [320, 200], gmao: [47, 356], qms: [142, 356], mes: [237, 356], wms: [332, 356], plc: [47, 530], esc: [142, 530], flota: [237, 530], gar: [332, 530], filas: [[10, 'Fuera'], [150, 'Negocio'], [302, 'Gestión de planta'], [478, 'Máquinas, manos y camiones']] },
 };
-const CORTO = { prov: 'Provee­dores', gar: 'Garita', esc: 'Escáneres', flota: 'Carretillas', plc: 'PLC', gmao: 'GMAO', qms: 'Calidad' };
+const CORTO = { prov: 'Provee­dores', gar: 'Garita', age: 'Agentes', esc: 'Escáneres', flota: 'Carretillas', plc: 'PLC', gmao: 'GMAO', qms: 'Calidad' };
 const CH = { PC: ['Compra', '--az'], OF: ['Fabricación', '--na'], EXP: ['Salida', '--ve'], OT: ['Avería', '--mal'], RCK: ['Producción', '--mo'] }, clase = m => CH[(m.hilo || '').split('-')[0]] || ['Otros', '--gr'];
 const curva = (P, a, c) => { const [x0, y0] = P[a], [x1, y1] = P[c], dy = y1 - y0, dx = x1 - x0; if (Math.abs(dy) < 5) { const lejos = Math.abs(dx) > P.bw * P.lej; return [[x0 + Math.sign(dx) * (lejos ? P.bw * .2 : P.bw / 2), y0 + (lejos ? -P.bh / 2 : 0)], [(x0 + x1) / 2, y0 - (lejos ? P.bh * 1.25 : 0)], [x1 - Math.sign(dx) * (lejos ? P.bw * .2 : P.bw / 2), y1 + (lejos ? -P.bh / 2 : 0)]]; } const s = Math.sign(dy), ox = Math.max(-P.bw * .36, Math.min(P.bw * .36, dx * .16)); return [[x0 + ox, y0 + s * P.bh / 2], [(x0 + x1) / 2 + ox * .4, (y0 + y1) / 2], [x1 - ox, y1 - s * P.bh / 2]]; };
 const en = ([a, c, d], f) => [(1 - f) ** 2 * a[0] + 2 * f * (1 - f) * c[0] + f * f * d[0], (1 - f) ** 2 * a[1] + 2 * f * (1 - f) * c[1] + f * f * d[1]];
-const PARES = ['cli-edi', 'edi-prov', 'edi-erp', 'edi-wms', 'erp-mes', 'erp-wms', 'erp-gmao', 'erp-qms', 'mes-wms', 'mes-qms', 'mes-gmao', 'qms-wms', 'mes-plc', 'plc-qms', 'mes-esc', 'esc-wms', 'gmao-esc', 'mes-flota', 'wms-flota', 'wms-gar'];
+const PARES = ['cli-edi', 'edi-prov', 'edi-erp', 'edi-wms', 'erp-mes', 'erp-wms', 'erp-gmao', 'erp-qms', 'mes-wms', 'mes-qms', 'mes-gmao', 'qms-wms', 'mes-plc', 'plc-qms', 'mes-esc', 'esc-wms', 'gmao-esc', 'mes-flota', 'wms-flota', 'wms-gar', 'erp-age', 'age-mes', 'age-wms'];
 const dato = d => Object.entries(d || {}).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 export class Mapa {
   constructor(el) { this.el = el; this.p = []; this.n = 0; this.col = {}; }
@@ -41,6 +42,7 @@ export function pideHilo(s) { const g = {}; for (const [id, h] of s.hilos) { con
 const sobre = h => { const k = h.id.split('-')[0], q = c => h.l.find(m => m.datos[c])?.datos[c], x = k === 'PC' ? q('Material') || (q('Bobina') ? 'acero' : '') : k === 'OF' ? q('Pieza') || q('Troquel') : k === 'OT' ? q('Fallo') : ''; return x ? `${h.id}, ${baja(x)}` : h.id; };
 
 export const VISTAS = {
+  ...DECIDE,
   sistemas: { n: 'Sistemas', f(s, u) {
     const h = u.hilo && s.hilos.get(u.hilo), g = pideHilo(s), ult = s.msgs.filter(m => m.t <= s.t && (!u.sis || m.de === u.sis || m.a === u.sis)).slice(-14).reverse(), S = u.sis && SIS[u.sis];
     const cabeza = `<div class="fila hil"><label for="hilo">Seguir un dato<select id="hilo" data-u="hilo"><option value="">Todo lo que se mueve ahora</option>${Object.keys(tipoHilo).filter(k => g[k]).map(k => `<optgroup label="${tipoHilo[k]}">${g[k].slice(0, 14).map(x => `<option value="${x.id}" ${u.hilo === x.id ? 'selected' : ''}>${sobre(x)}</option>`).join('')}${h && k === h.id.split('-')[0] && !g[k].slice(0, 14).includes(h) ? `<option value="${h.id}" selected>${sobre(h)}</option>` : ''}</optgroup>`).join('')}</select></label>${h ? b('repite', u.rep >= 0 ? 'Parar' : 'Reproducir el viaje', '', 'pri') : ''}</div>`;
@@ -97,8 +99,9 @@ export const VISTAS = {
     else { m.pu.forEach((p, i) => add(`Puesto${i + 1}.Ocupado`, !!p.pza, m.L.puestos[i].n)); add('Contador', n0(m.buenas), 'Buenas de hoy'); }
     const al = s.lmaq.filter(q => q.av);
     return `${cab('PLC: señales en directo', 'el estado de cada sensor, al instante.', 'qué pieza es, de qué pedido ni para quién. Solo ve unos, ceros y números.')}<div class="seg">${s.lmaq.map(q => b('ui', NOMQ[q.id], `data-k="plc" data-v="${q.id}" aria-pressed="${q.id === id}"`)).join('')}</div><p>${chip(e)}</p>${T(['Señal', 'Valor', 'Qué es'], L)}<h3>Alarmas activas</h3>${al.length ? `<ul class="lista">${al.map(q => `<li><b>${NOMQ[q.id]}</b><span>${q.av.modo}</span><em>${hora(q.av.t0 || q.desde)}</em></li>`).join('')}</ul>` : '<p class="nada">Ninguna.</p>'}<h3>Últimos avisos que mandó al MES</h3>${T(['Hora', 'Aviso', 'Contenido'], s.msgs.filter(q => q.de === 'plc' && q.t <= t && (q.datos.Máquina === id || q.obj === id || q.datos.Celda === id || (id === 'PR1' && /golpes/.test(q.tipo)))).slice(-8).reverse().map(q => [hora(q.t), q.tipo, Object.entries(q.datos).map(([a, c]) => `${a}: ${c}`).join(', ')]), 'Ninguno reciente.')}<div class="fila">${ver(id)}</div>`; } },
+  ...MIENTE,
 };
-const ABRE = { erp: ['erp', 'el ERP'], mes: ['mes', 'el MES'], wms: ['wms', 'el almacén'], qms: ['qms', 'calidad'], gmao: ['gmao', 'mantenimiento'], plc: ['plc', 'las señales'], flota: ['wms', 'el almacén'], gar: ['wms', 'el almacén'], esc: ['wms', 'el almacén'] };
+const ABRE = { erp: ['erp', 'el ERP'], mes: ['mes', 'el MES'], wms: ['wms', 'el almacén'], qms: ['qms', 'calidad'], gmao: ['gmao', 'mantenimiento'], plc: ['plc', 'las señales'], flota: ['wms', 'el almacén'], gar: ['wms', 'el almacén'], age: ['agentes', 'los agentes'], esc: ['wms', 'el almacén'] };
 function extra(s, h) { const p = s.albaranes.find(a => a.ped === h.id); return p ? `<div class="fila">${b('albaran', `Ver el albarán ${p.id}`, `data-id="${p.id}"`)}</div>` : ''; }
 // Durante la repetición, el aviso en curso se queda abajo mientras se mira el mapa
 export function paso1(s, u) { const h = u.rep >= 0 && u.hilo && s.hilos.get(u.hilo); if (!h) return ''; const l = [...h.l].sort((a, c) => a.t - c.t).filter(m => m.t <= s.t), m = l[u.rep]; return m ? `<p>${u.rep + 1} de ${l.length}, ${hora(m.t)}. ${SIS[m.de].n} a ${SIS[m.a].n}</p><b>${m.tipo}</b><dl>${dato(m.datos)}</dl>` : ''; }

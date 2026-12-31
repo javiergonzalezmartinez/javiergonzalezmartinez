@@ -9,7 +9,7 @@ const PASOS = { entrada: ['Carretera', 'Garita', 'Báscula', 'Muelle', 'Albarán
 const que = a => a.lineas[0]?.um === 'kg' ? `${a.lineas.length} bobinas` : a.tipo === 'salida' ? `${n0(suma(a.lineas, l => l.bultos))} contenedores` : `${a.lineas.length} ${a.lineas.length > 1 ? 'palés' : 'palé'}`;
 // fase: [paso, segundos de planta por segundo, texto, cámara]
 const F = {
-  'En la carretera': [0, 5, (s, c, a) => a.tipo === 'entrada' ? `Trae ${que(a)} del pedido ${a.ped}. El almacén ya lo sabe: ${a.prov.toLowerCase()} avisó hace dos horas.` : `Viene vacío a por ${que(a)} para el cliente. La carga lleva rato preparada en la playa.`, { d: 40, az: -.75, el: .34 }],
+  'En la carretera': [0, 5, (s, c, a) => a.tipo === 'entrada' ? `Trae ${que(a)} del pedido ${a.ped}. El almacén ya lo sabe: ${a.prov.toLowerCase()} avisó hace dos horas.` : `Viene a por ${que(a)} para el cliente y trae de vuelta contenedores vacíos. La carga lleva rato preparada en la playa.`, { d: 40, az: -.75, el: .34 }],
   Garita: [1, 18, (s, c, a) => `La garita apunta la matrícula ${c.mat}, quién conduce, ${a.chofer}, y el documento de control ${a.deca}.`, { d: 30, az: -.55, el: .36 }],
   'Báscula de entrada': [2, 14, (s, c, a) => a.bruto ? `Pesa ${n0(a.bruto)} kg al entrar. Al salir se pesa otra vez: la resta tiene que cuadrar con el papel.` : 'Se pesa al entrar y se pesará al salir. La resta tiene que cuadrar con el papel.', { d: 29, az: 2.5, el: .36 }],
   'Espera muelle': [2, 120, () => 'Su muelle está ocupado. Espera aparcado: cada minuto aquí lo paga alguien.', { d: 36, az: -.5, el: .5 }],
@@ -19,6 +19,7 @@ const F = {
   'Entrega el albarán': [4, 5, (s, c, a) => `${a.chofer} baja y lleva el albarán ${a.id} a la ventanilla.`, { chofer: 1, d: 15, az: -1, el: .5 }],
   'Cotejo con el pedido': [4, 16, (s, c, a) => `Recepción lee el albarán y el sistema pregunta al ERP si el pedido ${a.ped} existe. Si no existe, el camión no se descarga.`, { oficina: 1, d: 17, az: .75, el: .55 }],
   Descarga: [5, 14, (s, c, a) => a.lineas[0].um === 'kg' ? 'La grúa coge cada bobina, la pesa y la deja en su hueco. Calidad mira el certificado de la colada antes de soltarla.' : 'Cada palé va primero a la playa: se cuenta, se escanea y se etiqueta. Después, a su hueco en la estantería.', { muelle: 1 }],
+  'Baja los vacíos': [5, 14, (s, c) => `Antes de cargar, bajan los ${n0(c.vacios || 0)} contenedores vacíos que devuelve el cliente. Van a la zona de envases, listos para llenarse otra vez.`, { muelle: 1 }],
   Carga: [5, 14, (s, c) => `Los contenedores van de la playa a la caja del camión. El escáner comprueba que cada uno es de esta entrega.`, { muelle: 1 }],
   'Firma del albarán': [6, 14, (s, c, a) => a.nota ? `Se firma con reparo: ${a.nota.toLowerCase()}. Sin ese reparo escrito, luego no hay reclamación.` : 'Todo cuadra: se firma sin reparos. En ese momento el ERP lo da por recibido y el material ya es de la fábrica.', { oficina: 1, d: 17, az: .75, el: .55 }],
   'Precintado y albarán': [6, 30, (s, c, a) => `Precinto en la puerta y albarán firmado. Sale a su hora: ${hora(c.env.t)}.`, { d: 28, az: -.85, el: .42 }],
