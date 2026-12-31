@@ -98,6 +98,7 @@
     }
     return filas;
   }
-  const api = { CAMPOS, columnas, analiza, consejos, ejemplo, dia, hora, numero };
+  function oeeMostrable(a) { return a.oee !== null && !(a.rend > 1.001); }
+  const api = { CAMPOS, columnas, analiza, consejos, ejemplo, dia, hora, numero, oeeMostrable };
   if (typeof module !== 'undefined') module.exports = api; else raiz.MOTOR = api;
 })(this);
