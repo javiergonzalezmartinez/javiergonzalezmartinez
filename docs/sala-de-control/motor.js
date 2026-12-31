@@ -44,6 +44,12 @@
     return e;
   }
   const turno = semilla => { const r = azar(semilla), l = Object.keys(AVERIAS); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
-  const api = { SENALES, AVERIAS, crea, paso, turno };
+  function resumenParte(partes) {
+    const aciertos = partes.filter(x => x.fallos === 0).length;
+    const fallos = partes.reduce((s, x) => s + x.fallos, 0);
+    if (partes.length === 6 && aciertos === 6) return 'Seis de seis a la primera.';
+    return `A la primera: ${aciertos} de ${partes.length} averías; ${fallos} ${fallos === 1 ? 'diagnóstico equivocado' : 'diagnósticos equivocados'}.`;
+  }
+  const api = { SENALES, AVERIAS, crea, paso, turno, resumenParte };
   if (typeof module !== 'undefined') module.exports = api; else raiz.MOTOR = api;
 })(this);
