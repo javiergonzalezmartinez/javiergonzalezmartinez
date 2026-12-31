@@ -35,6 +35,15 @@ test('la explosión de materiales cuadra fila a fila', () => { for (const [t, r]
 test('las campañas de la prensa no se pisan', () => { const p = programaPrensa(base, 8); for (let i = 1; i < p.length; i++) assert.ok(p[i].ini >= p[i - 1].fin - 1); });
 test('un solo carro automático ahoga la planta', () => { const s = new Planta({ agv: 1, coches: 600 }); s.corre(14 * DIA); const d = s.dias.filter(x => x.trabajado); assert.ok(suma(d, x => x.enviosOk) / suma(d, x => x.envios) < .8); });
 test('se llega de cualquier sitio a cualquier otro', () => { const l = Object.values(LUGARES); for (const a of l) for (const b of l) { const r = ruta(a, b); assert.ok(Number.isFinite(r.m) && r.pts.length >= 1); assert.deepEqual(r.pts.at(-1), b); } });
+test('cada camión que llega trae albarán, se pesa dos veces y queda firmado', () => {
+  const l = base.albaranes.filter(a => a.tipo === 'entrada' && a.neto); assert.ok(l.length > 3); for (const a of l) { assert.ok(a.firma && a.tf > a.t0, a.id); assert.ok(Math.abs(a.neto - a.kg) < 130, `${a.id}: báscula ${a.neto}, papel ${a.kg}`); for (const q of a.lineas) assert.match(q.est, /Ubicad|Bloqueada|playa/, `${a.id} ${q.est}`); }
+  for (const a of base.albaranes.filter(a => a.tipo === 'salida' && a.neto)) for (const q of a.lineas) assert.ok(q.real <= q.cant, a.id);
+});
+test('un pedido de compra pasa por todos los sistemas y en orden', () => {
+  const h = [...base.hilos.values()].filter(x => x.id.startsWith('PC') && x.l.some(m => /INVOIC/.test(m.tipo))); assert.ok(h.length); for (const x of h) { const l = [...x.l].sort((a, b) => a.t - b.t), i = r => l.findIndex(m => r.test(m.tipo)), o = [/DESADV/, /Camión en la puerta/, /Albarán leído/, /\(101\)/, /RECADV/, /INVOIC/].map(i); assert.ok(o.every((n, k) => n >= 0 && (!k || n > o[k - 1])), `${x.id}: ${o}`); }
+});
+test('el ERP cuadra con la nave salvo lo que aún no se ha apuntado', () => { for (const k of LSKU) { const d = base.nPT[k] - base.sap[k]; assert.ok(d >= 0 && d < SKUS[k].rack * 2 + 1, `${k}: ${d}`); } });
+test('nunca hay dos camiones en el mismo muelle', () => { const s = new Planta({}, 5); for (let t = 0; t < 4 * DIA; t += 300) { s.corre(t); const l = s.camiones.filter(c => c.muelle && !/Sale|Báscula de salida|carretera/.test(c.fase)).map(c => c.muelle); assert.equal(new Set(l).size, l.length); } });
 test('la página publicada lleva todo dentro', () => { const h = readFileSync(new URL('../docs/gemelo-digital/index.html', import.meta.url), 'utf8'); assert.ok(!/<(script|link|img)[^>]+(src|href)="?https?:/.test(h)); assert.ok(h.includes('gemelo-v1')); assert.ok(h.length > 5e5); });
 
 test('los datos de una máquina real van y vuelven sin cambiar', () => { for (const m of base.lmaq) { const s = deSerie(m.id), a = ajuste(m.id, s); for (const k in a) assert.ok(Math.abs(a[k] - 1) < 1e-9, `${m.id} ${k}`); const d = { ciclo: s.ciclo * 1.3, mtbf: 40, mttr: 25, malas: 2 }, v = datosDe(m.id, ajuste(m.id, d)); for (const k in d) assert.ok(Math.abs(v[k] - d[k]) < 1e-9, `${m.id} ${k}`); } });

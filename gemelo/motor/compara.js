@@ -6,6 +6,6 @@ export function balance(s, d0) { const d = s.dias.filter(x => x.d >= d0), n = su
 export const copia = i => ({ ...i, ...(i.v && typeof i.v === 'object' ? { v: { ...i.v } } : {}) });
 export function* compara({ semilla, interv, t, cambios, dias = 28, veces = 3 }) {
   const d0 = Math.floor(t / DIA) + 1, fin = (d0 + dias) * DIA, r = [[], []], tot = veces * 2; let n = 0;
-  for (let k = 0; k < veces; k++) for (const con of [0, 1]) { const p = new Planta({}, semilla, interv.map(copia)); const va = function* (h) { while (p.t < h) { p.corre(Math.min(h, p.t + DIA / 2)); yield (n + p.t / fin) / tot; } }; yield* va(t); if (k) p.desvia(k); if (con) for (const c of cambios) p.interviene('param', { ...c }); yield* va(fin); r[con].push(balance(p, d0)); n++; }
+  for (let k = 0; k < veces; k++) for (const con of [0, 1]) { const p = new Planta({}, semilla, interv.map(copia)); p.mudo = true; const va = function* (h) { while (p.t < h) { p.corre(Math.min(h, p.t + DIA / 2)); yield (n + p.t / fin) / tot; } }; yield* va(t); if (k) p.desvia(k); if (con) for (const c of cambios) p.interviene('param', { ...c }); yield* va(fin); r[con].push(balance(p, d0)); n++; }
   return r;
 }

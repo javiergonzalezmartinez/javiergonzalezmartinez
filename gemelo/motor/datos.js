@@ -39,6 +39,8 @@ export const COMPRAS = {
   TAP: { nombre: 'Tapón de drenaje', palet: 5000, lote: 1, eur: 0.22, plazo: 12, prov: 'Juntas' },
   ETQ: { nombre: 'Etiqueta de trazabilidad', palet: 20000, lote: 1, eur: 0.03, plazo: 7, prov: 'Etiquetas' },
 };
+// Peso de un palé lleno, con su madera (supuesto)
+export const KG_PALE = { TUE: 120, CAS: 165, TOR: 250, JUN: 235, TAP: 55, ETQ: 85 };
 export const PROVEEDORES = {
   Acero: { nombre: 'Centro de servicio de acero', plazo: 9, tarde: 0.10, retraso: 1.4 },
   Fijaciones: { nombre: 'Fijaciones', tarde: 0.08, retraso: 1.5 }, Mecanizados: { nombre: 'Mecanizados', tarde: 0.12, retraso: 2 },
@@ -114,18 +116,20 @@ export const PASOS_CAMBIO = [
 ];
 
 // Plano de la nave en metros: x hacia el este, z hacia el sur
-export const NAVE = { x0: 0, x1: 150, z0: 0, z1: 80 };
+// La nave de producción va de x = 18 a 150. Al oeste, cruzando la calle, dos almacenes: materia prima al norte y terminado al sur, con los muelles en x = -58.
+export const NAVE = { x0: 18, x1: 150, z0: 0, z1: 80 }, ALM = { x0: -58, x1: 2, mp: [0, 37], pt: [43, 80] }, PATIO = -1.15; // el patio está más bajo: la caja del camión queda a ras de almacén
+// x: dónde queda la trasera del camión. El de bobinas entra marcha atrás en un foso, debajo del puente grúa
+export const MUELLES = { E1: { x: -29.5, z: 9, n: 'Bobinas' }, E2: { x: -58.4, z: 25.5, n: 'Componentes' }, E3: { x: -58.4, z: 31, n: 'Componentes' }, S1: { x: -58.4, z: 50, n: 'Expedición' }, S2: { x: -58.4, z: 58, n: 'Expedición' }, S3: { x: -58.4, z: 66, n: 'Expedición' } };
 export const PASILLOS = [ // [x1,z1,x2,z2]
-  [2, 40, 147, 40], [15, 4, 15, 77.6], [35.3, 4, 35.3, 77.6], [64.8, 4, 64.8, 77.6], [77.6, 4, 77.6, 86], [129.8, 40, 129.8, 77.6], [15, 77.6, 129.8, 77.6], [77.6, 86, 120, 86],
+  [-40, 40, 147, 40], [-40, 22, -40, 77.4], [-1, 22, -1, 77.4], [-40, 30.5, -1, 30.5], [-40, 50.7, -1, 50.7], [-40, 56.7, -1, 56.7], [-40, 62.7, -1, 62.7], [-40, 68.7, -1, 68.7], [-40, 74.7, -1, 74.7], [35.3, 4, 35.3, 77.6], [64.8, 4, 64.8, 77.6], [77.6, 4, 77.6, 86], [129.8, 40, 129.8, 77.6], [35.3, 77.6, 129.8, 77.6], [77.6, 86, 120, 86],
 ];
 export const LUGARES = {
-  muelleE1: [2, 12], muelleE2: [2, 22], muelleS1: [2, 54], muelleS2: [2, 64],
-  recepcion: [8, 18], bobinas: [25, 15], componentes: [25, 34], decoiler: [40, 15], prensa: [50, 15], salidaPrensa: [62, 15],
+  recepcion: [-50, 28], bobinas: [-22, 12], componentes: [-12, 30.5], ventanillaE: [-59.6, 35.4], ventanillaS: [-59.6, 45], carroBob: [-1.5, 11.5], cunaBob: [40, 8.4], decoiler: [40, 15], prensa: [50, 15], salidaPrensa: [62, 15],
   super: [71, 20], catafoCarga: [82, 72], catafoDescarga: [82, 54], pintado: [71.5, 61],
   S1: [87.5, 33], S2: [103, 33], S3: [118.5, 33], S4: [136, 33], M1: [63.5, 50], M2: [63.5, 60], M3: [63.5, 70],
-  finM1: [36.6, 50], finM2: [36.6, 60], finM3: [36.6, 70], terminado: [25, 60], playa: [8, 60], cuarentena: [7, 40],
+  finM1: [36.6, 50], finM2: [36.6, 60], finM3: [36.6, 70], terminado: [-20, 60], playa: [-50, 58], cuarentena: [24, 57],
   laboratorio: [138, 52], taller: [138, 68], entrada: [77.6, 86], comedor: [118, 87.5], obeya: [100, 87.5], oficina: [89, 87.5],
-  tabPrensas: [62, 32], tabSoldadura: [111, 33.6], tabCatafo: [80, 63], tabMontaje: [66.4, 47], tabLogistica: [14, 44], tabPlanta: [73.5, 44.6], carga: [33, 43.4],
+  tabPrensas: [62, 32], tabSoldadura: [111, 33.6], tabCatafo: [80, 63], tabMontaje: [66.4, 47], tabLogistica: [26, 48], tabPlanta: [73.5, 44.6], carga: [-3, 30.5],
 };
 export const TURNOS = { M: [6, 14], T: [14, 22], N: [22, 30] };
 
@@ -135,8 +139,8 @@ export const PUESTOS = [
   ['Soldadura S1', 'Soldadura', 87.5, 27.2, 0, 'S1'], ['Soldadura S2', 'Soldadura', 103, 27.2, 0, 'S2'], ['Soldadura S3', 'Soldadura', 118.5, 27.2, 0, 'S3'], ['Soldadura S4', 'Soldadura', 136, 27.2, 0, 'S4'],
   ['Colgado 1', 'Cataforesis', 84, 72, Math.PI, 'CG1'], ['Colgado 2', 'Cataforesis', 87, 72, Math.PI, 'CG2'], ['Descolgado 1', 'Cataforesis', 84.5, 56.6, 0, 'CD1'], ['Descolgado 2', 'Cataforesis', 87.5, 56.6, 0, 'CD2'],
   ...Object.entries(LINEAS).flatMap(([l, L]) => L.puestos.map((p, i) => [`${l} · ${p.n}`, 'Montaje', 60.5 - i * (l === 'M3' ? 5 : l === 'M2' ? 8 : 6), L.z + 2.1, 0, `${l}.${i}`])),
-  ['Expediciones', 'Logística', 11, 52, 0, 'EXP'], ['Recepción', 'Logística', 11, 27, 0, 'REC'], ['Tren logístico', 'Logística', 30, 38, 0, 'TREN'],
-  ['Retrabajo', 'Calidad', 8, 36, 0, 'RT'], ['Inspección de calidad', 'Calidad', 136, 51, 0, 'QA'], ['Metrología', 'Calidad', 142, 51, 0, 'QA2'],
+  ['Expediciones', 'Logística', -56, 45, 0, 'EXP'], ['Recepción', 'Logística', -56, 35.4, 0, 'REC'], ['Tren logístico', 'Logística', 1, 33, 0, 'TREN'],
+  ['Retrabajo', 'Calidad', 28.5, 57.5, 0, 'RT'], ['Inspección de calidad', 'Calidad', 136, 51, 0, 'QA'], ['Metrología', 'Calidad', 142, 51, 0, 'QA2'],
   ['Jefatura de equipo de prensas', 'Prensas', 60, 30, 0, 'JP'], ['Jefatura de equipo de soldadura', 'Soldadura', 109, 31, 0, 'JS'], ['Jefatura de equipo de cataforesis', 'Cataforesis', 80.5, 65, 0, 'JC'], ['Jefatura de equipo de montaje', 'Montaje', 62, 46, 0, 'JM'],
   ['Jefatura de turno', 'Dirección', 73, 46, 0, 'JT'], ['Mantenimiento 1', 'Mantenimiento', 136, 66, 0, 'MT1'], ['Mantenimiento 2', 'Mantenimiento', 140, 66, 0, 'MT2'], ['Mantenimiento 3', 'Mantenimiento', 143, 66, 0, 'MT3'],
 ];
@@ -144,7 +148,7 @@ export const OFICINA = [['Dirección de planta', 'DIR'], ['Producción', 'PRO'],
 export const NOMBRES = 'Alba,Adrián,Amparo,Andrés,Aurora,Beatriz,Blas,Carmen,César,Clara,Damián,Dolores,Elena,Emilio,Esther,Fátima,Félix,Gema,Germán,Gloria,Hugo,Inés,Iván,Jaime,Julia,Lara,Leo,Lidia,Lorenzo,Lucía,Luis,Manuel,Marcos,Marina,Mario,Martín,Mercedes,Miriam,Mohamed,Nadia,Natalia,Nerea,Nicolás,Noelia,Óscar,Pablo,Patricia,Pilar,Rafael,Raquel,Raúl,Rebeca,Ricardo,Rocío,Rosa,Rubén,Salma,Samuel,Sara,Sergio,Silvia,Simón,Sofía,Sonia,Tomás,Úrsula,Valeria,Vera,Vicente,Víctor,Yolanda,Zaira,Bruno,Celia,Diego,Eva,Fermín,Gonzalo,Irene,Joel,Karim,Laura,Mateo,Nuria,Olga,Paula,Quique,Rita,Saúl,Teo,Unai,Violeta,Ximena,Yago'.split(',');
 
 export const PARAMS = {
-  coches: 540, rampa: 0.012, loteDias: 1.6, cambio: 1, gpm: 1, pasoCatafo: 126, mantenimiento: 'preventivo', tecnicos: 2, carretillas: 3, agv: 3,
+  coches: 540, rampa: 0.012, loteDias: 1.6, cambio: 1, gpm: 1, pasoCatafo: 126, mantenimiento: 'preventivo', tecnicos: 2, carretillas: 5, agv: 3,
   absentismo: 0.099, refuerzos: 2, fiabProv: 1, ssAcero: 2.5, ssComp: 3, stockPT: 1.2, reuniones: true, sabado: true, noche: false, escape: 0.03, tarifaLuz: 0.13, tarifaGas: 0.06, costeHora: 24.88,
 };
 

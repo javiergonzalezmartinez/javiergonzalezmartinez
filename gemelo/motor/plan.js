@@ -1,6 +1,6 @@
 // Planificación: demanda del cliente, máster plan (MPS), capacidad (RCCP), MRP y programa de la prensa.
 import { SKUS, LSKU, PIEZAS, TROQUELES, BOBINAS, COMPRAS, PROVEEDORES, CELDAS, LINEAS, PASOS_CAMBIO, SEG_PUNTO, kgGolpe, laborable, labs } from './datos.js';
-import { azar, huella, suma, pinza, MIN, HORA, DIA } from './nucleo.js';
+import { azar, huella, suma, pinza, baja, MIN, HORA, DIA } from './nucleo.js';
 
 export function planInicial(s) {
   const P = s.plan = { dem: [], ruido: [], mps: [], v: 0, congelado: 2, rehace(q) { const z = azar(q.semilla ^ huella('dem')), w0 = Math.floor(q.t / DIA / 7); for (let w = 0; w < 80; w++) { const n = z.n(0, .03), e = z.n(0, 1); if (w >= w0 || !P.dem.length || P.dem.length <= w) { P.dem[w] = Math.round(q.p.coches * labs(w) * (1 + q.p.rampa * w) * (1 + pinza(n, -.06, .06))); P.ruido[w] = e; } } } };
@@ -16,6 +16,7 @@ export function usoDiario(s, w) {
 }
 export function revisaPlan(s) { const w = Math.floor((s.t + 3 * HORA) / DIA / 7); s.uso = usoDiario(s, w); if (s.diaN % 7 < 5 || !s.plan.mps.length) { s.plan.mps = tablaMPS(s); s.plan.v++; } }
 
+const porLlegar = p => p.estado === 'Pedido' || p.estado === 'En camino';
 const COMPROMETIDO = [1, 1, .85, .62, .45, .3, .2, .12, .08, .05, .03, .02];
 export function tablaMPS(s, n = 10) {
   const w0 = Math.floor((s.t + 3 * HORA) / DIA / 7), out = []; const st = {}, dd = Math.min(5, s.diaN % 7 + (s.t % DIA) / DIA);
@@ -43,7 +44,7 @@ export function carga(s, f, fr = 1) {
 function necesita(s, d0, n, f) { let x = 0; for (let d = d0; d < d0 + n; d++) if (laborable(d)) x += f(usoDiario(s, Math.floor(d / 7))); return x; }
 export function mrp(s, adelanto) { // adelanto: en el arranque, pedidos que ya venían de camino
  
-  const d = Math.floor(s.t / DIA), r = s.az('mrp'), pend = (f) => suma(s.pedidos, p => p.estado === 'Pedido' ? f(p) : 0); s.ultMRP = s.t; const lanza = [];
+  const d = Math.floor(s.t / DIA), r = s.az('mrp'), pend = (f) => suma(s.pedidos, p => porLlegar(p) ? f(p) : 0); s.ultMRP = s.t; const lanza = [];
   const plazo = adelanto || PROVEEDORES.Acero.plazo, quiero = [];
   const cache = {}; const uso = w => cache[w] || (cache[w] = usoDiario(s, w)); const nec = (dias, f) => { let x = 0; for (let e = d; e < d + dias; e++) if (laborable(e)) x += f(uso(Math.floor(e / 7))); return x; };
   for (const b in BOBINAS) {
@@ -56,11 +57,12 @@ export function mrp(s, adelanto) { // adelanto: en el arranque, pedidos que ya v
   for (const o of lanza) {
     const V = PROVEEDORES[o.prov], pl = o.acero ? plazo : adelanto || COMPRAS[o.ref].plazo; let dia = d + pl; while (!laborable(dia)) dia++; const prom = dia * DIA + (7 + r.ent(0, 6)) * HORA + r.ent(0, 40) * MIN; let ret = 0; if (r.si(V.tarde / s.p.fiabProv)) ret = Math.max(1, Math.round(r.exp(V.retraso))); let real = dia + ret; while (!laborable(real)) real++;
     const p = { id: `PC-${45000 + (++s.id.ped)}`, ...o, tPed: adelanto ? s.t - 5 * DIA : s.t, prom, t: prom + (real - dia) * DIA, tarde: real > dia, estado: 'Pedido' }; s.pedidos.push(p); if (s.pedidos.length > 160) s.pedidos.shift();
-    s.log('ERP', `Pedido ${p.id} a ${V.nombre.toLowerCase()}: ${o.acero ? `${o.bobs.length} bobinas, ${(o.kg / 1000).toFixed(1)} t` : `${o.palets} palés de ${COMPRAS[o.ref].nombre.toLowerCase()}`}`, p.id); vigila(s, p);
+    s.log('ERP', `Pedido ${p.id} a ${V.nombre.toLowerCase()}: ${o.acero ? `${o.bobs.length} bobinas, ${(o.kg / 1000).toFixed(1)} t` : `${o.palets} ${o.palets > 1 ? 'palés' : 'palé'} de ${baja(COMPRAS[o.ref].nombre)}`}`, p.id); const nom = V.nombre, que = o.acero ? `${o.bobs.length} bobinas` : `${o.palets} ${o.palets > 1 ? 'palés' : 'palé'} de ${baja(COMPRAS[o.ref].nombre)}`; s.cad(p.id, p.id, [['erp', 'edi', 'Pedido de compra (ORDERS)', { Pedido: p.id, Proveedor: nom, Material: que, Entrega: `día ${dia + 1}, ${String(Math.floor(prom % DIA / HORA)).padStart(2, '0')}:00` }], ['edi', 'prov', 'Pedido de compra (ORDERS)', { Pedido: p.id, Material: que }]]); vigila(s, p);
   }
   if (!adelanto) s.log('ERP', `MRP nocturno: ${lanza.length} pedidos lanzados`, 'MRP', lanza.length ? 1 : 0);
 }
-export function vigila(s, p) { s.en(p.t - s.t, () => { if (s.t < p.t - 1) return vigila(s, p); p.estado = 'Llegando'; s.proc(s.camionEntrada(p)); }); }
+// Dos horas antes, el proveedor avisa de lo que viene en el camión; después, el camión
+export function vigila(s, p) { s.en(p.t - 2 * HORA - s.t, () => { if (p.estado !== 'Pedido') return; if (s.t < p.t - 2 * HORA - 1) return vigila(s, p); p.estado = 'En camino'; s.albaran(p); s.en(p.t - s.t, () => { p.estado = 'Llegando'; s.proc(s.camionEntrada(p)); }); }); }
 
 // Proyección de las próximas campañas con el mismo criterio que usa la prensa
 export function programaPrensa(s, n = 9) {
@@ -77,7 +79,7 @@ export function programaPrensa(s, n = 9) {
 export function explosion(s, tipo, ref, n = 8) {
   const w0 = Math.floor(s.t / DIA / 7), esB = tipo === 'bob', pl = esB ? PROVEEDORES.Acero.plazo : COMPRAS[ref].plazo, lote = esB ? BOBINAS[ref].kg : COMPRAS[ref].palet * COMPRAS[ref].lote; let st = esB ? suma(s.bobinas, h => h.ref === ref && h.estado === 'libre' ? h.kg : 0) + (s.maq.PR1.bob && s.maq.PR1.bob.ref === ref ? s.maq.PR1.bob.kg : 0) : s.comp[ref].n;
   const hoy = s.diaN % 7, filas = [], ini = st; for (let i = 0; i < n; i++) {
-    const u = usoDiario(s, w0 + i), d = esB ? u.bob[ref] : u.comp[ref], bruto = d * (i ? labs(w0 + i) : Math.max(0, labs(w0) - hoy)), ss = d * (esB ? s.p.ssAcero : s.p.ssComp), rec = suma(s.pedidos, p => p.estado === 'Pedido' && Math.floor(p.t / DIA / 7) === w0 + i ? (esB ? (p.acero ? p.bobs.filter(x => x === ref).length * lote : 0) : p.ref === ref ? p.palets * COMPRAS[ref].palet : 0) : 0);
+    const u = usoDiario(s, w0 + i), d = esB ? u.bob[ref] : u.comp[ref], bruto = d * (i ? labs(w0 + i) : Math.max(0, labs(w0) - hoy)), ss = d * (esB ? s.p.ssAcero : s.p.ssComp), rec = suma(s.pedidos, p => porLlegar(p) && Math.floor(p.t / DIA / 7) === w0 + i ? (esB ? (p.acero ? p.bobs.filter(x => x === ref).length * lote : 0) : p.ref === ref ? p.palets * COMPRAS[ref].palet : 0) : 0);
     let fin = st + rec - bruto, plan = 0; if (fin < ss && i > Math.floor(pl / 7) - (pl % 7 ? 0 : 1)) { plan = Math.ceil((ss - fin) / lote) * lote; fin += plan; } filas.push({ w: w0 + i, bruto, rec, neto: Math.max(0, bruto + ss - st - rec), plan, fin, ss }); st = fin;
   } return { ini, pl, lote, filas };
 }

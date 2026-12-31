@@ -2,7 +2,7 @@
 import { LSKU, SKUS, COMPRAS, LUGARES as L, TROQUELES, BOBINAS, laborable } from './datos.js';
 import { suma, MIN, HORA, DIA } from './nucleo.js';
 import { PREVISTAS, ESTADOS } from './planta.js';
-import { tablaMPS, prevision } from './plan.js';
+import { tablaMPS, prevision, vigila } from './plan.js';
 
 export const REUNIONES = {
   N1: { nombre: 'Reunión de turno', nivel: 'Nivel 1', dur: 10, lugar: 'tabMontaje' }, N2: { nombre: 'Reunión de supervisión', nivel: 'Nivel 2', dur: 15, lugar: 'tabPlanta' }, N3: { nombre: 'Reunión de dirección', nivel: 'Nivel 3', dur: 20, lugar: 'obeya' },
@@ -72,7 +72,7 @@ function n3(s) {
   voces.push(di(s, 'DIR', rojo.length ? `Tenemos en rojo ${rojo.map(i => i.k.toLowerCase()).join(', ')}. Vamos una por una.` : 'Todo en verde. Revisamos riesgos y acabamos pronto.'));
   if (!ind[2].ok) voces.push(di(s, 'LOG', `Salieron ${d.enviosOk} de ${d.envios} camiones completos. Debemos ${n0(d.debe)} piezas al cliente.`)); if (!ind[1].ok) voces.push(di(s, 'CAL', `${d.malas} piezas a chatarra y ${d.retrabajo} a retrabajo.`)); if (!ind[3].ok) voces.push(di(s, 'PRO', `Lo que encarece la pieza es ${d.coste.urgente ? 'el transporte urgente' : buenas(d) < suma(LSKU, k => s.uso.sku[k]) * .95 ? 'haber hecho menos piezas con la misma gente' : 'la chatarra y la energía'}.`));
   const tarde = s.pedidos.filter(p => p.estado === 'Pedido' && p.tarde && p.prom < s.t + 4 * DIA); voces.push(di(s, 'COM', tarde.length ? `${tarde.length} pedidos vienen tarde: ${tarde.slice(0, 2).map(p => p.id).join(' y ')}.` : 'Los proveedores confirman sus fechas.'));
-  for (const p of tarde.slice(0, 1)) { const a = accion(s, `Reclamar ${p.id} y adelantar la entrega un día`, 'COM', .6, 'rec|' + p.id, () => { if (p.estado === 'Pedido' && p.t - DIA > s.t) { p.t -= DIA; const { t } = p; s.en(t - s.t, () => { if (p.estado === 'Pedido' && p.t <= s.t + 1) { p.estado = 'Llegando'; s.proc(s.camionEntrada(p)); } }); return 'El proveedor adelanta un día'; } return 'El proveedor no puede adelantarlo'; }); if (a) acc.push(a); }
+  for (const p of tarde.slice(0, 1)) { const a = accion(s, `Reclamar ${p.id} y adelantar la entrega un día`, 'COM', .6, 'rec|' + p.id, () => { if (p.estado === 'Pedido' && p.t - DIA > s.t) { p.t -= DIA; vigila(s, p); return 'El proveedor adelanta un día'; } return 'El proveedor no puede adelantarlo'; }); if (a) acc.push(a); }
   const def = Object.entries(d.defectos).filter(x => x[0] !== 'Rebaba o grieta').sort((a, b) => b[1] - a[1])[0]; if (!ind[1].ok && def) { const k = /Punto/.test(def[0]) ? 'sold' : /Cráter|Capa/.test(def[0]) ? 'cat' : 'mon'; const a = accion(s, `Informe A3 sobre ${def[0].toLowerCase()}`, 'CAL', 6, 'a3|' + k, () => { s.fCal[k] = Math.max(.4, s.fCal[k] * .85); return `Un 15 % menos de ${def[0].toLowerCase()}`; }); if (a) acc.push(a); }
   const debe = suma(LSKU, k => s.debe[k]), baja = LSKU.filter(k => s.nPT[k] < s.uso.sku[k] * .35), sab = s.diaN - s.diaN % 7 + 5; if (s.p.sabado && s.diaN % 7 >= 3 && (debe > 150 || baja.length > 1) && !s.sabados.has(sab)) { s.sabados.add(sab); s.log('RRHH', 'Dirección aprueba turno de mañana el sábado', 'RRHH', 1); voces.push(di(s, 'DIR', 'Abrimos el sábado por la mañana para recuperar.')); }
   acta(s, 'N3', voces, ind, acc);

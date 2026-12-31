@@ -51,4 +51,5 @@ export class Recurso {
   suelta() { const s = this.cola.shift(); if (s) this.sim.en(0, s.sigue); else this.libre++; }
 }
 export const suma = (l, f = x => x) => { let s = 0; for (const x of l) s += f(x); return s; };
+export const baja = t => /^.[A-Z0-9]/.test(t || '') ? t : (t || '').charAt(0).toLowerCase() + (t || '').slice(1); // en minúscula, salvo siglas
 export const pinza = (x, a, b) => x < a ? a : x > b ? b : x;
