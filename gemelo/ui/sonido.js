@@ -1,0 +1,9 @@
+// Ruido de fábrica sintetizado: golpe de prensa, chisporroteo de soldadura y rumor de fondo, según lo cerca que estés.
+export class Sonido {
+  constructor() { this.on = false; }
+  pon(si) { this.on = si; if (si && !this.x) { const x = this.x = new (window.AudioContext || window.webkitAudioContext)(), n = x.sampleRate * 2, b = this.b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.vol = x.createGain(); this.vol.gain.value = 0; this.vol.connect(x.destination); const r = x.createBufferSource(), f = x.createBiquadFilter(); this.f = x.createGain(); r.buffer = b; r.loop = true; f.type = 'lowpass'; f.frequency.value = 170; this.f.gain.value = .22; r.connect(f).connect(this.f).connect(this.vol); r.start(); } if (this.x) { this.x.resume(); this.vol.gain.setTargetAtTime(si ? .8 : 0, this.x.currentTime, .15); } }
+  golpe(d) { if (!this.on) return; const x = this.x, v = Math.min(1, 26 / (d + 12)) ** 2, t = x.currentTime, o = x.createOscillator(), g = x.createGain(); o.frequency.setValueAtTime(88, t); o.frequency.exponentialRampToValueAtTime(34, t + .2); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .34); o.connect(g).connect(this.vol); o.start(t); o.stop(t + .36); this.ruido(v * .3, .06, 1500, 'lowpass'); }
+  chispa(d) { if (this.on) this.ruido(Math.min(1, 14 / (d + 8)) ** 2 * .26, .16, 4200, 'highpass'); }
+  ruido(v, s, hz, tipo) { const x = this.x, t = x.currentTime, r = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); r.buffer = this.b; f.type = tipo; f.frequency.value = hz; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + s); r.connect(f).connect(g).connect(this.vol); r.start(t, Math.random()); r.stop(t + s + .02); }
+  fondo(marcha) { if (this.on) this.f.gain.setTargetAtTime(.03 + marcha * .22, this.x.currentTime, .6); }
+}

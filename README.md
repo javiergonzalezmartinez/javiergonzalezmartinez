@@ -89,6 +89,12 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 
 *A driving test for factory AIs. Play a shift yourself, or test any model. In Spanish and English.*
 
+### Gemelo de una fábrica
+
+**[Una fábrica entera en 3D](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/gemelo-digital/)**: del camión de acero a la expedición, con sus averías, sus reuniones diarias y su máster plan. Cada pieza tiene su código y se puede comparar un cambio antes de hacerlo. La planta es ficticia y cada cifra real lleva su fuente. El código está en [`gemelo/`](gemelo/).
+
+*A whole fictional factory in 3D, from the steel truck to shipping. In Spanish.*
+
 ### Seis herramientas para una fábrica
 
 Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/#herramientas), con el código en [`docs/`](docs/) y las pruebas en [`tests/`](tests/).

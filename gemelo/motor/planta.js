@@ -1,0 +1,420 @@
+// La planta: del camión de acero que entra al camión de piezas que sale. Cada bobina, contenedor, pieza, persona y carretilla es un objeto.
+import { Sim, Recurso, azar, huella, suma, pinza, MIN, HORA, DIA } from './nucleo.js';
+import * as D from './datos.js';
+import { ruta, recta } from './rutas.js';
+import { planInicial, revisaPlan, mrp, programaPrensa, usoDiario } from './plan.js';
+import { personal, conPersonas } from './personas.js';
+import { agenda } from './reuniones.js';
+
+const { SKUS, LSKU, PIEZAS, TROQUELES, BOBINAS, COMPRAS, MODOS, LINEAS, CELDAS, LUGARES: L } = D;
+export const ESTADOS = {
+  produciendo: 'Produciendo', cambio: 'Cambio de troquel', bobina: 'Cambio de bobina', averia: 'Avería', microparo: 'Microparo', sinMaterial: 'Sin material', bloqueada: 'Salida llena', sinPersona: 'Sin operario',
+  fresado: 'Fresado de electrodos', completo: 'Plan cubierto', reunion: 'Reunión de turno', descanso: 'Descanso', cerrado: 'Fuera de turno', preventivo: 'Preventivo', sinLuz: 'Sin tensión', vaciado: 'Vaciando la línea',
+};
+// Paradas previstas: no cuentan en el OEE
+export const PREVISTAS = new Set(['reunion', 'descanso', 'cerrado', 'preventivo', 'completo', 'vaciado']);
+
+class Zona { // huecos con posición fija en el plano
+  constructor(nombre, xs, zs, alturas, alto) { this.nombre = nombre; this.h = []; for (let k = 0; k < alturas; k++) for (const z of zs) for (const x of xs) this.h.push({ x, z, y: k * alto, hu: null }); }
+  mete(hu) { const s = this.h.find(q => !q.hu); if (s) { s.hu = hu; hu.hueco = s; } hu.zona = this.nombre; return s ? [s.x, s.z] : [this.h[0].x, this.h[0].z]; }
+  get ocupados() { let n = 0; for (const q of this.h) if (q.hu) n++; return n; }
+}
+const serie = (a, b, p) => { const l = []; for (let x = a; x <= b + 1e-6; x += p) l.push(+x.toFixed(2)); return l; };
+
+export class Planta extends Sim {
+  constructor(params = {}, semilla = 20270111, interv = []) {
+    super(); this.p = { ...D.PARAMS, ...params }; this.semilla = semilla; this.interv = []; this._az = {};
+    this.id = { bob: 0, cont: 0, pza: 0, ped: 0, env: 0, alb: 4900012000, acc: 0, camion: 0 };
+    this.hu = new Map(); this.piezas = new Map(); this.reg = []; this.nReg = 0; this.actas = []; this.acciones = []; this.reclam = []; this.incidentes = [];
+    this.sabados = new Set(); this.maq = {}; this.lmaq = []; this.camiones = []; this.dias = []; this.salidas = []; this.averias = []; this.cartas = { rebaba: [], pepita: [], capa: [], par: [], fuga: [] };
+    this.zonas = {
+      bobinas: new Zona('bobinas', serie(19.6, 32.8, 2.6), serie(6.5, 25, 3.6), 1, 2), componentes: new Zona('componentes', serie(18.6, 33, 1.6), [30.4, 34.6], 3, 1.7),
+      super: new Zona('super', serie(67.4, 75.2, 1.95), serie(5.5, 35.2, 1.48), 2, 1), crudo: new Zona('crudo', serie(67.4, 75.2, 1.95), serie(64, 75.4, 1.42), 2, 1.15), pintado: new Zona('pintado', serie(67.4, 75.2, 1.95), serie(49.6, 61, 1.42), 2, 1.15),
+      terminado: new Zona('terminado', serie(18.4, 32.6, 2.03), [46.6, 47.95, 50.6, 51.95, 54.6, 55.95, 58.6, 59.95, 62.6, 63.95, 66.6, 67.95, 70.6, 71.95, 74.6], 3, 1.1), cuarentena: new Zona('cuarentena', serie(3, 6.4, 1.7), serie(33, 38, 1.5), 1, 1),
+    };
+    this.bobinas = []; this.conts = {}; this.nP = {}; for (const r in PIEZAS) { this.conts[r] = []; this.nP[r] = 0; }
+    this.crudo = {}; this.pintado = {}; this.pt = {}; this.nCrudo = {}; this.nHorno = {}; this.nPint = {}; this.nLinea = {}; this.nPT = {}; this.debe = {};
+    for (const s of LSKU) { this.crudo[s] = []; this.pintado[s] = []; this.pt[s] = []; this.nCrudo[s] = this.nHorno[s] = this.nPint[s] = this.nLinea[s] = this.nPT[s] = this.debe[s] = 0; }
+    this.comp = {}; for (const c in COMPRAS) this.comp[c] = { palets: [], n: 0 }; this.repuestos = {}; this.pedidos = []; this.stockMin = {};
+    this.troq = {}; for (const t in TROQUELES) this.troq[t] = { golpes: Math.round(this.az('troquel').entre(4000, 34000)), vida: 42000, total: 0, en: 'estante', afilando: 0 };
+    this.coste = this.costeCero(); this.kwh = 0; this.gas = 0; this.dia0(); this.cuenta = { bobinasKg: 0, retalKg: 0, buenas: 0, chatarra: {}, expedidas: 0, hechas: {}, golpes: 0, soldadas: {}, consumo: {} };
+    for (const s of LSKU) { this.cuenta.hechas[s] = this.cuenta.chatarra[s] = this.cuenta.soldadas[s] = 0; }
+    this.calAhora = { ok: false, motivo: 'cerrado' }; this.sinLuzHasta = 0; this.pico = null; this.gripe = null;
+    this.creaMaquinas(); this.creaFlotas(); planInicial(this); personal(this); this.stockInicial(); for (let k = 1; k <= 12; k++) mrp(this, k); this.arranca(); agenda(this);
+    for (const i of interv) this.en(i.t, () => this.aplica(i));
+  }
+  az(n) { return this._az[n] || (this._az[n] = azar(this.semilla ^ huella(n))); }
+  dia0() { this.hoy = { malas: 0, buenas: {}, envios: 0, enviosOk: 0, pedidas: 0, servidas: 0, urgentes: 0, averias: 0, minAveria: 0, accidentes: 0, ausentes: 0, plantilla: 0, plazo: [], perdidas: {}, defectos: {}, perchas: 0, perchasVacias: 0, retrabajo: 0, coches: 0 }; for (const s of LSKU) this.hoy.buenas[s] = 0; }
+  costeCero() { return { acero: 0, componentes: 0, personas: 0, energia: 0, mantenimiento: 0, chatarra: 0, urgente: 0, fijos: 0, venta: 0, retal: 0 }; }
+  log(sis, txt, obj, nivel = 0) { this.nReg++; this.reg.push({ t: this.t, sis, txt, obj, nivel }); if (this.reg.length > 1600) this.reg.splice(0, 400); }
+  doc() { return ++this.id.alb; }
+  get diaN() { return Math.floor(this.t / DIA); }
+
+  // ---------- calendario ----------
+  turnosDia(d) { const w = d % 7; return d < 0 ? [] : w < 5 ? (this.p.noche ? ['M', 'T', 'N'] : ['M', 'T']) : w === 5 && this.sabados.has(d) ? ['M'] : []; }
+  cal(t, continuo) {
+    const d = Math.floor(t / DIA);
+    for (const e of [d - 1, d]) for (const k of this.turnosDia(e)) {
+      const [a, b] = D.TURNOS[k], q = t - (e * DIA + a * HORA); if (q < 0 || q >= (b - a) * HORA) continue;
+      const ini = t - q, fin = ini + (b - a) * HORA;
+      if (!continuo) { if (this.p.reuniones && q < 10 * MIN) return { ok: false, motivo: 'reunion', hasta: ini + 10 * MIN, turno: k }; if (q >= 4 * HORA && q < 4 * HORA + 20 * MIN) return { ok: false, motivo: 'descanso', hasta: ini + 4 * HORA + 20 * MIN, turno: k }; }
+      return { ok: true, turno: k, hasta: continuo ? fin : q < 4 * HORA ? ini + 4 * HORA : fin };
+    }
+    for (let e = d; ; e++) for (const k of this.turnosDia(e)) { const s = e * DIA + D.TURNOS[k][0] * HORA; if (s > t) return { ok: false, motivo: 'cerrado', hasta: s }; if (e > d + 9) return { ok: false, motivo: 'cerrado', hasta: t + DIA }; }
+  }
+  *calendario() { for (;;) { const c = this.cal(this.t + 0.01); for (const m of this.lmaq) this.acumula(m); this.calAhora = c; yield Math.min(c.hasta, (Math.floor(this.t / DIA) + 1) * DIA) - this.t + 0.02; } }
+
+  // ---------- máquinas ----------
+  creaMaquinas() {
+    const nueva = (id, tipo, nombre, zona, x, z, continuo) => {
+      const modos = MODOS[tipo].map(([n, mtbf, beta, mttr, senal, rep]) => { const m = { n, mtbf, beta, mttr, senal, rep, f: 1, uso: 0, vida: 0, veces: 0, min: 0 }; m.vida = this.az('av' + id).weib(beta, mtbf * HORA); m.uso = m.vida * this.az('av' + id).entre(0, .8); if (rep && !this.repuestos[rep]) this.repuestos[rep] = { n: 2, min: 1, pedido: 0 }; return m; });
+      const m = { id, tipo, nombre, zona, x, z, continuo, modos, estado: 'cerrado', desde: 0, detalle: '', acum: {}, buenas: 0, malas: 0, ideal: 0, micro: this.az('mi' + id).exp(1500), microF: 1, kwh: 0, hist: [], ciclo: { t0: 0, t1: 1 } };
+      this.maq[id] = m; this.lmaq.push(m); return m;
+    };
+    Object.assign(nueva('PR1', 'prensa', 'Prensa progresiva de 800 t', 'Prensas', 50, 15), { troquel: 'T11', cambioDe: null, bob: null, sig: null, golpe: 0, quedan: 0, fase: '' });
+    for (const [id, c] of Object.entries(CELDAS)) Object.assign(nueva(id, 'soldadura', `Celda ${id} · ${SKUS[c.sku].nombre}`, 'Soldadura', c.x, 18), { sku: c.sku, inv: {}, pend: {}, golpes: 0, fresados: 0, puntos: 0, carro: null });
+    Object.assign(nueva('CAT', 'catafo', 'Línea de cataforesis', 'Cataforesis', 105, 61, true), { perchas: [], avance: 0, a0: 0, v: 0, inv: {}, pend: {}, bano: { solidos: 19.4, volt: 262, temp: 31.5, ph: 5.8, horno: 175 }, sal: {} });
+    for (const [id, l] of Object.entries(LINEAS)) Object.assign(nueva(id, 'montaje', l.nombre, 'Montaje', 48, l.z), { L: l, sku: l.fam[0], pu: [], entrada: [], pendE: {}, lado: {}, caja: {}, para: false });
+  }
+  acumula(m) {
+    const dt = this.t - m.desde; if (dt <= 0) return; m.desde = this.t;
+    const c = this.calAhora, e = c.ok || m.continuo || m.estado === 'produciendo' ? m.estado : c.motivo; m.acum[e] = (m.acum[e] || 0) + dt;
+    const k = D.KW[m.tipo], kw = e === 'cerrado' ? k.espera * .12 : e === 'produciendo' || e === 'vaciado' ? k.marcha : k.espera, q = kw * dt / HORA; m.kwh += q; this.kwh += q; this.coste.energia += q * this.p.tarifaLuz;
+    if (m.tipo === 'catafo' && e !== 'cerrado') { const g = 420 * dt / HORA; this.gas += g; this.coste.energia += g * this.p.tarifaGas; }
+    if (!PREVISTAS.has(e) && e !== 'produciendo') { const h = this.hoy.perdidas, kk = m.id + '|' + e + (e === 'averia' ? '|' + m.detalle : ''); h[kk] = (h[kk] || 0) + dt / MIN; }
+  }
+  pon(m, e, det = '') { if (m.estado === e && m.detalle === det) return; this.acumula(m); m.estado = e; m.detalle = det; }
+  visto(m) { const c = this.calAhora; return c.ok || m.continuo || m.estado === 'produciendo' || m.estado === 'averia' || m.estado === 'preventivo' ? m.estado : c.motivo; }
+  *lista(m, puesto) { // espera a que haya turno, tensión y persona
+    for (;;) {
+      if (this.t < this.sinLuzHasta) { this.pon(m, 'sinLuz'); yield this.sinLuzHasta - this.t; continue; }
+      if (m.prev) { this.pon(m, 'preventivo', m.prev); yield 60; continue; }
+      const c = this.cal(this.t, m.continuo); if (!c.ok) { this.pon(m, c.motivo); yield c.hasta - this.t + 0.1; continue; }
+      if (puesto && this.cob[puesto] && !this.cob[puesto].ef) { this.pon(m, 'sinPersona'); yield 60; continue; }
+      return;
+    }
+  }
+  ef(puesto) { const c = this.cob[puesto]; return c && c.ef ? c.ef : 1; }
+  *desgasta(m, seg) { // tras cada ciclo: microparos y averías
+    if (m.fuerza) { const mo = m.fuerza; m.fuerza = null; yield* this.averia(m, mo); }
+    m.micro -= seg; if (m.micro <= 0) { const r = this.az('mi' + m.id); m.micro = r.exp({ prensa: 1500, soldadura: 430, catafo: 5200, montaje: 900 }[m.tipo] / m.microF); this.pon(m, 'microparo'); yield r.exp({ prensa: 55, soldadura: 26, catafo: 60, montaje: 38 }[m.tipo]); }
+    for (const mo of m.modos) { mo.uso += seg; if (mo.uso >= mo.vida) yield* this.averia(m, mo); }
+  }
+  renueva(m, mo) { mo.uso = 0; mo.vida = this.az('av' + m.id).weib(mo.beta, mo.mtbf * HORA * mo.f); }
+  *averia(m, mo) {
+    const t0 = this.t, r = this.az('rep'); this.pon(m, 'averia', mo.n); mo.veces++; this.hoy.averias++;
+    const av = { id: this.averias.length + 1, m: m.id, modo: mo.n, t0, t1: null, fase: 'Avisado', tec: null }; this.averias.push(av); if (this.averias.length > 400) this.averias.shift(); m.av = av;
+    this.log('PLC', `${m.nombre}: alarma por ${mo.n.toLowerCase()}`, m.id, 2); this.log('GMAO', `Orden de trabajo OT-${String(7000 + av.id)} abierta, prioridad alta`, m.id, 1);
+    yield this.tecnicos.pide(m.tipo === 'prensa' || m.tipo === 'catafo' ? 1 : 2);
+    const p = this.tomaTecnico(); av.tec = p ? p.nombre : 'Guardia'; av.fase = 'En camino'; if (p) { yield this.anda(p, [m.x + (m.tipo === 'catafo' ? -24 : 0), m.zTec || m.z + 6], `Repara ${m.id}`); } else yield 180;
+    av.fase = 'Diagnóstico'; yield r.ln(4 * MIN, .5);
+    if (mo.rep) { const q = this.repuestos[mo.rep]; if (q.n > 0) q.n--; else { av.fase = 'Esperando repuesto'; this.log('GMAO', `Sin repuesto: ${mo.rep}. Se pide urgente`, m.id, 2); this.coste.mantenimiento += 350; yield r.ln(110 * MIN, .3); } this.coste.mantenimiento += 140; if (q.n <= q.min && !q.pedido) { q.pedido = 1; this.en(4 * DIA, () => { q.n += 2; q.pedido = 0; this.log('GMAO', `Entran 2 uds. de ${mo.rep} en el almacén de repuestos`, 'taller'); }); } }
+    av.fase = 'Reparación'; const dur = r.ln(mo.mttr * MIN, .45); av.fin = this.t + dur; yield dur;
+    av.t1 = this.t; av.fase = 'Cerrada'; mo.min += (this.t - t0) / MIN; this.hoy.minAveria += (this.t - t0) / MIN; this.coste.mantenimiento += 60; this.renueva(m, mo); if (p) this.dejaTecnico(p); this.tecnicos.suelta(); m.av = null;
+    this.log('GMAO', `OT-${7000 + av.id} cerrada: ${mo.n.toLowerCase()} en ${m.id}, ${Math.round((this.t - t0) / MIN)} min parada`, m.id, 1);
+  }
+  *preventivo() { // cada noche, a las 22:15, con la planta parada
+    yield 22.25 * HORA;
+    for (;;) {
+      const d = this.diaN, w = d % 7; if (this.p.mantenimiento !== 'correctivo' && !(this.p.noche && w < 4)) {
+        const c = []; for (const m of this.lmaq) for (const mo of m.modos) { if (mo.beta < 1.35) continue; const real = mo.uso / mo.vida, calendario = mo.uso / (mo.mtbf * HORA * mo.f); const g = this.p.mantenimiento === 'predictivo' ? real : calendario; if (g > (this.p.mantenimiento === 'predictivo' ? .84 : .62)) c.push({ m, mo, g }); }
+        c.sort((a, b) => b.g - a.g); this.otPrev = [];
+        for (const { m, mo } of c.slice(0, w === 4 ? 9 : 4)) { m.prev = mo.n; this.otPrev.push({ m: m.id, n: mo.n, t: this.t }); this.log('GMAO', `Preventivo en ${m.id}: ${mo.n.toLowerCase()}`, m.id); this.en(100 * MIN, () => { this.renueva(m, mo); m.prev = null; this.coste.mantenimiento += 95; }); }
+        for (const t in this.troq) { const q = this.troq[t]; if (q.golpes > q.vida * .9 && q.en === 'estante') { q.en = 'matricería'; this.log('GMAO', `Troquel ${t} a matricería: ${q.golpes} golpes desde el último afilado`, t, 1); this.coste.mantenimiento += 900; this.en(20 * HORA, () => { q.en = 'estante'; q.golpes = 0; this.log('GMAO', `Troquel ${t} afilado y de vuelta al estante`, t); }); } }
+      }
+      yield DIA;
+    }
+  }
+
+  // ---------- transporte ----------
+  creaFlotas() {
+    const f = (tipo, n, x, z, vel) => ({ tipo, vel, cola: [], n: 0, veh: Array.from({ length: n }, (_, i) => ({ id: `${tipo === 'agv' ? 'AGV' : 'CAR'}-${i + 1}`, tipo, x: x + i * 1.6, z, mov: null, carga: null, bat: 60 + i * 13, libre: true, viajes: 0, m: 0, cargando: false })) });
+    this.flota = { carretilla: f('carretilla', this.p.carretillas, 19, 43.2, 2.2), agv: f('agv', this.p.agv, 80, 43.2, 1.3) };
+    this.grua = { x: 26, z: 14, mov: null, libre: new Recurso(this, 1), carga: null, viajes: 0 };
+    this.tecnicos = new Recurso(this, this.p.tecnicos); this.tecnicos.n0 = this.p.tecnicos; this.tren = { x: 33, z: 43.4, mov: null, carga: null, id: 'TREN', tipo: 'tren', viajes: 0 };
+  }
+  lleva(tipo, hu, de, a, prio = 5) { return sigue => { const f = this.flota[tipo]; f.cola.push({ hu, de, a, prio, n: f.n++, sigue }); f.cola.sort((x, y) => x.prio - y.prio || x.n - y.n); this.reparte(f); }; }
+  reparte(f) {
+    while (f.cola.length) { const o = f.cola[0]; let v = null, dm = 1e9; for (const q of f.veh) if (q.libre && !q.fuera) { const d = Math.abs(q.x - o.de[0]) + Math.abs(q.z - o.de[1]); if (d < dm) { dm = d; v = q; } } if (!v) return; f.cola.shift(); v.libre = false; this.proc(this.viaje(f, v, o)); }
+  }
+  *mueve(v, a, vel) { const r = ruta([v.x, v.z], a); if (r.m > .1) { v.mov = { r, t0: this.t, t1: this.t + r.m / vel }; yield r.m / vel; } v.x = a[0]; v.z = a[1]; v.mov = null; v.m += r.m; }
+  *viaje(f, v, o) {
+    if (f.tipo === 'carretilla') { const c = this.cal(this.t, true); if (!c.ok && !o.siempre) yield Math.max(0, c.hasta - this.t); }
+    yield* this.mueve(v, o.de, f.vel * 1.15); v.hace = 'Cogiendo'; yield 22; o.hu.llevado = v; v.carga = o.hu; if (o.hu.hueco) { o.hu.hueco.hu = null; o.hu.hueco = null; } v.hace = `${o.hu.nombre || o.hu.id}`;
+    yield* this.mueve(v, o.a, f.vel); yield 20; o.hu.llevado = null; v.carga = null; o.hu.x = o.a[0]; o.hu.z = o.a[1]; v.viajes++; v.hace = ''; v.bat -= f.tipo === 'agv' ? .5 : .32; this.en(0, o.sigue);
+    if (v.bat < 22) { v.cargando = true; yield* this.mueve(v, f.tipo === 'agv' ? [81, 44] : [19, 43.8], f.vel); yield (f.tipo === 'agv' ? 16 : 24) * MIN; v.bat = 92; v.cargando = false; }
+    v.libre = true; this.reparte(f);
+  }
+  *conGrua(de, a, hu) {
+    const g = this.grua; yield g.libre.pide(); const t = (x, z, X, Z) => Math.max(Math.abs(x - X) / .75, Math.abs(z - Z) / .45);
+    let d = t(g.x, g.z, de[0], de[1]); g.mov = { de: [g.x, g.z], a: de, t0: this.t, t1: this.t + d }; yield d; g.x = de[0]; g.z = de[1]; g.mov = { baja: 1, t0: this.t, t1: this.t + 34 }; yield 34; if (hu) { hu.llevado = g; g.carga = hu; if (hu.hueco) { hu.hueco.hu = null; hu.hueco = null; } }
+    d = t(g.x, g.z, a[0], a[1]); g.mov = { de: [g.x, g.z], a, t0: this.t, t1: this.t + d }; yield d; g.x = a[0]; g.z = a[1]; g.mov = { baja: 1, t0: this.t, t1: this.t + 38 }; yield 38; if (hu) { hu.llevado = null; g.carga = null; hu.x = a[0]; hu.z = a[1]; } g.mov = null; g.viajes++; g.libre.suelta();
+  }
+  nuevaHU(tipo, o) { const h = { id: '', tipo, n: 0, x: 0, y: 0, z: 0, hueco: null, llevado: null, t: this.t, ...o }; this.hu.set(h.id, h); return h; }
+  borraHU(h) { if (h.hueco) { h.hueco.hu = null; h.hueco = null; } this.hu.delete(h.id); }
+
+  // ---------- existencias de arranque ----------
+  creaBobina(tipo, prov = 'Acero') {
+    const r = this.az('acero'), B = BOBINAS[tipo], kg = Math.round(B.kg * r.entre(.94, 1.04)), n = ++this.id.bob;
+    return this.nuevaHU('bobina', { id: `BOB-${String(n).padStart(5, '0')}`, ref: tipo, nombre: `Bobina ${B.nombre}`, kg, kg0: kg, colada: `C${r.ent(210000, 289999)}`, prov, esp: +(B.esp + r.n(0, .012)).toFixed(3), rm: Math.round((B.calidad === 'DP780' ? 815 : B.calidad === 'HC420LA' ? 505 : 312) + r.n(0, 11)), estado: 'libre', hist: [[this.t, 'Existencia inicial']] });
+  }
+  stockInicial() {
+    const u = usoDiario(this, 0), r = this.az('ini');
+    for (const b in BOBINAS) { let kg = u.bob[b] * (this.p.ssAcero + 2); while (kg > 0) { const h = this.creaBobina(b); const [x, z] = this.zonas.bobinas.mete(h); h.x = x; h.z = z; this.bobinas.push(h); kg -= h.kg; } }
+    for (const c in COMPRAS) { let n = u.comp[c] * (this.p.ssComp + 3); while (n > 0) { this.entraPalet(c); n -= COMPRAS[c].palet; } }
+    for (const p in PIEZAS) { let n = u.pza[p] * r.entre(.9, 1.7); while (n > 0) { const h = this.nuevoCont(p); h.n = PIEZAS[p].cont; h.bob = this.bobinas.find(b => b.ref === TROQUELES[PIEZAS[p].troquel].bob); h.bob = { id: h.bob.id, colada: h.bob.colada, t: 0 }; h.golpe0 = 1; this.nP[p] += h.n; const [x, z] = this.zonas.super.mete(h); h.x = x; h.z = z; this.conts[p].push(h); n -= h.n; } }
+    const lote = (sku, dest, zona, cap, dias, clave, hasta) => { let n = Math.ceil(u.sku[sku] * dias / cap); while (n--) { const h = this.nuevaHU(zona === 'terminado' ? 'rack' : 'carro', { id: `${zona === 'terminado' ? 'RCK' : 'CAR'}-${String(++this.id.cont).padStart(6, '0')}`, ref: sku, nombre: SKUS[sku].nombre, pzas: [], cap, pint: hasta > 0 }); for (let i = 0; i < cap; i++) { const q = this.nuevaPieza(sku, null, hasta); h.pzas.push(q); q.hu = h.id; } h.n = cap; dest[sku].push(h); clave[sku] += cap; const [x, z] = this.zonas[zona].mete(h); h.x = x; h.z = z; } };
+    for (const s of LSKU) { lote(s, this.crudo, 'crudo', SKUS[s].carro, .1, this.nCrudo, 0); lote(s, this.pintado, 'pintado', SKUS[s].carro, .28, this.nPint, 1); lote(s, this.pt, 'terminado', SKUS[s].rack, 1.0, this.nPT, 2); }
+    this.iniciales = suma(LSKU, s => this.nCrudo[s] + this.nPint[s] + this.nPT[s]);
+  }
+  entraPalet(c) { const h = this.nuevaHU('palet', { id: `PAL-${String(++this.id.cont).padStart(6, '0')}`, ref: c, nombre: COMPRAS[c].nombre, n: COMPRAS[c].palet }); const [x, z] = this.zonas.componentes.mete(h); h.x = x; h.z = z; this.comp[c].palets.push(h); this.comp[c].n += h.n; return h; }
+  nuevoCont(p) { return this.nuevaHU('cont', { id: `CNT-${String(++this.id.cont).padStart(6, '0')}`, ref: p, nombre: PIEZAS[p].nombre, cap: PIEZAS[p].cont }); }
+  nuevaPieza(sku, cel, etapa = 0) {
+    const n = ++this.id.pza, q = { sn: `${sku}-${String(n).padStart(7, '0')}`, sku, t0: this.t, etapa, h: [], def: null, hu: null }; this.piezas.set(q.sn, q);
+    if (n % 5000 === 0) for (const [k, v] of this.piezas) if (v.fin && this.t - v.fin > 4 * DIA) this.piezas.delete(k); return q;
+  }
+
+  arranca() {
+    this.proc(this.calendario()); this.proc(this.prensa()); for (const id in CELDAS) this.proc(this.celda(this.maq[id])); this.proc(this.catafo());
+    for (const id in LINEAS) { const m = this.maq[id]; m.entrada = m.L.puestos.map(() => new Hueco(this)); m.pu = m.L.puestos.map(() => ({ hace: '', pza: null, t0: 0, t1: 1 })); m.L.puestos.forEach((p, i) => this.proc(this.puesto(m, i))); this.reponLado(m, true); }
+    this.proc(this.trenLogistico()); this.proc(this.preventivo()); this.proc(this.noche()); this.proc(this.expediciones()); this.proc(this.laboratorio()); this.colaRT = []; this.proc(this.retrabajo());
+  }
+
+  // ---------- prensa ----------
+  cobertura(t) { const u = this.uso, o = TROQUELES[t].sale; let c = 1e9; for (const p in o) c = Math.min(c, this.nP[p] / (u.pza[p] || 1)); return c; }
+  eligeTroquel() {
+    let mejor = null; for (const t in TROQUELES) { const q = this.troq[t]; if (q.en !== 'matricería' && q.golpes > q.vida * 1.02) { q.en = 'matricería'; this.log('GMAO', `Troquel ${t} retirado por rebaba: ${q.golpes} golpes sin afilar`, t, 2); this.coste.mantenimiento += 1500; this.en(30 * HORA, () => { q.en = 'estante'; q.golpes = 0; }); } if (q.en === 'matricería') continue; if (!this.bobinas.some(b => b.ref === TROQUELES[t].bob && b.estado === 'libre') && !(this.maq.PR1.bob && this.maq.PR1.bob.ref === TROQUELES[t].bob)) continue; const c = this.cobertura(t); if (!mejor || c < mejor.c) mejor = { t, c }; }
+    if (!mejor || mejor.c > .95) return null; const o = TROQUELES[mejor.t].sale, p = Object.keys(o)[0];
+    const cont = PIEZAS[p].cont / o[p], g = Math.ceil(this.uso.pza[p] * this.p.loteDias / o[p] / cont) * cont; return { t: mejor.t, golpes: g, c: mejor.c };
+  }
+  *prensa() {
+    const m = this.maq.PR1, r = this.az('prensa'); m.hu = {}; this.troq[m.troquel].en = 'prensa';
+    for (;;) {
+      yield* this.lista(m, 'PR1'); const s = this.eligeTroquel();
+      if (!s) { const falta = Object.keys(TROQUELES).some(t => this.cobertura(t) < .95); this.pon(m, falta ? 'sinMaterial' : 'completo', falta ? 'Falta acero o troquel' : ''); yield 120; continue; }
+      if (s.t !== m.troquel) yield* this.cambio(m, s.t);
+      m.quedan = s.golpes; m.lote = s.golpes; m.orden = `OF-${200000 + (++this.id.ped)}`; const T = TROQUELES[s.t], Q = this.troq[s.t], kg = D.kgGolpe(s.t);
+      this.log('MES', `Arranca ${m.orden}: ${s.golpes} golpes de ${T.nombre} (cobertura ${s.c.toFixed(1)} días)`, 'PR1');
+      while (m.quedan > 0) {
+        yield* this.lista(m, 'PR1'); if (Q.golpes > Q.vida * 1.03) break;
+        if (!m.bob || m.bob.kg < kg) { if (!(yield* this.ponBobina(m, T.bob))) break; }
+        if (m.bob.kg < 1100 && !m.sig && m.quedan * kg > m.bob.kg) this.preparaBobina(m, T.bob);
+        this.pon(m, 'produciendo', s.t); const seg = 60 / (T.gpm * this.p.gpm); m.ciclo = { t0: this.t, t1: this.t + seg }; yield seg;
+        m.golpe++; m.quedan--; Q.golpes++; Q.total++; m.bob.kg -= kg; this.cuenta.golpes++; this.cuenta.bobinasKg += kg; this.coste.acero += kg * BOBINAS[T.bob].eur; m.ideal += seg;
+        const reb = .035 + .10 * Math.pow(Q.golpes / Q.vida, 1.6) + r.n(0, .008), mala = r.si(.0025) || reb > .16; m.reb = reb; m.fuerza_t = T.tn * (1 + r.n(0, .012)) * (m.bob.rm / { B180: 815, B150: 505, B200: 505, B120: 312, B120A: 312 }[m.bob.ref]);
+        if (mala) { m.malas++; this.cuenta.retalKg += kg; this.hoy.defectos['Rebaba o grieta'] = (this.hoy.defectos['Rebaba o grieta'] || 0) + 1; this.coste.chatarra += kg * .6; }
+        else { m.buenas++; this.cuenta.retalKg += kg * .28; this.coste.retal += kg * .28 * .27; for (const p in T.sale) { let h = m.hu[p]; if (!h) { h = m.hu[p] = this.nuevoCont(p); h.x = 61 + (p === 'P10D' ? 1.7 : 0); h.z = 15; h.bob = { id: m.bob.id, colada: m.bob.colada, t: m.bob.tEntrada || 0 }; h.golpe0 = m.golpe; h.reb = reb; } h.n += T.sale[p]; this.nP[p] += T.sale[p]; if (h.n >= h.cap) { m.hu[p] = null; this.guardaCont(h); } } }
+        if (m.golpe % 120 === 0) this.carta('rebaba', reb, s.t);
+        yield* this.desgasta(m, seg);
+      }
+      for (const p in m.hu) if (m.hu[p]) { const h = m.hu[p]; m.hu[p] = null; if (h.n) this.guardaCont(h); else this.borraHU(h); }
+      this.log('ERP', `Notificación de ${m.orden}: ${s.golpes - m.quedan} golpes, movimiento 131, doc. ${this.doc()}`, 'PR1');
+    }
+  }
+  guardaCont(h) { const self = this; this.proc((function* () { h.y = 0; const a = self.zonas.super.mete(h), hueco = h.hueco; h.hueco = null; yield self.lleva('carretilla', h, [h.x, h.z], a, 4); h.hueco = hueco; h.x = a[0]; h.z = a[1]; self.conts[h.ref].push(h); self.log('WMS', `${h.id} (${h.n} × ${h.ref}) ubicado en supermercado`, h.id); })()); }
+  carta(k, v, ref) { const l = this.cartas[k]; l.push([this.t, v, ref]); if (l.length > 160) l.shift(); }
+  preparaBobina(m, tipo) { const b = this.sacaBobina(tipo); if (!b) return; m.sig = b; b.prep = true; const s = this; this.proc((function* () { yield* s.conGrua([b.x, b.z], [38, 19], b); b.prep = false; })()); }
+  sacaBobina(tipo) { const i = this.bobinas.findIndex(b => b.ref === tipo && b.estado === 'libre'); return i < 0 ? null : this.bobinas.splice(i, 1)[0]; }
+  *ponBobina(m, tipo) {
+    this.pon(m, 'bobina', 'Cambio de bobina'); if (m.bob) { this.borraHU(m.bob); this.cuenta.retalKg += Math.max(0, m.bob.kg); m.bob = null; }
+    let b = m.sig; if (b && b.ref !== tipo) { this.devuelve(b); b = null; } m.sig = null;
+    if (!b) { b = this.sacaBobina(tipo); if (!b) { this.log('MES', `No queda acero ${tipo}: la prensa se queda sin bobina`, 'PR1', 2); return false; } yield* this.conGrua([b.x, b.z], [40, 15], b); }
+    while (b.prep) yield 10; b.x = 40; b.z = 15; b.y = 0; yield 4.5 * MIN; m.bob = b; b.hist.push([this.t, 'Montada en la prensa']); this.log('ERP', `Salida de ${b.id}, colada ${b.colada}, a fabricación: movimiento 261, doc. ${this.doc()}`, b.id); return true;
+  }
+  devuelve(b) { const s = this; this.proc((function* () { const a = s.zonas.bobinas.mete(b), q = b.hueco; b.hueco = null; while (b.prep) yield 10; yield* s.conGrua([b.x, b.z], a, b); b.hueco = q; b.hist.push([s.t, `Vuelve al almacén con ${Math.round(b.kg)} kg`]); s.bobinas.unshift(b); })()); }
+  *cambio(m, t) {
+    const de = m.troquel, r = this.az('cambio'); m.cambioDe = de; m.cambioA = t; m.pasos = []; const t0 = this.t; this.pon(m, 'cambio', `${de} por ${t}`); this.log('MES', `Cambio de troquel: sale ${de}, entra ${t}`, 'PR1', 1);
+    if (m.bob && m.bob.ref !== TROQUELES[t].bob) { const b = m.bob; m.bob = null; if (b.kg > 350) this.devuelve(b); else { this.cuenta.retalKg += b.kg; this.borraHU(b); } } if (m.sig && m.sig.ref !== TROQUELES[t].bob) { this.devuelve(m.sig); m.sig = null; }
+    this.troq[t].en = 'prensa'; this.troq[de].en = 'cambio';
+    for (const [n, min, int] of D.PASOS_CAMBIO) { if (!int) continue; const d = r.ln(min * MIN * this.p.cambio, .22) / this.ef('PR1'); m.pasos.push({ n, t0: this.t, t1: this.t + d }); m.fase = n; yield d; if (this.troq[de].en === 'cambio' && n.startsWith('Meter')) this.troq[de].en = 'estante'; }
+    m.troquel = t; m.fase = ''; m.cambioDe = null; const kg = D.kgGolpe(t) * 5; this.cuenta.retalKg += kg; this.coste.chatarra += kg * .6; m.ultCambio = (this.t - t0) / MIN; (m.cambios = m.cambios || []).push([this.t, de, t, m.ultCambio]); if (m.cambios.length > 60) m.cambios.shift();
+    this.log('QMS', `Primera pieza de ${t} conforme. Cambio en ${m.ultCambio.toFixed(0)} min`, 'PR1', 1);
+  }
+
+  // ---------- soldadura ----------
+  pideCont(m, p) { // contenedor del supermercado a pie de celda
+    const l = this.conts[p]; if (!l.length) return; const h = l.shift(); m.pend[p] = (m.pend[p] || 0) + 1; const s = this, i = Object.keys(SKUS[m.sku].bom).indexOf(p), n = (m.inv[p] || []).length + m.pend[p];
+    this.proc((function* () { const a = [m.x - 4.4 + i * 5.2 + (n > 1 ? 1.8 : 0), 31.6]; yield s.lleva('carretilla', h, [h.x, h.z], a, 3); m.pend[p]--; (m.inv[p] = m.inv[p] || []).push(h); s.log('WMS', `${h.id} entregado en ${m.id}`, h.id); })());
+  }
+  *celda(m) {
+    const c = CELDAS[m.id], S = SKUS[c.sku], r = this.az('sol' + m.id), porRobot = S.puntos / c.robots, tSold = porRobot * D.SEG_PUNTO + c.mig; let sinMat = 0;
+    for (;;) {
+      yield* this.lista(m, m.id);
+      for (const p in S.bom) if ((m.inv[p] || []).length + (m.pend[p] || 0) < 2) this.pideCont(m, p);
+      const falta = Object.keys(S.bom).find(p => suma(m.inv[p] || [], h => h.n) < S.bom[p]);
+      if (falta) { this.pon(m, 'sinMaterial', falta); if (++sinMat === 20) this.log('MES', `${m.id} espera ${PIEZAS[falta].nombre.toLowerCase()}`, m.id, 1); yield 15; continue; } sinMat = 0;
+      if (this.nCrudo[c.sku] > this.uso.sku[c.sku] * .2 + S.carro) { this.pon(m, this.nPint[c.sku] + this.nHorno[c.sku] > this.uso.sku[c.sku] * .42 ? 'completo' : 'bloqueada'); yield 30; continue; }
+      const ef = this.ef(m.id), tc = r.ln(c.carga * 1.18, .2) / ef + tSold + r.ln(c.descarga * 1.15, .2) / ef;
+      this.pon(m, 'produciendo', c.sku); m.ciclo = { t0: this.t, t1: this.t + tc, carga: c.carga / ef, sold: tSold }; yield tc;
+      const q = this.nuevaPieza(c.sku), usa = {}; for (const p in S.bom) { let n = S.bom[p]; while (n > 0) { const h = m.inv[p][0]; if (!usa[p]) usa[p] = { hu: h.id, bob: h.bob.id, colada: h.bob.colada, tb: h.bob.t }; const k = Math.min(n, h.n); h.n -= k; n -= k; this.nP[p] -= k; if (!h.n) { m.inv[p].shift(); this.borraHU(h); } } } q.usa = usa;
+      m.golpes += porRobot; m.puntos += S.puntos; const w = m.golpes / 150, cap = (m.fresados % 25) / 25, pep = 6.05 - .38 * w - .22 * cap + r.n(0, .2), I = 9.4 + .35 * w + r.n(0, .08); q.sold = { c: m.id, t: this.t, pep: +pep.toFixed(2), kA: +I.toFixed(2), op: this.quien(m.id) };
+      if (S.puntos && this.cuenta.soldadas[c.sku] % 25 === 0) this.carta('pepita', pep, m.id); this.cuenta.soldadas[c.sku]++; m.ideal += c.carga + tSold + c.descarga;
+      const mal = pep < 5.0 || r.si(.0045 * this.fq('sold')); if (mal) { q.def = 'Punto débil'; this.hoy.defectos['Punto débil'] = (this.hoy.defectos['Punto débil'] || 0) + 1; if (r.si(.75)) { m.malas++; this.tira(q, 'Punto débil detectado en celda'); } }
+      if (!q.fin) { m.buenas++; if (!m.carro) { m.carro = this.nuevaHU('carro', { id: `CAR-${String(++this.id.cont).padStart(6, '0')}`, ref: c.sku, nombre: S.nombre, pzas: [], cap: S.carro, x: m.x + 5.2, z: 27.4 }); } m.carro.pzas.push(q); q.hu = m.carro.id; m.carro.n++; this.nCrudo[c.sku]++; if (m.carro.n >= S.carro) { const h = m.carro; m.carro = null; this.aZona(h, 'crudo', this.crudo, 4); } }
+      if (m.golpes >= 150) { m.golpes = 0; m.fresados++; this.pon(m, 'fresado', m.fresados % 25 ? '' : 'Cambio de capuchones'); yield m.fresados % 25 ? 12 : 4 * MIN; }
+      yield* this.desgasta(m, tc);
+    }
+  }
+  fq(k) { return (this.fCal && this.fCal[k]) || 1; }
+  aZona(h, zona, lista, prio, tipo = 'agv') { const s = this; this.proc((function* () { const a = s.zonas[zona].mete(h), q = h.hueco; h.hueco = null; yield s.lleva(tipo, h, [h.x, h.z], a, prio); h.hueco = q; lista[h.ref].push(h); })()); }
+  tira(q, porque) { q.fin = this.t; q.destino = 'Chatarra'; q.h.push([this.t, porque]); this.cuenta.chatarra[q.sku]++; this.hoy.malas++; this.coste.chatarra += SKUS[q.sku].precio * .45; }
+  quien(p) { const c = this.cob[p]; return c && c.p ? c.p.nombre : 'Sin asignar'; }
+
+  // ---------- cataforesis ----------
+  *catafo() {
+    const m = this.maq.CAT, r = this.az('cat');
+    for (;;) {
+      let c = this.cal(this.t, true); if (!m.perchas.length && !c.ok) { this.pon(m, 'cerrado'); yield c.hasta - this.t + .1; continue; }
+      if (this.t < this.sinLuzHasta) { this.pon(m, 'sinLuz'); yield this.sinLuzHasta - this.t; this.sobrecuece(m, 20); } while (m.prev && !m.perchas.length) { this.pon(m, 'preventivo', m.prev); yield 60; }
+      c = this.cal(this.t, true); let carga = null;
+      for (const s of LSKU) if (suma(m.inv[s] || [], h => h.n) + (m.pend[s] || 0) * SKUS[s].carro < SKUS[s].percha * 2 && this.crudo[s].length) this.traeCrudo(m, s);
+      if (c.ok) {
+        this.hoy.perchas++; m.lleno = false; let llenos = 0, k = null, cm = 1e9; for (const s of LSKU) { const n = suma(m.inv[s] || [], h => h.n), cob = (this.nPint[s] + this.nHorno[s] + this.nPT[s]) / this.uso.sku[s]; if (this.nPint[s] + this.nHorno[s] > this.uso.sku[s] * .55) { llenos++; continue; } if (n < SKUS[s].percha) continue; if (cob < cm) { cm = cob; k = s; } }
+        if (k) { const S = SKUS[k]; carga = { sku: k, a0: m.avance, pzas: [], t: this.t }; while (carga.pzas.length < S.percha) { const h = m.inv[k][0]; carga.pzas.push(h.pzas.shift()); h.n--; if (!h.n) { m.inv[k].shift(); this.borraHU(h); } } m.perchas.push(carga); this.nCrudo[k] -= S.percha; this.nHorno[k] += S.percha; m.ideal += this.p.pasoCatafo; }
+        else if (llenos === LSKU.length) m.lleno = true; else this.hoy.perchasVacias++;
+      }
+      const paso = this.p.pasoCatafo; this.pon(m, !c.ok ? 'vaciado' : m.lleno ? 'completo' : 'produciendo', carga ? carga.sku : 'percha vacía'); m.a0 = m.avance; m.ciclo = { t0: this.t, t1: this.t + paso }; yield paso; m.avance += D.PASO_M; m.a0 = m.avance;
+      const B = m.bano; B.solidos += r.n(-.004, .012); B.volt += (262 - B.volt) * .03 + r.n(0, .8); B.temp = 31.5 + r.n(0, .25); B.ph = 5.8 + r.n(0, .02); B.horno = 175 + r.n(0, .9);
+      while (m.perchas.length && m.avance - m.perchas[0].a0 >= 91) {
+        const h = m.perchas.shift(), S = SKUS[h.sku]; this.nHorno[h.sku] -= h.pzas.length; let ok = 0, um = 0;
+        for (const q of h.pzas) { q.cat = { t: this.t, um: +(20.5 + (B.volt - 262) * .06 + (B.solidos - 19.4) * 1.4 + r.n(0, .9)).toFixed(1), volt: Math.round(B.volt), horno: Math.round(B.horno) }; um = q.cat.um; let d = null; if (h.quemada) d = 'Sobrecocción'; else if (q.cat.um < 16) d = 'Capa fina'; else if (r.si(.0075 * this.fq('cat'))) d = 'Cráter o escurrido';
+          if (d) { this.hoy.defectos[d] = (this.hoy.defectos[d] || 0) + 1; if (d === 'Sobrecocción' && r.si(.3)) { this.tira(q, d); m.malas++; continue; } q.def = q.def || d; if (r.si(.7)) { m.malas++; this.aRetrabajo(q, d); continue; } }
+          ok++; m.buenas++; let k = m.sal[h.sku]; if (!k) { k = m.sal[h.sku] = this.nuevaHU('carro', { id: `CAR-${String(++this.id.cont).padStart(6, '0')}`, ref: h.sku, nombre: S.nombre, pzas: [], cap: S.carro, pint: true, x: 82, z: 50.4 + LSKU.indexOf(h.sku) * 1.6 }); } k.pzas.push(q); q.hu = k.id; k.n++; this.nPint[h.sku]++; if (k.n >= S.carro) { m.sal[h.sku] = null; this.aZona(k, 'pintado', this.pintado, 2); } }
+        if (++this.id.env % 6 === 0) this.carta('capa', um, h.sku);
+      }
+      const t0 = this.t; yield* this.desgasta(m, paso); if (this.t - t0 > 15 * MIN) this.sobrecuece(m, (this.t - t0) / MIN);
+    }
+  }
+  sobrecuece(m, min) { let n = 0; for (const h of m.perchas) { const d = m.avance - h.a0; if (d > 60 && d < 80) { h.quemada = true; n++; } } if (n) this.log('QMS', `Horno parado ${Math.round(min)} min con ${n} perchas dentro: piezas a revisión por sobrecocción`, 'CAT', 2); }
+  traeCrudo(m, s) { const h = this.crudo[s].shift(); m.pend[s] = (m.pend[s] || 0) + 1; const me = this; this.proc((function* () { const i = LSKU.indexOf(s); yield me.lleva('agv', h, [h.x, h.z], [80.6 + (i % 2) * 1.8, 71 + (i >> 1) * 2.2], 1); m.pend[s]--; (m.inv[s] = m.inv[s] || []).push(h); })()); }
+  *laboratorio() { const m = this.maq.CAT; yield 7 * HORA; for (;;) { if (this.cal(this.t, true).ok) { const B = m.bano, bajo = B.solidos < 18.9; if (bajo) B.solidos += .9; else if (B.solidos > 20.2) B.solidos -= .7; this.log('QMS', `Laboratorio: sólidos ${B.solidos.toFixed(1)} %, pH ${B.ph.toFixed(2)}, ${Math.round(B.volt)} V${bajo ? '. Se añade pasta' : ''}`, 'CAT'); } yield 4 * HORA; } }
+
+  // ---------- montaje ----------
+  eligeSku(m) {
+    let k = null, cm = 1e9; for (const s of m.L.fam) { const total = this.nPT[s] + this.nLinea[s] - this.debe[s], cob = total / this.uso.sku[s]; if (cob >= this.p.stockPT) continue; if (!this.pintado[s].length && !(m.mesa && m.mesa.ref === s && m.mesa.n)) { m.falta = s; continue; } if (cob < cm) { cm = cob; k = s; } } return k;
+  }
+  *puesto(m, i) {
+    const P = m.L.puestos[i], ult = i === m.L.puestos.length - 1, id = `${m.id}.${i}`, r = this.az('mon' + id), std = suma(P.tareas, t => t[1]); let nRack = 0; const me = m.pu[i];
+    const peor = Math.max(...m.L.puestos.map(p => suma(p.tareas, t => t[1])));
+    for (;;) {
+      let q;
+      if (i === 0) {
+        yield* this.lista0(m); m.falta = null;
+        if (!nRack || (!m.mesa || !m.mesa.n)) { const s = this.eligeSku(m); if (!s) { this.pon(m, m.falta ? 'sinMaterial' : 'completo', m.falta || ''); me.hace = m.falta ? 'Espera piezas pintadas' : 'Plan cubierto'; yield 20; continue; } if (!m.mesa || !m.mesa.n || m.mesa.ref !== s) { yield* this.traePintado(m, s); } if (!nRack) nRack = SKUS[s].rack; m.sku = s; }
+        q = m.mesa.pzas.shift(); m.mesa.n--; nRack--; this.nPint[q.sku]--; this.nLinea[q.sku]++; q.hu = m.id; if (!m.mesa.n) { this.borraHU(m.mesa); m.mesa = null; }
+      } else { me.hace = 'Espera pieza'; q = yield m.entrada[i].saca(); yield* this.lista0(m); }
+      while (m.para) { me.hace = 'Línea parada'; yield 12; }
+      if (P.usa) for (;;) { const f = Object.keys(P.usa).find(c => (m.lado[c] || 0) < P.usa[c]); if (!f) { for (const c in P.usa) { m.lado[c] -= P.usa[c]; this.coste.componentes += P.usa[c] * COMPRAS[c].eur; this.cuenta.consumo[c] = (this.cuenta.consumo[c] || 0) + P.usa[c]; } break; } me.hace = 'Falta ' + COMPRAS[f].nombre.toLowerCase(); this.pon(m, 'sinMaterial', f); if (!m.avisoComp || this.t - m.avisoComp > HORA) { m.avisoComp = this.t; this.log('MES', `${m.id} parada: falta ${COMPRAS[f].nombre.toLowerCase()}`, m.id, 2); } yield 30; }
+      this.pon(m, 'produciendo', m.sku); const ef = this.cob[id] && this.cob[id].ef ? this.cob[id].ef : .62, d = r.ln(std, .1) / ef; me.pza = q.sn; me.hace = P.n; me.t0 = this.t; me.t1 = this.t + d; yield d; me.pza = null;
+      if (P.usa && P.usa.TOR) { const par = r.n(25, .55); (q.par = q.par || []).push(+par.toFixed(1)); if (this.id.pza % 9 === 0) this.carta('par', par, m.id); }
+      if (P.usa && r.si(.0016 * this.fq('mon'))) { q.def = q.def || 'Montaje incompleto'; this.hoy.defectos['Montaje incompleto'] = (this.hoy.defectos['Montaje incompleto'] || 0) + 1; }
+      if (P.prueba) { let mal = q.def && !r.si(this.p.escape); if (P.prueba === 'Fugas') { const f = Math.max(.2, r.ln(1.9, .42)); q.fuga = +f.toFixed(2); this.carta('fuga', f, m.id); if (f > 5.2) { mal = true; q.def = q.def || 'Fuga'; this.hoy.defectos.Fuga = (this.hoy.defectos.Fuga || 0) + 1; } } q.ok = !mal; if (mal) { m.malas++; this.nLinea[q.sku]--; this.aRetrabajo(q, q.def); continue; } }
+      if (!ult) { me.hace = 'Pasa pieza'; yield m.entrada[i + 1].mete(q); continue; }
+      q.mon = { l: m.id, t: this.t }; q.etapa = 2; m.buenas++; m.ideal += peor; this.embala(m, q);
+      this.micL(m); for (const mo of m.modos) { mo.uso += peor; if (mo.uso >= mo.vida || m.fuerza) { const x = m.fuerza || mo; m.fuerza = null; m.para = true; yield* this.averia(m, x); m.para = false; } }
+      if (m.micro <= 0) { m.micro = this.az('mi' + m.id).exp(900 / m.microF); m.para = true; this.pon(m, 'microparo'); yield this.az('mi' + m.id).exp(38); m.para = false; }
+    }
+  }
+  micL(m) { m.micro -= 40; }
+  *lista0(m) { for (;;) { if (this.t < this.sinLuzHasta) { this.pon(m, 'sinLuz'); yield this.sinLuzHasta - this.t; continue; } if (m.prev) { this.pon(m, 'preventivo', m.prev); yield 60; continue; } const c = this.cal(this.t); if (!c.ok) { yield c.hasta - this.t + .1; continue; } return; } }
+  *traePintado(m, s) { if (m.mesa && m.mesa.n) { const h = m.mesa; m.mesa = null; this.aZona(h, 'pintado', { [h.ref]: { push: x => this.pintado[h.ref].unshift(x) } }, 3); } const h = this.pintado[s].shift(); if (!m.buenas) this.pon(m, 'sinMaterial', s); yield this.lleva('agv', h, [h.x, h.z], [63.4, m.z - 1.2], 1); m.mesa = h; }
+  embala(m, q) {
+    const S = SKUS[q.sku]; let h = m.caja[q.sku]; if (!h) h = m.caja[q.sku] = this.nuevaHU('rack', { id: `RCK-${String(++this.id.cont).padStart(6, '0')}`, ref: q.sku, nombre: S.nombre, pzas: [], cap: S.rack, pint: true, x: 36.9, z: m.z + (q.sku === 'LAR-D' ? 1.6 : -.4) });
+    h.pzas.push(q); q.hu = h.id; h.n++; this.nLinea[q.sku]--; this.nPT[q.sku]++; this.hoy.buenas[q.sku]++; this.cuenta.hechas[q.sku]++; this.cuenta.buenas++;
+    if (h.n >= S.rack) { m.caja[q.sku] = null; this.log('MES', `${h.id} completo: ${h.n} × ${q.sku}. Etiqueta impresa`, h.id); this.log('ERP', `Entrada de producto terminado, movimiento 131, doc. ${this.doc()}`, h.id); this.aZona(h, 'terminado', this.pt, 4, 'carretilla'); }
+  }
+  aRetrabajo(q, d) { this.colaRT.push(q); q.h.push([this.t, `A retrabajo: ${d}`]); q.hu = 'cuarentena'; this.hoy.retrabajo++; }
+  *retrabajo() { const r = this.az('rt'); for (;;) { yield* (function* (s) { for (;;) { const c = s.cal(s.t); if (c.ok && s.colaRT.length) return; yield c.ok ? 120 : c.hasta - s.t + .1; } })(this); const q = this.colaRT.shift(); yield r.ln(7 * MIN, .3); if (r.si(q.def === 'Punto débil' ? .7 : .86)) { const viene = q.cat && !q.mon && q.ok === undefined; q.h.push([this.t, 'Retrabajada y conforme']); q.def = null; if (viene) { const S = SKUS[q.sku], l = this.pintado[q.sku], h = l.find(x => x.n < S.carro); if (h) { h.pzas.push(q); h.n++; q.hu = h.id; } else { const k = this.nuevaHU('carro', { id: `CAR-${String(++this.id.cont).padStart(6, '0')}`, ref: q.sku, nombre: S.nombre, pzas: [q], n: 1, cap: S.carro, pint: true, x: 8, z: 37 }); q.hu = k.id; this.aZona(k, 'pintado', this.pintado, 4); } this.nPint[q.sku]++; } else { q.ok = true; q.mon = q.mon || { l: SKUS[q.sku].linea, t: this.t }; q.etapa = 2; this.nLinea[q.sku]++; this.embala(this.maq[SKUS[q.sku].linea], q); } } else this.tira(q, 'No recuperable en retrabajo'); } }
+  reponLado(m, ini) { let n = 0; m.L.puestos.forEach(P => { for (const c in P.usa || {}) { const S = m.L.fam.reduce((a, s) => a + this.uso.sku[s] * (SKUS[s].compra[c] || 0), 0), max = Math.ceil(S / 16 * 2.4), falta = max - (m.lado[c] || 0), t = Math.min(falta, this.comp[c].n); if (t > 0 && (ini || falta > max * .15)) { this.saca(c, t); m.lado[c] = (m.lado[c] || 0) + t; n++; } } }); return n; }
+  saca(c, n) { const C = this.comp[c]; C.n -= n; while (n > 0 && C.palets.length) { const h = C.palets[0], k = Math.min(n, h.n); h.n -= k; n -= k; if (h.n <= 0) { C.palets.shift(); this.borraHU(h); } } }
+  *trenLogistico() { const v = this.tren; v.m = 0; for (;;) { const c = this.cal(this.t); if (!c.ok) { yield c.hasta - this.t + 60; continue; } v.hace = 'Cargando cajas'; yield 5 * MIN; v.carga = { cajas: 9 }; for (const id of ['M1', 'M2', 'M3']) { const m = this.maq[id]; yield* this.mueve(v, [63.8, m.z + 3.4], 1.6); v.hace = `Repone ${id}`; yield 80; const n = this.reponLado(m); if (n) this.log('WMS', `Tren logístico repone ${n} referencias en ${id}`, id); v.carga.cajas -= 3; } v.carga = null; yield* this.mueve(v, [33, 43.4], 1.6); v.viajes++; yield 14 * MIN; } }
+
+  // ---------- entradas ----------
+  *camionEntrada(ped) {
+    const r = this.az('cam'), c = this.nuevoCamion('entrada', ped.prov, ped.acero ? 'Bobinas' : 'Componentes'); this.log('WMS', `Camión ${c.mat} en garita, pedido ${ped.id}`, c.id);
+    c.fase = 'Garita y báscula'; yield* this.rueda(c, [[-75, 40], [-34, 40]], 5); yield r.ln(5 * MIN, .3); c.fase = 'Espera muelle'; const mu = ped.acero ? 0 : 1; yield this.muelleE[mu].pide(); const z = [12, 22][mu];
+    c.fase = 'Maniobra'; yield* this.rueda(c, [[-34, 40], [-27, z]], 2.2); yield* this.rueda(c, [[-27, z], [-.6, z]], .7, true); c.muelle = mu; yield 4 * MIN; c.fase = 'Descarga'; c.abierto = true;
+    const cargas = []; if (ped.acero) for (const b of ped.bobs) { const h = this.creaBobina(b); h.hist = [[this.t, `Llega en ${c.mat}`]]; h.x = -2 - cargas.length * 3.2; h.z = z; h.y = 1.2; h.camion = c.id; cargas.push(h); } else for (let i = 0; i < ped.palets; i++) cargas.push(this.nuevaHU('palet', { id: `PAL-${String(++this.id.cont).padStart(6, '0')}`, ref: ped.ref, nombre: COMPRAS[ped.ref].nombre, n: COMPRAS[ped.ref].palet, x: -2 - i * 1.4, z, y: 1.2, camion: c.id }));
+    for (const h of cargas) {
+      if (ped.acero) { const a = this.zonas.bobinas.mete(h), q = h.hueco; h.hueco = null; yield* this.conGrua([1.5, z], a, h); h.y = 0; h.hueco = q; h.tEntrada = this.t; const mala = r.si(.012); h.estado = mala ? 'bloqueada' : 'libre'; h.hist.push([this.t, mala ? 'Bloqueada: certificado fuera de tolerancia' : 'Ubicada y liberada con certificado 3.1']); this.log('QMS', `${h.id}: Rm ${h.rm} MPa, espesor ${h.esp} mm. ${mala ? 'BLOQUEADA' : 'Conforme'}`, h.id, mala ? 2 : 0); if (mala) this.en(6 * HORA, () => { this.log('QMS', `${h.id} devuelta al proveedor`, h.id, 1); this.borraHU(h); this.porque = 'Bobina devuelta'; }); else this.bobinas.push(h); }
+      else { const a = this.zonas.componentes.mete(h), q = h.hueco; h.hueco = null; yield this.lleva('carretilla', h, [2, z], a, 6); h.y = 0; h.hueco = q; this.comp[h.ref].palets.push(h); this.comp[h.ref].n += h.n; }
+      h.camion = null;
+    }
+    ped.estado = 'Recibido'; ped.tRec = this.t; this.log('ERP', `Entrada de mercancía del pedido ${ped.id}, movimiento 101, doc. ${this.doc()}`, ped.id); c.fase = 'Firma del CMR'; yield 6 * MIN; c.abierto = false; this.muelleE[mu].suelta(); c.fase = 'Sale'; yield* this.rueda(c, [[-.6, z], [-27, z], [-34, 44], [-75, 44]], 3); this.camiones.splice(this.camiones.indexOf(c), 1);
+  }
+  nuevoCamion(tipo, de, lleva) { const r = this.az('mat'), L = 'BCDFGHJKLMNPRSTVWXYZ'; const c = { id: `CAM-${++this.id.camion}`, tipo, de, lleva, mat: `${r.ent(1000, 9999)} ${L[r.ent(0, 19)]}${L[r.ent(0, 19)]}${L[r.ent(0, 19)]}`, x: -75, z: 40, rumbo: Math.PI / 2, mov: null, fase: 'En camino', t: this.t, carga: [] }; this.camiones.push(c); return c; }
+  *rueda(c, pts, vel, atras) { const r = recta(pts); c.mov = { r, t0: this.t, t1: this.t + r.m / vel, atras: !!atras }; yield r.m / vel; const p = pts[pts.length - 1]; c.x = p[0]; c.z = p[1]; c.atras = !!atras; c.mov = null; }
+
+  // ---------- expediciones ----------
+  *expediciones() {
+    this.muelleE = [new Recurso(this, 1), new Recurso(this, 1)]; this.muelleS = [new Recurso(this, 1), new Recurso(this, 1)]; const H = [8, 10.5, 13, 15.5, 18, 20.5]; this.ventanas = H; const redondeo = {}; for (const s of LSKU) redondeo[s] = 0;
+    for (;;) {
+      const d = this.diaN; if (d % 7 < 5) {
+        const pl = this.demandaDia(d); this.hoy.coches = Math.round(pl); this.log('EDI', `DELJIT recibido: ${Math.round(pl)} coches para hoy en ${H.length} salidas`, 'EDI');
+        H.forEach((h, i) => { const lin = {}; for (const s of LSKU) { redondeo[s] += pl * SKUS[s].porCoche / H.length; const n = Math.max(0, Math.round(redondeo[s] / SKUS[s].rack)); lin[s] = n; redondeo[s] -= n * SKUS[s].rack; } const e = { id: `EXP-${10000 + (++this.id.env)}`, t: d * DIA + h * HORA, lin, serv: {}, estado: 'Pendiente', i }; this.salidas.push(e); if (this.salidas.length > 90) this.salidas.shift(); this.en(e.t - 50 * MIN - this.t, () => this.proc(this.camionSalida(e))); });
+      }
+      yield (d + 1) * DIA - this.t + 1;
+    }
+  }
+  *camionSalida(e) {
+    const c = this.nuevoCamion('salida', 'Cliente', 'Piezas terminadas'), mu = e.i % 2; e.camion = c.mat; yield* this.rueda(c, [[-75, 40], [-34, 40]], 5); c.fase = 'Garita'; yield 3 * MIN; c.fase = 'Espera muelle'; yield this.muelleS[mu].pide(); const z = [54, 64][mu];
+    c.fase = 'Maniobra'; yield* this.rueda(c, [[-34, 40], [-27, z]], 2.2); yield* this.rueda(c, [[-27, z], [-.6, z]], .7, true); c.abierto = true; c.fase = 'Carga'; e.estado = 'Cargando'; let pend = 0; const s = this;
+    const quiere = {}; for (const k of LSKU) { quiere[k] = e.lin[k] + Math.round(this.debe[k] / SKUS[k].rack); e.serv[k] = 0; }
+    for (;;) {
+      let algo = false, falta = false;
+      for (const k of LSKU) while (quiere[k] > 0) { if (!this.pt[k].length) { falta = true; break; } const h = this.pt[k].shift(); quiere[k]--; pend++; algo = true; this.proc((function* () { yield s.lleva('carretilla', h, [h.x, h.z], [1.5, z], 1); s.carga(e, c, h, z); pend--; })()); }
+      if (!falta && !pend) break; if (falta && this.t > e.t + 25 * MIN && !pend) break; yield 20;
+    }
+    let ped = 0, ser = 0, tarde = 0; for (const k of LSKU) { const R = SKUS[k].rack, nuevo = e.lin[k]; ped += nuevo * R; const antes = Math.round(this.debe[k] / R); const paraHoy = Math.max(0, e.serv[k] - antes); ser += Math.min(nuevo, paraHoy) * R; this.debe[k] = Math.max(0, (antes + nuevo - e.serv[k]) * R); tarde += this.debe[k]; }
+    if (this.t < e.t - 6 * MIN) { c.fase = 'Precintado y albarán'; yield e.t - 6 * MIN - this.t; } this.log('EDI', `DESADV enviado: ${e.id}, ${suma(LSKU, k => e.serv[k])} contenedores`, e.id); yield 6 * MIN;
+    e.tSal = this.t; const ok = ser >= ped && this.t <= e.t + 10 * MIN; e.estado = ok ? 'Completa a tiempo' : ser >= ped ? 'Completa con retraso' : 'Incompleta'; e.faltan = ped - ser; this.hoy.envios++; if (ok) this.hoy.enviosOk++; this.hoy.pedidas += ped; this.hoy.servidas += ser;
+    if (!ok) this.log('ERP', `${e.id}: ${e.estado.toLowerCase()}${e.faltan ? `, faltan ${e.faltan} piezas` : ''}`, e.id, 2); if (tarde > 0 && e.faltan) { this.coste.urgente += 950; this.hoy.urgentes++; this.log('ERP', 'Se contrata un transporte urgente para el pendiente', e.id, 2); }
+    c.abierto = false; this.muelleS[mu].suelta(); c.fase = 'Sale'; yield* this.rueda(c, [[-.6, z], [-27, z], [-34, 44], [-75, 44]], 3); this.camiones.splice(this.camiones.indexOf(c), 1);
+  }
+  carga(e, c, h, z) {
+    const S = SKUS[h.ref]; e.serv[h.ref]++; c.carga.push(h.ref); this.hu.delete(h.id); this.nPT[h.ref] -= h.n; this.cuenta.expedidas += h.n; this.coste.venta += h.n * S.precio; const r = this.az('cli');
+    for (const q of h.pzas) { q.fin = this.t; q.destino = `${e.id} · ${c.mat}`; if (q.usa) { let tb = 1e12; for (const p in q.usa) tb = Math.min(tb, q.usa[p].tb || 0); this.hoy.plazo.push((this.t - q.t0) / HORA); } if (q.def && r.si(.15)) this.en(r.entre(1, 3) * DIA, () => this.reclama(q)); }
+    this.log('WMS', `${h.id} cargado en ${c.mat}, salida 601`, h.id);
+  }
+  reclama(q) { this.reclam.push({ t: this.t, sn: q.sn, def: q.def, sku: q.sku, estado: 'Abierta' }); if (this.reclam.length > 60) this.reclam.shift(); this.log('QMS', `Reclamación de cliente: ${q.def.toLowerCase()} en ${q.sn}`, q.sn, 2); this.coste.chatarra += 180; }
+  demandaDia(d) { const w = Math.floor(d / 7), sem = this.plan.dem[w] || this.plan.dem[this.plan.dem.length - 1]; let x = sem / 5 * (1 + .035 * Math.sin(d * 12.9898 + this.semilla % 97)); if (this.pico && d >= this.pico.d0 && d < this.pico.d0 + 5) x *= this.pico.f; return x; }
+
+  // ---------- noche: planificación, cierre del día ----------
+  *noche() {
+    for (;;) {
+      yield (this.diaN + 1) * DIA - this.t - 5; for (const m of this.lmaq) this.acumula(m); this.cierraDia(); yield 10;
+      const b = 9 + 85; this.kwh += b * 10; this.coste.energia += b * 10 * this.p.tarifaLuz; yield 2 * HORA; revisaPlan(this); mrp(this);
+    }
+  }
+  cierraDia() {
+    const d = this.diaN, h = this.hoy, trabajado = this.turnosDia(d).length, R = { d, trabajado, oee: {}, acum: {}, ...h, coste: { ...this.coste }, kwh: this.kwh, gas: this.gas, wip: this.wip(), pt: { ...this.nPT }, debe: suma(LSKU, s => this.debe[s]), acero: suma(this.bobinas, b => b.kg), bobOk: true };
+    for (const m of this.lmaq) { const o = this.oee(m); R.oee[m.id] = o; R.acum[m.id] = { ...m.acum }; m.acum = {}; m.buenas = m.malas = m.ideal = 0; }
+    const n = h.plazo.length; R.plazoN = n; R.plazo = n ? suma(h.plazo) / n : null;
+    if (trabajado) { this.coste.fijos += 13500; if (this.az('seg').si(1 / 420)) { this.sinAcc = 0; R.accidentes = 1; this.log('RRHH', 'Accidente leve con baja: corte en una mano al manipular retal', 'RRHH', 2); } } this.sinAcc = (this.sinAcc ?? 137) + 1; R.coste = { ...this.coste }; this.dias.push(R); if (this.dias.length > 400) this.dias.shift(); this.coste = this.costeCero(); this.kwh = 0; this.gas = 0; this.dia0();
+  }
+  wip() { return suma(LSKU, s => this.nCrudo[s] + this.nHorno[s] + this.nPint[s] + this.nLinea[s]); }
+  oee(m) { // disponibilidad × rendimiento × calidad, con las paradas previstas fuera
+    let ab = 0, mar = 0; for (const e in m.acum) { if (PREVISTAS.has(e)) continue; ab += m.acum[e]; if (e === 'produciendo') mar += m.acum[e]; } const n = m.buenas + m.malas; if (ab < 60) return null; const A = mar / ab, P = mar ? Math.min(1, m.ideal / mar) : 0, Q = n ? m.buenas / n : 1; return { A, P, Q, oee: A * P * Q, ab, n, malas: m.malas };
+  }
+
+  // ---------- intervenciones ----------
+  interviene(tipo, datos = {}) { const i = { t: this.t, tipo, ...datos }; this.interv.push(i); this.aplica(i, true); return i; }
+  aplica(i, ya) {
+    if (!ya) this.interv.push(i); const r = this.az('inter'); this.incidentes.push(i);
+    if (i.tipo === 'param') { this.p[i.k] = i.v; if (i.k === 'coches') { this.plan.rehace(this); } if (i.k === 'carretillas' || i.k === 'agv') { const f = this.flota[i.k === 'agv' ? 'agv' : 'carretilla']; while (f.veh.filter(v => !v.fuera).length < i.v) { const v = f.veh.find(q => q.fuera); if (v) v.fuera = false; else f.veh.push({ ...f.veh[0], id: `${i.k === 'agv' ? 'AGV' : 'CAR'}-${f.veh.length + 1}`, libre: true, mov: null, carga: null, bat: 80 }); } let s = f.veh.filter(v => !v.fuera).length; for (let j = f.veh.length - 1; j >= 0 && s > i.v; j--) if (!f.veh[j].fuera) { f.veh[j].fuera = true; s--; } this.reparte(f); } if (i.k === 'tecnicos') { let d = i.v - this.tecnicos.n0; this.tecnicos.n0 = i.v; while (d-- > 0) this.tecnicos.suelta(); } this.uso = usoDiario(this, Math.floor(this.diaN / 7)); }
+    if (i.tipo === 'averia') { const m = this.maq[i.m]; m.fuerza = m.modos[i.modo ?? r.ent(0, m.modos.length - 1)]; }
+    if (i.tipo === 'proveedor') { let n = 0; for (const p of this.pedidos) if (p.estado === 'Pedido' && p.acero) { p.t += (i.dias || 3) * DIA; p.tarde = true; n++; } this.log('EDI', `El proveedor de acero avisa: ${n} pedidos llegan ${i.dias || 3} días tarde`, 'EDI', 2); }
+    if (i.tipo === 'pico') { this.pico = { d0: this.diaN + 1, f: i.f || 1.25 }; this.log('EDI', 'El cliente sube el DELJIT un 25 % durante cinco días', 'EDI', 2); }
+    if (i.tipo === 'gripe') { this.gripe = { d: this.diaN + 1, p: .28 }; this.log('RRHH', 'Brote de gripe: mañana faltará más de una cuarta parte de la plantilla', 'RRHH', 2); }
+    if (i.tipo === 'luz') { this.sinLuzHasta = this.t + (i.min || 45) * MIN; this.log('PLC', `Corte de tensión en toda la nave: ${i.min || 45} minutos`, 'NAVE', 2); }
+    if (i.tipo === 'acero') { const b = this.bobinas.filter(x => x.estado === 'libre'); const col = b.length && b[0].ref; let n = 0; for (const x of b) if (x.ref === col) { x.estado = 'bloqueada'; n++; this.en(DIA, () => { if (x.estado === 'bloqueada') x.estado = 'libre'; }); } this.log('QMS', `Alerta de colada: ${n} bobinas ${col || ''} bloqueadas 24 h para ensayo`, 'QMS', 2); }
+    if (i.tipo === 'sabado') { let d = this.diaN; while (d % 7 !== 5) d++; this.sabados.add(d); this.log('RRHH', 'Se programa turno extra para el sábado', 'RRHH', 1); }
+  }
+}
+conPersonas(Planta);
+class Hueco { // sitio para una pieza entre dos puestos
+  constructor(s) { this.s = s; this.v = null; this.em = null; this.es = null; }
+  mete(v) { return sigue => { if (this.es) { const e = this.es; this.es = null; this.s.en(0, () => e(v)); this.s.en(0, sigue); } else if (this.v === null) { this.v = v; this.s.en(0, sigue); } else this.em = [v, sigue]; }; }
+  saca() { return sigue => { if (this.v !== null) { const v = this.v; this.v = null; if (this.em) { const [w, k] = this.em; this.em = null; this.v = w; this.s.en(0, k); } this.s.en(0, () => sigue(v)); } else this.es = sigue; }; }
+}
+export { programaPrensa };
