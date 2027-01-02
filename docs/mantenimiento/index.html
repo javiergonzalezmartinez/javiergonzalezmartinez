@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de mantenimiento</title>
+<meta name="claude:search" content="Taller de mantenimiento industrial con ocho máquinas en 3D que se despiezan y 93 piezas con su foto, su avería y su recambio. Compara correctivo, preventivo y predictivo en euros, deja oír rodamientos reales hasta que se rompen y tiene un juego para encontrar la avería. Fondo verde de máquina herramienta. Predictive maintenance, spare parts, exploded view.">
+<meta name="description" content="Ocho máquinas en 3D, 93 piezas y una pregunta para cada una: dejar que rompa, cambiarla por horas o vigilarla. Con rodamientos reales de la NASA.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="mantenimiento.css">
+<script src="../idioma.js"></script>
+<script src="../limpio.js"></script>
+</head>
+<body>
+<header class="banda campo" id="maquinas"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <div class="alto">
+    <h1><span lang="es">¿La dejas romper, la cambias a tiempo o la ves venir?</span><span lang="en">Let it break, change it in time, or see it coming?</span></h1>
+    <p class="entrada"><span lang="es">Ocho máquinas y 93 piezas. Desmonta una, toca una pieza y mira cuál de las tres sale más barata.</span><span lang="en">Eight machines and 93 parts. Take one apart, tap a part and see which of the three costs least.</span></p>
+  </div>
+  <div class="tira" id="tira" role="group" data-es-aria="Elige una máquina" data-en-aria="Choose a machine"></div>
+  <div class="taller">
+    <div class="mesa">
+      <div class="escena" id="escena"><img id="poster" alt=""></div>
+      <div class="sobre"><div><b id="mq-n"></b><span id="mq-q"></span></div></div>
+      <div class="mandos"><label for="abre"><span lang="es">Despiezar</span><span lang="en">Take apart</span></label><input type="range" id="abre" min="0" max="100" value="100"></div>
+    </div>
+    <div class="ficha" id="ficha" aria-live="polite"></div>
+  </div>
+  <nav class="saltos" data-es-aria="Apartados" data-en-aria="Sections"><a href="#predictivo"><span lang="es">Oír un rodamiento romperse</span><span lang="en">Hear a bearing break</span></a><a href="#plan"><span lang="es">El plan de la máquina</span><span lang="en">The machine’s plan</span></a><a href="#averia"><span lang="es">Encontrar la avería</span><span lang="en">Find the fault</span></a><a href="#piezas"><span lang="es">Las 93 piezas</span><span lang="en">All 93 parts</span></a></nav>
+</div></header>
+<main>
+<section class="banda" id="predictivo"><div class="ancho">
+  <h2><span lang="es">Este rodamiento se rompió de verdad. Y avisó</span><span lang="en">This bearing really broke. And it gave notice</span></h2>
+  <p class="entrada"><span lang="es">La Universidad de Cincinnati hizo girar doce rodamientos hasta que cuatro se rompieron, y la NASA publicó las vibraciones. Mueve las horas y escucha.</span><span lang="en">The University of Cincinnati ran twelve bearings until four broke, and NASA published the vibration data. Move the hours and listen.</span></p>
+  <div class="grupo" id="ensayos" role="group" data-es-aria="Elige un ensayo" data-en-aria="Choose a test"></div>
+  <div class="reloj">
+    <div><span class="nota" id="r-donde"></span><div class="cifra" id="r-queda"></div></div>
+    <p id="r-dice" role="status"></p>
+  </div>
+  <div class="hora"><button type="button" class="boton" id="marcha"></button><input type="range" id="hora" min="0" max="10" value="0" data-es-aria="Horas de marcha" data-en-aria="Running hours"></div>
+  <div class="oir"><b><span lang="es">Escúchalo</span><span lang="en">Listen to it</span></b><div class="grupo" id="sonidos"></div><audio id="audio" preload="none"></audio></div>
+  <div class="par">
+    <figure><figcaption><b><span lang="es">Lo que se oye en ese momento</span><span lang="en">What it sounds like right then</span></b><span class="nota" id="e-nota"></span></figcaption><svg class="gra" id="g-espectro" role="img"></svg><p class="globo" id="t-espectro"></p></figure>
+    <figure><figcaption><b><span lang="es">Cuánto han subido los golpes desde que era nuevo</span><span lang="en">How much the knocks have grown since new</span></b><span class="nota" id="n-nota"></span></figcaption><svg class="gra" id="g-nivel" role="img"></svg><p class="globo" id="t-nivel"></p></figure>
+  </div>
+  <div class="dos">
+    <div><h3><span lang="es">Cuánto antes avisa</span><span lang="en">How early it warns</span></h3>
+    <p class="hueco"><span lang="es">Buscar el golpe de la pieza dañada avisa antes que mirar si la máquina vibra más en general. Aquí no hay inteligencia artificial: basta con saber a qué ritmo golpea cada parte del rodamiento.</span><span lang="en">Looking for the damaged part’s knock warns earlier than checking whether the machine shakes more overall. There is no artificial intelligence here: knowing how often each part of the bearing knocks is enough.</span></p></div>
+    <div class="barras" id="avisos"></div>
+  </div>
+  <p class="nota" id="ciego"></p>
+</div></section>
+
+<section class="banda papel" id="fresas"><div class="ancho">
+  <h2><span lang="es">Y aquí el sensor casi no mejora al reloj</span><span lang="en">And here the sensor barely beats the clock</span></h2>
+  <div class="dos hueco">
+    <div>
+      <p><span lang="es">Quince juegos de plaquitas de fresar reales, medidos mientras se gastaban. Cada uno se predice con un modelo que nunca lo ha visto.</span><span lang="en">Fifteen real sets of milling inserts, measured as they wore down. Each one is predicted by a model that has never seen it.</span></p>
+      <div class="barras hueco" id="errores"></div>
+      <p class="hueco"><b><span lang="es">Contar los minutos según el material y el corte ya acierta casi igual. Para esta pieza, el preventivo basta.</span><span lang="en">Counting minutes by material and cut already gets nearly as close. For this part, preventive is enough.</span></b></p>
+    </div>
+    <figure><div class="fila"><label for="juego"><span lang="es">Juego</span><span lang="en">Set</span></label><select id="juego"></select></div><svg class="gra" id="g-fresa" role="img"></svg><p class="globo" id="t-fresa"></p></figure>
+  </div>
+</div></section>
+
+<section class="banda" id="plan"><div class="ancho">
+  <h2 id="pl-titulo"></h2>
+  <p class="sentencia" id="pl-dice" role="status"></p>
+  <div class="dos hueco">
+    <div class="campos">
+      <label for="c-maquina"><span lang="es">Máquina</span><span lang="en">Machine</span><select id="c-maquina"></select></label>
+      <label for="c-hora"><span lang="es">Cada hora parada sin avisar</span><span lang="en">Each unplanned hour stopped</span><output id="o-hora"></output><input type="range" id="c-hora" min="20" max="3000" step="10"></label>
+      <label for="c-horas"><span lang="es">Horas de marcha al año</span><span lang="en">Running hours a year</span><output id="o-horas"></output><input type="range" id="c-horas" min="500" max="8700" step="100"></label>
+      <label for="c-prog"><span lang="es">Parar cuando tú eliges cuesta</span><span lang="en">Stopping when you choose costs</span><output id="o-prog"></output><input type="range" id="c-prog" min="0" max="100" step="5"></label>
+      <p class="nota"><span lang="es">Vidas, precios y tiempos son supuestos míos para empezar. Cámbialos por los tuyos.</span><span lang="en">Lives, prices and times are my starting assumptions. Replace them with yours.</span></p>
+    </div>
+    <div><h3><span lang="es">Coste al año de toda la máquina</span><span lang="en">Yearly cost of the whole machine</span></h3><div class="barras hueco" id="totales"></div></div>
+  </div>
+  <h3 class="sub"><span lang="es">Los mismos diez años, llevados de cuatro maneras</span><span lang="en">The same ten years, run four ways</span></h3>
+  <div class="claves"><span><i class="k-averia"></i><span lang="es">Avería por sorpresa</span><span lang="en">Surprise breakdown</span></span><span><i class="k-cambio"></i><span lang="es">Cambio por horas</span><span lang="en">Changed by hours</span></span><span><i class="k-aviso"></i><span lang="es">Cambio porque avisó</span><span lang="en">Changed on warning</span></span></div>
+  <div class="lineas" id="lineas"></div>
+  <div class="fila hueco"><button type="button" class="boton claro" id="suerte"><span lang="es">Otros diez años</span><span lang="en">Another ten years</span></button><span class="nota" id="suerte-nota"></span></div>
+  <h3 class="sub"><span lang="es">Pieza a pieza</span><span lang="en">Part by part</span></h3>
+  <div class="scroll"><table class="stack" id="tabla"><thead></thead><tbody></tbody></table></div>
+  <div class="fila hueco"><button type="button" class="boton" id="csv"><span lang="es">Descargar el plan</span><span lang="en">Download the plan</span></button></div>
+  <div class="dos sub" id="detalle">
+    <div><h3 id="d-titulo"></h3><p class="hueco" id="d-dice"></p>
+      <div class="campos hueco">
+        <label for="d-eta"><span lang="es">Vida típica, en horas</span><span lang="en">Typical life, in hours</span><output id="do-eta"></output><input type="range" id="d-eta" min="0" max="100"></label>
+        <label for="d-beta"><span lang="es">Cómo falla</span><span lang="en">How it fails</span><output id="do-beta"></output><input type="range" id="d-beta" min="0.8" max="5" step="0.1"></label>
+        <label for="d-precio"><span lang="es">Precio de la pieza</span><span lang="en">Part price</span><output id="do-precio"></output><input type="range" id="d-precio" min="0" max="100"></label>
+        <label for="d-ha"><span lang="es">Horas parada si rompe</span><span lang="en">Hours stopped if it breaks</span><output id="do-ha"></output><input type="range" id="d-ha" min="0" max="100"></label>
+      </div><button type="button" class="boton claro hueco" id="d-vuelve"><span lang="es">Volver a los valores de partida</span><span lang="en">Back to starting values</span></button></div>
+    <figure><figcaption><b><span lang="es">¿Cada cuánto cambiarla?</span><span lang="en">How often should it be changed?</span></b><span class="nota"><span lang="es">Coste al año según las horas a las que se cambia</span><span lang="en">Yearly cost by the hours at which it is changed</span></span></figcaption><svg class="gra" id="g-curva" role="img"></svg><p class="globo" id="t-curva"></p></figure>
+  </div>
+</div></section>
+
+<section class="banda campo" id="averia"><div class="ancho aire">
+  <h2><span lang="es">La máquina está parada. ¿Qué pieza ha sido?</span><span lang="en">The machine is down. Which part was it?</span></h2>
+  <p class="entrada"><span lang="es">Cada prueba gasta minutos. Señalar la pieza equivocada gasta 45.</span><span lang="en">Every test costs minutes. Blaming the wrong part costs 45.</span></p>
+  <div class="caso">
+    <div class="parte"><div class="foto"><img id="a-foto" alt=""><b id="a-maquina"></b></div><blockquote id="a-dice"></blockquote><div class="pistas" id="a-pistas" aria-live="polite"></div></div>
+    <div class="panel">
+      <div class="cuenta"><div class="cifra" id="a-min"></div><p id="a-coste"></p></div>
+      <div id="a-juega"><h3><span lang="es">Mide</span><span lang="en">Measure</span></h3><div class="grupo" id="a-pruebas"></div>
+      <h3 class="hueco"><span lang="es">Señala la culpable</span><span lang="en">Point at the culprit</span></h3><div class="sospechosas" id="a-piezas"></div></div>
+      <div id="a-fin" hidden></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="banda" id="piezas"><div class="ancho">
+  <h2><span lang="es">El almacén: 93 piezas</span><span lang="en">The parts store: 93 parts</span></h2>
+  <div class="filtros"><label for="busca"><span lang="es">Buscar</span><span lang="en">Search</span><input type="search" id="busca" data-es-placeholder="rodamiento, gotea, aceite…" data-en-placeholder="bearing, leak, oil…"></label><label for="familia"><span lang="es">Tipo</span><span lang="en">Type</span><select id="familia"></select></label><label for="decision"><span lang="es">Qué conviene</span><span lang="en">Best approach</span><select id="decision"></select></label></div>
+  <p class="nota" id="cuantas" role="status"></p>
+  <div class="almacen" id="almacen"></div>
+  <button type="button" class="boton hueco" id="mas"></button>
+</div></section>
+
+<section class="banda papel"><div class="ancho">
+  <h2><span lang="es">Lo que esto no demuestra</span><span lang="en">What this does not prove</span></h2>
+  <div class="limites">
+    <div><h3><span lang="es">Las máquinas son inventadas</span><span lang="en">The machines are made up</span></h3><p><span lang="es">Las modelé yo con formas típicas. No copian ninguna marca, y las medidas no sirven para pedir un recambio.</span><span lang="en">I modelled them from typical shapes. They copy no brand, and the dimensions are no use for ordering a spare.</span></p></div>
+    <div><h3><span lang="es">Las vidas y los precios son supuestos</span><span lang="en">Lives and prices are assumptions</span></h3><p><span lang="es">Sirven para ver cómo cambia la decisión. Para decidir de verdad hacen falta tus averías y tus facturas.</span><span lang="en">They show how the decision shifts. To decide for real you need your own breakdowns and invoices.</span></p></div>
+    <div><h3><span lang="es">Cuatro roturas son pocas</span><span lang="en">Four failures are few</span></h3><p><span lang="es">El ensayo es de laboratorio: velocidad y carga fijas. En planta hay más ruido, más máquinas cerca y menos historia.</span><span lang="en">It is a lab test at fixed speed and load. A plant has more noise, more machines nearby and less history.</span></p></div>
+    <div><h3><span lang="es">La seguridad no se negocia</span><span lang="en">Safety is not up for trade</span></h3><p><span lang="es">Paradas de emergencia, barreras y equipos a presión se revisan cuando mandan el fabricante y la norma, cueste lo que cueste.</span><span lang="en">Emergency stops, light curtains and pressure equipment are checked when the maker and the law say so, whatever it costs.</span></p></div>
+  </div>
+  <details><summary><span lang="es">Cómo está hecho</span><span lang="en">How it is made</span></summary>
+    <div class="largo"><p><span lang="es">Rodamientos: de cada segundo grabado se saca la envolvente de la vibración entre 2.000 y 9.500 Hz y se mide cuánto suena a los ritmos de golpe que salen de la geometría (236, 280 y 297 por segundo). Cada rodamiento se compara consigo mismo entre las horas 12 y 48. Salta el aviso si se dobla durante una hora seguida. El listón del doble lo elegí viendo los tres ensayos.</span><span lang="en">Bearings: from each recorded second I take the vibration envelope between 2,000 and 9,500 Hz and measure how strongly it sounds at the knock rates given by the geometry (236, 280 and 297 per second). Each bearing is compared with itself between hours 12 and 48. The warning fires if it doubles for a full hour. I picked the doubling threshold after seeing all three tests.</span></p>
+    <p><span lang="es">Costes: la vida de cada pieza sigue una curva de Weibull. El cambio por horas busca el momento más barato, y la vigilancia cuenta los fallos que no avisan, las lecturas que no los ven y un 10 % de avisos falsos. No agrupa varias piezas en la misma parada, que en la práctica abarata el preventivo.</span><span lang="en">Costs: each part’s life follows a Weibull curve. Changing by hours looks for the cheapest moment, and monitoring accounts for failures that give no warning, readings that miss them and 10% false alarms. It does not group several parts into one stop, which in practice makes preventive cheaper.</span></p></div>
+  </details>
+  <p class="nota"><span lang="es">Datos:</span><span lang="en">Data:</span> <a href="https://data.nasa.gov/dataset/ims-bearings">IMS Bearings</a> (J. Lee, H. Qiu, G. Yu, J. Lin, Rexnord, 2007), <a href="https://data.nasa.gov/dataset/milling-wear">Milling</a> (A. Agogino, K. Goebel, 2007). <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/mantenimiento"><span lang="es">Código y modelos 3D</span><span lang="en">Code and 3D models</span></a></p>
+</div></section>
+</main>
+<footer><div class="ancho"><span>Javier González Martínez</span><a href="../"><span lang="es">Ver el portafolio</span><span lang="en">See the portfolio</span></a></div></footer>
+<script src="fichas.js"></script>
+<script src="motor.js"></script>
+<script src="datos.js"></script>
+<script src="pagina.js"></script>
+<script src="visor.js" async onload="monta3d()"></script>
+</body>
+</html>

@@ -33,6 +33,7 @@ test('el CSS enseña un solo idioma y hay botón para cambiar', () => {
 });
 
 PAGINAS.push('cuando-falla-el-motor');
+PAGINAS.push('mantenimiento');
 for (const p of PAGINAS) {
   test(`${p}: español por defecto, botón de idioma y las dos versiones escritas`, () => {
     const h = lee(p);
