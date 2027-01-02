@@ -11,7 +11,7 @@
   const lista = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + T(/^(i|hi[^e])/i.test(L.at(-1)) ? ' e ' : ' y ', ' and ') + L.at(-1);
   const respira = () => new Promise(ok => setTimeout(ok)), CALMA = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Nombres cortos: «Alacant/Alicante» es largo para el mapa
-  const CASTELLANO = { 'Castelló de la Plana/Castellón de la Plana': 'Castellón', 'Alacant/Alicante': 'Alicante', 'Elx/Elche': 'Elche', 'Donostia/San Sebastián': 'San Sebastián', 'Pamplona/Iruña': 'Pamplona', 'Sagunt/Sagunto': 'Sagunto', 'València': 'Valencia', 'Vitoria-Gasteiz': 'Vitoria', 'Las Palmas de Gran Canaria': 'Las Palmas', 'Santa Cruz de Tenerife': 'Santa Cruz de Tenerife' };
+  const CASTELLANO = { 'Castelló de la Plana/Castellón de la Plana': 'Castellón', 'Alacant/Alicante': 'Alicante', 'Elx/Elche': 'Elche', 'Donostia/San Sebastián': 'San Sebastián', 'Pamplona/Iruña': 'Pamplona', 'Sagunt/Sagunto': 'Sagunto', 'València': 'Valencia', 'Eivissa': 'Ibiza', 'Maó': 'Mahón', 'Vitoria-Gasteiz': 'Vitoria', 'Las Palmas de Gran Canaria': 'Las Palmas', 'Santa Cruz de Tenerife': 'Santa Cruz de Tenerife' };
 
   async function datos() {
     let b;
@@ -30,12 +30,13 @@
   for (let i = 0; i < r.cand.length; i++) { ALM.push(col(r.cand[i])); if (i % 4 === 0) { $('avance').value = i / r.cand.length; await respira(); } }
 
   let sector = 'comida', P = S.parte(sector), orig = PARTIDA.slice(), modo = 'mejor', vista = 0, curva = [], N = 0, mejorN = 0, mia = [], corte = null, cols = [], ev = null, dem, ruta = null, ficha = -1, vez = 0, dia = null, fut = null;
+  const IND = M.indice(r); let cli = null;
   const PRUEBAS = { casos: 44, peor: .8 };
 
   // ---------- Cálculo ----------
   async function calcula() {
     const yo = ++vez; paraDia(); ruta = null; ficha = -1; fut = null; $('futuros').textContent = ''; if (corte) { corte = null; if (modo === 'corte') modo = 'mejor'; }
-    dem = M.demanda(r, P); const o = orig.map(col), memo = {}, L = []; let antes = [];
+    if (cli) { P.clientes = cli.t; P.toneladas = cli.total; } else delete P.clientes; dem = M.demanda(r, P); const o = orig.map(col), memo = {}, L = []; let antes = [];
     for (let n = 1; n <= 10; n++) { const b = M.mejorCon(r, P, ALM, o, dem, n, memo, antes); antes = b.S; L.push(b); await respira(); if (yo !== vez) return; }
     curva = L; const ok = L.filter(b => b.ok), q = ok.length ? ok.reduce((a, b) => b.e.total < a.e.total ? b : a) : L.reduce((a, b) => b.e.cubre > a.e.cubre + .001 ? b : a);
     mejorN = q.S.length; N = mejorN; $('carga').hidden = true; red();
@@ -67,8 +68,8 @@
     const tot = P.toneladas * (ev ? 1 : 0); red.tramos = [];
     return cols.map((c, a) => {
       const t = red.ar[a], f = new Float64Array(r.N); for (let i = 0; i < r.M; i++) if (ev.de[i] === a) f[r.mun.nodo[i]] += dem[i];
-      const o = Array.from({ length: r.N }, (_, i) => i).filter(i => t.T[i] < Infinity).sort((x, y) => t.T[y] - t.T[x]), B = [[], [], [], [], [], []], sube = [];
-      for (const n of o) { const e = t.por[n]; if (e < 0 || !f[n]) continue; const p = r.ea[e] === n ? r.eb[e] : r.ea[e]; f[p] += f[n]; const q = f[n] / tot; if (q < .00006) continue; const w = Math.sqrt(q); B[Math.min(5, Math.floor(w * 16))].push(r.geo[e]); if (q > .0006) sube.push([t.T[p], t.T[n], p, e, w, t.mar[n]]); }
+      const B = [[], [], [], [], [], []], sube = [];
+      for (let v = t.orden.length - 1; v >= 0; v--) { const n = t.orden[v], e = t.por[n]; if (e < 0 || !f[n]) continue; const p = r.ea[e] === n ? r.eb[e] : r.ea[e]; f[p] += f[n]; const q = f[n] / tot; if (q < .00006) continue; const w = Math.sqrt(q); B[Math.min(5, Math.floor(w * 16))].push(r.geo[e]); if (q > .0006) sube.push([t.T[p], t.T[n], p, e, w, t.mar[n]]); }
       red.tramos.push(sube);
       return B.map((g, i) => ({ p: mapa.camino(g), w: [.5, 1.3, 2.3, 3.5, 4.8, 6.4][i] * ($('mapa').clientWidth < 600 ? .72 : 1) })).filter((_, i) => B[i].length);
     });
@@ -78,7 +79,8 @@
     const tono = new Uint8Array(r.M).fill(255), llega = new Float32Array(r.M).fill(1e9); if (!ev) return { alm: [], tono, paleta: [], flujo: [] };
     const c = colorea(cols.map(c => c.mun)), lim = M.limite(P);
     for (let i = 0; i < r.M; i++) { const a = ev.de[i]; if (a < 0) { if (dem[i]) tono[i] = vista ? 4 : 255; continue; } const h = cols[a].h[i]; llega[i] = h; tono[i] = vista ? h > lim ? 4 : h <= 2 ? 0 : h <= 4 ? 1 : h <= 6 ? 2 : 3 : a; }
-    return { alm: cols.map((q, i) => ({ mun: q.mun, color: c[i], nombre: nom(q.mun) })), tono, llega, vista, paleta: vista ? ['b1', 'b2', 'b3', 'b4', 'tarde'] : c, flujo: flujos(), corte, ruta };
+    const radio = cli ? Float32Array.from(cli.t, v => v ? .035 + Math.sqrt(v / cli.total) * .22 : 0) : null;
+    return { radio, alm: cols.map((q, i) => ({ mun: q.mun, color: c[i], nombre: nom(q.mun) })), tono, llega, vista, paleta: vista ? ['b1', 'b2', 'b3', 'b4', 'tarde'] : c, flujo: flujos(), corte, ruta };
   }
   let E = null;
 
@@ -98,13 +100,13 @@
     else {
       const A = cols.map(c => nom(c.mun)); $('cifra').textContent = eur(e.total) + T(' al año', ' a year');
       $('titular').textContent = n === 1 ? T(`Un almacén en ${A[0]}`, `One warehouse in ${A[0]}`) : T(`${n} almacenes: ${lista(A)}`, `${n} warehouses: ${lista(A)}`);
-      const quien = P.islas ? T('de la gente', 'of people') : T('de la gente de la península', 'of people on the mainland');
-      $('detalle').textContent = T(`Entrega en ${P.plazo} horas al ${pcb(e.cubre)} ${quien}.`, `Delivers within ${P.plazo} hours to ${pcb(e.cubre)} ${quien}.`) + (fal ? T(` No llega al ${pc(P.servicio)} que pides.`, ` That misses your ${pc(P.servicio)} target.`) : '') + (modo === 'mejor' && N === mejorN && !fal ? ' ' + razon() : '') + (e.sin ? T(` ${num(e.sin)} personas se quedan sin ruta.`, ` ${num(e.sin)} people have no route.`) : '');
+      const quien = cli ? T('de lo que vendes', 'of what you sell') : P.islas ? T('de la gente', 'of people') : T('de la gente de la península', 'of people on the mainland');
+      $('detalle').textContent = T(`Entrega en ${P.plazo} horas al ${pcb(e.cubre)} ${quien}.`, `Delivers within ${P.plazo} hours to ${pcb(e.cubre)} ${quien}.`) + (fal ? T(` No llega al ${pc(P.servicio)} que pides.`, ` That misses your ${pc(P.servicio)} target.`) : '') + (modo === 'mejor' && N === mejorN && !fal ? ' ' + razon() : '') + (e.sin ? cli ? T(` ${num(e.sin)} t se quedan sin ruta.`, ` ${num(e.sin)} t have no route.`) : T(` ${num(e.sin)} personas se quedan sin ruta.`, ` ${num(e.sin)} people have no route.`) : '');
     }
     $('ayuda').textContent = { mejor: T('Toca cualquier pueblo para ver quién lo sirve y por dónde va el camión.', 'Tap any town to see who serves it and which way the truck goes.'), mia: T('Toca el mapa para añadir un almacén. Toca uno puesto para quitarlo.', 'Tap the map to add a warehouse. Tap an existing one to remove it.'), corte: T('Toca un punto del mapa: se cierran todas las carreteras en 7 km a la redonda. O prueba uno de estos pasos.', 'Tap a point on the map: every road within 7 km closes. Or try one of these passes.') }[modo];
     $('puertos').hidden = modo !== 'corte'; $('puertos').replaceChildren(...[['Despeñaperros', -3.508, 38.385], ['Somosierra', -3.585, 41.135], ['Huerna', -5.83, 42.97], ['Monegros', -.25, 41.50]].map(([t, x, y]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { corte = [x, y]; ruta = null; red(); }; return b; }));
-    compara(); lee(); grafico(); leyenda(); pintaFicha(); pintaFuturos();
-    $('lista').replaceChildren(...(e ? cols.map((c, i) => { const l = document.createElement('li'); l.innerHTML = `<span class="n" style="background:var(--tinta);color:var(--fondo);box-shadow:0 0 0 3px var(--${E.alm[i].color})">${i + 1}</span><b></b>${modo === 'mia' ? '<button type="button"></button>' : '<span class="num"></span>'}<small></small>`; l.children[1].textContent = nom(c.mun); l.lastChild.textContent = T(`${num(e.gente[i] / 1e6, 1)} millones de personas · ${num(e.t[i])} t al año`, `${num(e.gente[i] / 1e6, 1)} million people · ${num(e.t[i])} t a year`); if (modo === 'mia') { const b = l.children[2]; b.textContent = T('Quitar', 'Remove'); b.onclick = () => { mia.splice(i, 1); red(); }; } else l.children[2].textContent = pc(e.gente[i] / e.gente.reduce((a, b) => a + b, 0)); return l; }) : []));
+    compara(); aconseja(); extra(); lee(); grafico(); leyenda(); pintaFicha(); pintaFuturos();
+    $('lista').replaceChildren(...(e ? cols.map((c, i) => { const l = document.createElement('li'); l.innerHTML = `<span class="n" style="background:var(--tinta);color:var(--fondo);box-shadow:0 0 0 3px var(--${E.alm[i].color})">${i + 1}</span><b></b>${modo === 'mia' ? '<button type="button"></button>' : '<span class="num"></span>'}<small></small>`; l.children[1].textContent = nom(c.mun); l.lastChild.textContent = cli ? T(`${num(e.t[i])} t al año`, `${num(e.t[i])} t a year`) : T(`${num(e.gente[i] / 1e6, 1)} millones de personas · ${num(e.t[i])} t al año`, `${num(e.gente[i] / 1e6, 1)} million people · ${num(e.t[i])} t a year`); if (modo === 'mia') { const b = l.children[2]; b.textContent = T('Quitar', 'Remove'); b.onclick = () => { mia.splice(i, 1); red(); }; } else l.children[2].textContent = pc(e.gente[i] / e.gente.reduce((a, b) => a + b, 0)); return l; }) : []));
     $('exacto').textContent = T(`En ${PRUEBAS.casos} casos de hasta cuatro almacenes probé todas las combinaciones posibles. La red del mapa nunca costó más de un ${num(PRUEBAS.peor, 1)} % por encima de la mejor.`, `In ${PRUEBAS.casos} cases with up to four warehouses I tried every possible combination. The map’s network never cost more than ${num(PRUEBAS.peor, 1)}% above the best one.`);
     document.title = T('¿Dónde pongo el almacén?', 'Where do I put the warehouse?');
     if (teclado && cual >= 0 && teclado.children[cual]) teclado.children[cual].focus();
@@ -130,13 +132,45 @@
     } else if (modo === 'corte' && corte) {
       const b = mejor(N).e, d = ev.total - b.total;
       const pierde = b.cubre - ev.cubre;
-      c.textContent = d < b.total * .0002 ? T('Con esta red casi no se nota: los camiones tienen otro camino.', 'This network barely notices: the trucks have another way round.') : T(`Si el corte durase un año costaría ${eur(d)} más. Por cada día, ${num(Math.round(d / 365 / 10) * 10)} €. `, `A year-long closure would cost ${eur(d)} more. Per day, €${num(Math.round(d / 365 / 10) * 10)}. `) + (pierde > .0005 ? T(`Un ${pc(pierde, 1)} de la gente deja de recibir a tiempo.`, `${pc(pierde, 1)} of people stop getting it on time.`) : T('Nadie pierde el plazo.', 'Nobody misses the promise.'));
+      c.textContent = d < b.total * .0002 ? T('Con esta red casi no se nota: los camiones tienen otro camino.', 'This network barely notices: the trucks have another way round.') : T(`Si el corte durase un año costaría ${eur(d)} más. Por cada día, ${num(Math.round(d / 365 / 10) * 10)} €. `, `A year-long closure would cost ${eur(d)} more. Per day, €${num(Math.round(d / 365 / 10) * 10)}. `) + (pierde > .0005 ? T(`Un ${pc(pierde, 1)} ${cli ? 'de lo que vendes' : 'de la gente'} deja de llegar a tiempo.`, `${pc(pierde, 1)} ${cli ? 'of what you sell stops arriving' : 'of people stop getting it'} on time.`) : T('Nadie pierde el plazo.', 'Nobody misses the promise.'));
     }
   }
+  // Qué haría con la red que ya hay
+  function aconseja() {
+    const c = $('consejos'); c.replaceChildren(); if (modo !== 'mia') return;
+    const boton = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; c.append(b); };
+    if (!ev) { boton(T('Partir de la mejor red', 'Start from the best network'), () => { mia = mejor(mejorN).S.map(j => ALM[j].mun); red(); }); return; }
+    const s = M.siguiente(r, P, cols, ALM, orig.map(col), dem), falla = ev.cubre < P.servicio;
+    const dice = (e, abre, n) => { const d = ev.total - e.total, v = abre ? T(`Abrir en ${n}`, `Open in ${n}`) : T(`Cerrar ${n}`, `Close ${n}`); return v + (falla ? T(`: llegas a tiempo al ${pcb(e.cubre)}`, `: ${pcb(e.cubre)} on time`) : T(`: ahorras ${eur(d)} al año`, `: saves ${eur(d)} a year`)); };
+    if (s.abre) boton(dice(s.abre.e, true, nom(s.abre.c.mun)), () => { mia.push(s.abre.c.mun); red(); });
+    if (s.cierra) boton(dice(s.cierra.e, false, nom(cols[s.cierra.i].mun)), () => { mia.splice(s.cierra.i, 1); red(); });
+    if (!s.abre && !s.cierra) { const p = document.createElement('p'); p.textContent = T('Abrir o cerrar uno solo ya no mejora tu red.', 'Opening or closing a single one no longer improves your network.'); c.append(p); }
+  }
+  function extra() {
+    const k = ev && M.kmCamion(P, ev); $('km').textContent = ev ? T(`Los camiones hacen ${num(k / 1e6, 1)} millones de km al año y emiten unas ${num(Math.round(k * .772 / 1e4) * 10)} t de CO₂.`, `Trucks drive ${num(k / 1e6, 1)} million km a year and emit about ${num(Math.round(k * .772 / 1e4) * 10)} t of CO₂.`) : '';
+    $('copia').textContent = T('Copiar enlace a este caso', 'Copy a link to this case'); $('comparte').hidden = !!window.RED_B64; $('enlace').hidden = true;
+  }
+
+  // ---------- Enlace con el caso ----------
+  const CLAVES = ['toneladas', 'eurKm', 'cargaSalida', 'cargaEntrada', 'fijo', 'rotacion', 'valor', 'diasStock', 'preparacion'];
+  function enlace() {
+    const q = new URLSearchParams({ s: sector, h: P.plazo, c: Math.round(P.servicio * 100) }), b = S.parte(sector); b.preparacion = P.plazo === 12 ? 8 : 14;
+    CLAVES.forEach(k => { if (P[k] !== b[k] && !(cli && k === 'toneladas')) q.set(k, P[k]); }); if (P.islas) q.set('i', 1);
+    if (orig.join() !== PARTIDA.join()) q.set('o', orig.map(m => ORIGENES.indexOf(m)).join('.')); if (modo === 'mia' && mia.length) q.set('m', mia.map(m => r.mun.nombre[m]).join('|'));
+    return location.href.split('#')[0] + '#' + q;
+  }
+  function abreEnlace() {
+    const q = new URLSearchParams(location.hash.slice(1)); if (!S.SECTORES[q.get('s')]) return; sector = q.get('s'); P = S.parte(sector);
+    if ([12, 24, 48].includes(+q.get('h'))) P.plazo = +q.get('h'); P.preparacion = P.plazo === 12 ? 8 : 14; const c = +q.get('c'); if (c >= 50 && c <= 100) P.servicio = c / 100;
+    CLAVES.forEach(k => { const v = parseFloat(q.get(k)); if (v > 0 && v < 1e9 || (v === 0 && (k === 'diasStock' || k === 'preparacion'))) P[k] = v; }); if (P.preparacion >= P.plazo) P.preparacion = P.plazo === 12 ? 8 : 14;
+    P.islas = q.get('i') === '1'; const o = (q.get('o') || '').split('.').filter(Boolean).map(x => ORIGENES[+x]).filter(x => x !== undefined); if (o.length) orig = [...new Set(o)];
+    mia = [...new Set((q.get('m') || '').split('|').map(id).filter(x => x >= 0))].slice(0, 20); if (mia.length) modo = 'mia';
+  }
+
   const PARTES = [['salida', '--s1', 'Transporte a los clientes', 'Transport to customers'], ['entrada', '--s3', 'Traer el producto', 'Bringing the product in'], ['fijo', '--s2', 'Almacenes', 'Warehouses'], ['stock', '--s4', 'Existencias', 'Stock']];
   function lee() {
     const m = mejor(mejorN); $('lee-grafico').textContent = m.ok ? T(`Más almacenes acercan el producto al cliente, pero cada uno cuesta y obliga a tener más existencias. Con estos números el equilibrio está en ${mejorN}. Toca una barra para verla en el mapa.`, `More warehouses bring the product closer to customers, but each one costs money and needs more stock. With these numbers the balance is at ${mejorN}. Tap a bar to see it on the map.`)
-      : T(`Con hasta diez almacenes no se llega al ${pc(P.servicio)} de la gente en ${P.plazo} horas. Lo máximo es el ${pcb(m.e.cubre)}. Baja el objetivo o alarga el plazo.`, `Even ten warehouses cannot reach ${pc(P.servicio)} of people in ${P.plazo} hours. The most is ${pcb(m.e.cubre)}. Lower the target or allow more time.`);
+      : T(`Con hasta diez almacenes no se llega al ${pc(P.servicio)} en ${P.plazo} horas. Lo máximo es el ${pcb(m.e.cubre)}. Baja el objetivo o alarga el plazo.`, `Even ten warehouses cannot reach ${pc(P.servicio)} in ${P.plazo} hours. The most is ${pcb(m.e.cubre)}. Lower the target or allow more time.`);
   }
   function grafico() {
     $('claves').replaceChildren(...PARTES.map(([, c, a, b]) => { const s = document.createElement('span'); s.innerHTML = `<i style="background:var(${c})"></i>`; s.append(T(a, b)); return s; }));
@@ -157,14 +191,22 @@
   }
   function pintaFicha() {
     const f = $('ficha'); f.hidden = ficha < 0 || !ev; if (f.hidden) return; const i = ficha, a = ev.de[i], g = T(`${nom(i)}, ${num(r.mun.pob[i])} habitantes. `, `${nom(i)}, population ${num(r.mun.pob[i])}. `);
-    f.textContent = g + (a < 0 ? dem[i] ? T('No tiene ruta.', 'No route.') : T('No entra en la cuenta. Activa las islas en «Tus números».', 'Not included. Turn on the islands under “Your numbers”.') : T(`Lo sirve ${nom(cols[a].mun)}, a ${num(cols[a].km[i])} km y ${horas(cols[a].h[i])} de camión. ${cols[a].h[i] <= M.limite(P) ? 'Llega a tiempo.' : 'No llega a tiempo.'}`, `Served from ${nom(cols[a].mun)}, ${num(cols[a].km[i])} km and ${horas(cols[a].h[i])} by truck. ${cols[a].h[i] <= M.limite(P) ? 'On time.' : 'Too late.'}`));
+    f.textContent = g + (a < 0 ? dem[i] ? T('No tiene ruta.', 'No route.') : cli ? T('No tienes clientes aquí.', 'You have no customers here.') : T('No entra en la cuenta. Activa las islas en «Tus números».', 'Not included. Turn on the islands under “Your numbers”.') : T(`Lo sirve ${nom(cols[a].mun)}, a ${num(cols[a].km[i])} km y ${horas(cols[a].h[i])} de camión. ${cols[a].h[i] <= M.limite(P) ? 'Llega a tiempo.' : 'No llega a tiempo.'}`, `Served from ${nom(cols[a].mun)}, ${num(cols[a].km[i])} km and ${horas(cols[a].h[i])} by truck. ${cols[a].h[i] <= M.limite(P) ? 'On time.' : 'Too late.'}`));
   }
   function ponModo(m) { modo = m; ruta = null; ficha = -1; corte = null; if (m === 'mia' && !mia.length) mia = []; red(); }
+  function elige(m) {
+    if (modo === 'mia') { if (!mia.includes(m)) mia.push(m); return red(); }
+    if (modo === 'corte') { corte = [r.mun.x[m], r.mun.y[m]]; return red(); }
+    if (ficha !== m) muestra(m);
+  }
   function tocar(q) {
     if (!curva.length || dia) return;
     if (modo === 'mia') { if (q.alm >= 0) mia.splice(q.alm, 1); else if (q.mun >= 0 && !mia.includes(q.mun)) { mia.push(q.mun); } return red(); }
     if (modo === 'corte') { corte = [q.lon, q.lat]; return red(); }
-    ficha = ficha === q.mun ? -1 : q.mun; ruta = null; const a = ficha < 0 ? -1 : ev.de[ficha];
+    muestra(ficha === q.mun ? -1 : q.mun);
+  }
+  function muestra(m) {
+    ficha = m; ruta = null; const a = ficha < 0 ? -1 : ev.de[ficha];
     if (a >= 0) { const t = red.ar[a], L = []; let n = r.mun.nodo[ficha]; while (t.por[n] >= 0) { const e = t.por[n]; L.push(r.geo[e]); n = r.ea[e] === n ? r.eb[e] : r.ea[e]; } ruta = mapa.camino(L); }
     E.ruta = ruta; mapa.pon(E); pintaFicha();
   }
@@ -178,9 +220,9 @@
     const t0 = performance.now(), fin = lejos + .2, dura = Math.min(14000, 5000 + lejos * 450), tot = ev.gente.reduce((a, b) => a + b, 0) + ev.sin, sal = Math.round(P.preparacion / 2); dia = { h: 0, camiones: [] }; E.dia = dia; $('reloj').hidden = false; $('play').textContent = T('Parar', 'Stop');
     const paso = () => {
       if (!dia) return; const h = CALMA ? fin : Math.min(fin, (performance.now() - t0) / dura * fin); dia.h = h; dia.camiones = []; let g = 0;
-      for (let i = 0; i < r.M; i++) if (E.llega[i] <= h) g += r.mun.pob[i];
+      for (let i = 0; i < r.M; i++) if (E.llega[i] <= h) g += cli ? cli.t[i] : r.mun.pob[i];
       { const m = volante(h) * 60; red.tramos.forEach(L => { for (const [a, b, n, e, w] of L) if (a <= m && b > m) { const G = r.geo[e], q = (m - a) / (b - a), s = r.ea[e] === n, k = G.length / 2 - 1, x = (s ? q : 1 - q) * k, i = Math.min(k - 1, Math.floor(x)), f = x - i; dia.camiones.push([G[2 * i] + (G[2 * i + 2] - G[2 * i]) * f, G[2 * i + 1] + (G[2 * i + 3] - G[2 * i + 1]) * f, 1.6 + w * 9]); } }); }
-      $('reloj').firstChild.textContent = T(`Hora ${Math.floor(sal + h)}`, `Hour ${Math.floor(sal + h)}`); $('reloj').lastChild.textContent = T(`${pcb(g / tot)} de la gente, con su pedido cerca`, `${pcb(g / tot)} of people have their order nearby`);
+      $('reloj').firstChild.textContent = T(`Hora ${Math.floor(sal + h)}`, `Hour ${Math.floor(sal + h)}`); $('reloj').lastChild.textContent = T(`${pcb(g / tot)} ${cli ? 'de tus entregas, ya en su zona' : 'de la gente, con su pedido cerca'}`, `${pcb(g / tot)} ${cli ? 'of your deliveries are nearby' : 'of people have their order nearby'}`);
       mapa.pinta(); if (h < fin) dia.id = requestAnimationFrame(paso); else dia.id = setTimeout(() => paraDia(), 3500);
     }; paso();
   }
@@ -207,15 +249,39 @@
   // ---------- Tus números ----------
   const CAMPOS = [['toneladas', 'Toneladas al año', 'Tonnes a year', 1], ['eurKm', 'Coste del camión, €/km', 'Truck cost, €/km', .01], ['cargaSalida', 'Carga media al cliente, t por camión', 'Average load to customers, t per truck', .5], ['cargaEntrada', 'Carga media de entrada, t por camión', 'Average inbound load, t per truck', .5], ['fijo', 'Coste fijo de cada almacén, € al año', 'Fixed cost per warehouse, € a year', 1000], ['rotacion', 'Veces que rota el almacén al año', 'Stock turns a year', 1], ['valor', 'Valor del producto, €/kg', 'Product value, €/kg', .1], ['diasStock', 'Días de existencias de seguridad', 'Days of safety stock', 1], ['preparacion', 'Horas de preparar y repartir', 'Hours to prepare and drop off', 1]];
   function formulario() {
-    $('campos').replaceChildren(...CAMPOS.map(([k, a, b, st]) => { const l = document.createElement('label'), i = document.createElement('input'); l.append(T(a, b), i); i.type = 'number'; i.inputMode = 'decimal'; i.min = k === 'preparacion' || k === 'diasStock' ? 0 : st; i.step = 'any'; i.value = P[k]; i.onchange = () => { const v = parseFloat(i.value); if (!(v >= +i.min) || (k === 'preparacion' && v >= P.plazo)) { i.value = P[k]; return; } P[k] = v; calcula(); }; return l; }));
-    $('servicio').value = P.servicio * 100; $('v-servicio').textContent = pc(P.servicio); $('islas').checked = P.islas;
+    $('campos').replaceChildren(...CAMPOS.map(([k, a, b, st]) => { const l = document.createElement('label'), i = document.createElement('input'); l.append(T(a, b), i); i.type = 'number'; i.disabled = k === 'toneladas' && !!cli; i.inputMode = 'decimal'; i.min = k === 'preparacion' || k === 'diasStock' ? 0 : st; i.step = 'any'; i.value = P[k]; i.onchange = () => { const v = parseFloat(i.value); if (!(v >= +i.min) || (k === 'preparacion' && v >= P.plazo)) { i.value = P[k]; return; } P[k] = v; calcula(); }; return l; }));
+    $('servicio').value = P.servicio * 100; $('v-servicio').textContent = pc(P.servicio); $('islas').checked = cli ? cli.islas : P.islas; $('islas').disabled = !!cli;
     $('origenes').replaceChildren(...ORIGENES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nom(m); b.setAttribute('aria-pressed', orig.includes(m)); b.onclick = () => { if (orig.includes(m)) { if (orig.length > 1) orig = orig.filter(x => x !== m); } else orig = orig.concat(m); calcula(); }; return b; }));
   }
   const pinta0 = pinta; pinta = function () { formulario(); pinta0(); };
   $('servicio').oninput = e => { $('v-servicio').textContent = pc(e.target.value / 100); }; $('servicio').onchange = e => { P.servicio = e.target.value / 100; calcula(); };
   $('islas').onchange = e => { P.islas = e.target.checked; calcula(); };
-  $('volver').onclick = () => { P = S.parte(sector); orig = PARTIDA.slice(); calcula(); };
+  $('volver').onclick = () => { cli = null; $('quitar').hidden = true; $('leidos').textContent = ''; P = S.parte(sector); orig = PARTIDA.slice(); calcula(); };
   $('probar').onclick = futuros; $('play').onclick = arranca; $('mas').onclick = () => mapa.acerca(1.7); $('menos').onclick = () => mapa.acerca(1 / 1.7); $('todo').onclick = () => mapa.todo();
+  // ---------- Clientes propios ----------
+  function usa() {
+    const c = M.leeClientes(r, $('pega').value, IND), p = $('leidos'); if (!c.n) { p.textContent = T('No he reconocido ningún municipio. Escribe, por ejemplo: Madrid; 1200', 'No town recognised. Write, for example: Madrid; 1200'); return; }
+    cli = c; $('quitar').hidden = false; calcula().then(() => $('marco').scrollIntoView({ behavior: CALMA ? 'auto' : 'smooth' })); dicho();
+  }
+  function dicho() { if (!cli) return; const f = cli.fallan; $('leidos').textContent = T(`Cuenta hecha con ${num(cli.n)} ${cli.n === 1 ? 'cliente' : 'clientes'} y ${num(cli.total)} t al año.`, `Using ${num(cli.n)} ${cli.n === 1 ? 'customer' : 'customers'} and ${num(cli.total)} t a year.`) + (f.length ? T(` No he reconocido ${f.length}: ${f.slice(0, 5).join(', ')}${f.length > 5 ? '…' : ''}.`, ` Not recognised, ${f.length}: ${f.slice(0, 5).join(', ')}${f.length > 5 ? '…' : ''}.`) : ''); }
+  $('usar').onclick = usa;
+  $('ejemplo').onclick = () => { $('pega').value = 'Vigo; 4200\nA Coruña; 2600\nOviedo; 1900\nSantander; 1500\nBilbao; 6800\nSan Sebastián; 2400\nPamplona; 2100\nBurgos; 1700\nValladolid; 2900\nZaragoza; 5200\nLleida; 1300\nBarcelona; 7400\nMadrid; 8800\nTalavera de la Reina; 900\nSalamanca; 1100\nLeón; 1600'; usa(); };
+  $('quitar').onclick = () => { cli = null; P.toneladas = S.SECTORES[sector].toneladas; $('quitar').hidden = true; $('leidos').textContent = ''; calcula(); };
+  // ---------- Buscar un municipio ----------
+  const LL = r.mun.nombre.map(M.llano), cajaB = $('pueblo'), sug = $('sugiere'); let hay = [], sel = 0;
+  const cierraB = () => { sug.hidden = true; cajaB.setAttribute('aria-expanded', 'false'); cajaB.removeAttribute('aria-activedescendant'); };
+  function sugiere() {
+    const t = M.llano(cajaB.value); if (t.length < 2) return cierraB(); const ex = IND.get(t), L = [];
+    for (let i = 0; i < r.M; i++) { const p = (' ' + LL[i]).indexOf(' ' + t); if (p >= 0 && i !== ex) L.push([p ? 1 : 0, i]); } L.sort((a, b) => a[0] - b[0] || r.mun.pob[b[1]] - r.mun.pob[a[1]]);
+    hay = (ex === undefined ? [] : [ex]).concat(L.map(x => x[1])).slice(0, 6); sel = 0; if (!hay.length) return cierraB(); listaB();
+  }
+  function listaB() { sug.replaceChildren(...hay.map((i, q) => { const l = document.createElement('li'), s = document.createElement('small'); l.id = 'op' + q; l.setAttribute('role', 'option'); l.setAttribute('aria-selected', q === sel); s.textContent = T(`${num(r.mun.pob[i])} hab.`, `pop. ${num(r.mun.pob[i])}`); l.append(nom(i), s); l.onpointerdown = e => { e.preventDefault(); va(i); }; return l; })); sug.hidden = false; cajaB.setAttribute('aria-expanded', 'true'); cajaB.setAttribute('aria-activedescendant', 'op' + sel); }
+  function va(i) { cierraB(); cajaB.value = ''; cajaB.blur(); if (curva.length) { paraDia(); elige(i); } }
+  cajaB.oninput = sugiere; cajaB.onblur = cierraB;
+  cajaB.onkeydown = e => { if (sug.hidden) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { sel = (sel + (e.key === 'ArrowDown' ? 1 : hay.length - 1)) % hay.length; listaB(); e.preventDefault(); } else if (e.key === 'Enter') { va(hay[sel]); e.preventDefault(); } else if (e.key === 'Escape') cierraB(); };
+  $('copia').onclick = async () => { const u = enlace(); try { await navigator.clipboard.writeText(u); $('copia').textContent = cli ? T('Copiado, sin tus clientes', 'Copied, without your customers') : T('Enlace copiado', 'Link copied'); } catch { $('enlace').hidden = false; $('enlace').value = u; $('enlace').select(); } };
+  document.addEventListener('idioma', dicho);
+  abreEnlace();
   document.addEventListener('idioma', () => { if (curva.length) { const f = ficha; pinta(); ficha = f; } });
   await calcula();
   document.documentElement.dataset.listo = '1';

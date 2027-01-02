@@ -49,10 +49,14 @@
       <h3><span lang="es">Juega con el mapa</span><span lang="en">Play with the map</span></h3>
       <div class="seg" id="modo"></div>
       <p class="nota" id="ayuda"></p>
+      <div class="busca"><input type="search" id="pueblo" autocomplete="off" data-es-placeholder="Busca un municipio" data-en-placeholder="Find a municipality" data-es-aria="Busca un municipio" data-en-aria="Find a municipality" role="combobox" aria-expanded="false" aria-controls="sugiere"><ul id="sugiere" role="listbox" hidden></ul></div>
       <div id="puertos" class="fila" hidden></div>
       <div id="comparado" aria-live="polite"></div>
+      <div class="fila" id="consejos"></div>
     </div>
     <ol class="lista" id="lista"></ol>
+    <p class="nota" id="km"></p>
+    <div class="comparte" id="comparte"><button type="button" class="boton claro" id="copia"></button><input type="text" id="enlace" readonly hidden></div>
   </div>
 </div></section>
 
@@ -64,7 +68,19 @@
   <details><summary><span lang="es">Ver los números en una tabla</span><span lang="en">See the numbers in a table</span></summary><div class="scroll"><table id="tabla"></table></div></details>
 </div></section>
 
-<section class="banda"><div class="ancho dos">
+<section class="banda" id="clientes"><div class="ancho dos">
+  <div>
+    <h2><span lang="es">Prueba con tus clientes</span><span lang="en">Try it with your customers</span></h2>
+    <p class="entrada"><span lang="es">Pega una línea por cliente, con el municipio y las toneladas al año. Puedes copiar dos columnas de Excel. Nada sale de tu navegador.</span><span lang="en">Paste one line per customer, with the town and tonnes a year. You can copy two columns from Excel. Nothing leaves your browser.</span></p>
+    <p id="leidos" aria-live="polite"></p>
+  </div>
+  <div>
+    <textarea id="pega" rows="7" spellcheck="false" data-es-aria="Tus clientes, uno por línea" data-en-aria="Your customers, one per line" placeholder="Madrid; 1200&#10;Getafe; 340&#10;Vigo; 85,5"></textarea>
+    <div class="fila"><button type="button" class="boton" id="usar"><span lang="es">Calcular con mis clientes</span><span lang="en">Use my customers</span></button><button type="button" class="boton claro" id="ejemplo"><span lang="es">Poner un ejemplo inventado</span><span lang="en">Fill in a made-up example</span></button><button type="button" class="boton claro" id="quitar" hidden><span lang="es">Volver a toda la población</span><span lang="en">Back to the whole population</span></button></div>
+  </div>
+</div></section>
+
+<section class="banda papel"><div class="ancho dos">
   <div>
     <h2><span lang="es">Tus números</span><span lang="en">Your numbers</span></h2>
     <p class="entrada"><span lang="es">Los costes de partida son supuestos. Cambia los que sepas y el mapa se recalcula.</span><span lang="en">The starting costs are assumptions. Change the ones you know and the map updates.</span></p>
@@ -83,7 +99,7 @@
   </div>
 </div></section>
 
-<section class="banda papel"><div class="ancho">
+<section class="banda"><div class="ancho">
   <h2><span lang="es">Qué es real y qué es supuesto</span><span lang="en">What is real and what is assumed</span></h2>
   <div class="tres">
     <div><h3><span lang="es">Real</span><span lang="en">Real</span></h3><ul>
@@ -91,10 +107,11 @@
       <li><span lang="es">Carreteras de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, publicadas por <a href="https://overturemaps.org/">Overture Maps</a> en diciembre de 2026.</span><span lang="en">Roads from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, published by <a href="https://overturemaps.org/">Overture Maps</a> in December 2026.</span></li>
       <li><span lang="es">Coste del camión: 1,53 €/km, del Observatorio de Costes del Ministerio de Transportes, octubre de 2026, <a href="https://trans.info/es/mantener-un-camion-cuesta-casi-25-000-euros-mas-que-hace-un-ano-los-precios-no-siguen-el-ritmo-522300">según trans.info</a>.</span><span lang="en">Truck cost: €1.53/km, from the Spanish transport ministry’s cost observatory, October 2026, <a href="https://trans.info/es/mantener-un-camion-cuesta-casi-25-000-euros-mas-que-hace-un-ano-los-precios-no-siguen-el-ritmo-522300">as reported by trans.info</a>.</span></li>
       <li><span lang="es">Alquiler máximo de naves en Madrid y Barcelona (<a href="https://content.knightfrank.com/research/3079/documents/es/in-focus-logistica-t2-2026-13003.pdf">Knight Frank</a>, segundo trimestre de 2026) y en Valencia y Bilbao (<a href="https://mktgdocs.cbre.com/2299/d6346135-6561-477c-acc9-8b0e5b2e3f6a-1794427454/Figures_Logistics_Q4.25_Espa_a.pdf">CBRE</a>, final de 2025).</span><span lang="en">Prime warehouse rents in Madrid and Barcelona (<a href="https://content.knightfrank.com/research/3079/documents/es/in-focus-logistica-t2-2026-13003.pdf">Knight Frank</a>, second quarter of 2026) and in Valencia and Bilbao (<a href="https://mktgdocs.cbre.com/2299/d6346135-6561-477c-acc9-8b0e5b2e3f6a-1794427454/Figures_Logistics_Q4.25_Espa_a.pdf">CBRE</a>, late 2025).</span></li>
+      <li><span lang="es">CO₂ del camión: 0,772 kg por km, el factor que usa el <a href="https://www.miteco.gob.es/content/dam/miteco/es/cambio-climatico/temas/mitigacion-politicas-y-medidas/HC_MITECO_2024.pdf">Ministerio para la Transición Ecológica</a> en su propia huella de 2024. Se aplica a todos los camiones, vayan como vayan de cargados.</span><span lang="en">Truck CO₂: 0.772 kg per km, the factor Spain’s <a href="https://www.miteco.gob.es/content/dam/miteco/es/cambio-climatico/temas/mitigacion-politicas-y-medidas/HC_MITECO_2024.pdf">ecological transition ministry</a> uses in its own 2024 footprint. It applies to every truck, however full.</span></li>
       <li><span lang="es">Descansos del conductor: 45 minutos cada 4,5 horas y 11 horas cada 9 al volante, por el <a href="https://eur-lex.europa.eu/ES/legal-content/summary/driving-time-and-rest-periods-in-the-road-transport-sector.html">reglamento europeo</a>.</span><span lang="en">Driver breaks: 45 minutes every 4.5 hours and 11 hours after 9 at the wheel, under <a href="https://eur-lex.europa.eu/EN/legal-content/summary/driving-time-and-rest-periods-in-the-road-transport-sector.html">EU rules</a>.</span></li>
     </ul></div>
     <div><h3><span lang="es">Supuesto</span><span lang="en">Assumed</span></h3><ul>
-      <li><span lang="es">Cada persona compra lo mismo, viva donde viva.</span><span lang="en">Everyone buys the same amount, wherever they live.</span></li>
+      <li><span lang="es">Cada persona compra lo mismo, viva donde viva, salvo que pegues tus clientes.</span><span lang="en">Everyone buys the same amount, wherever they live, unless you paste your customers.</span></li>
       <li><span lang="es">Ventas, carga de los camiones, coste fijo del almacén y existencias de cada tipo de producto.</span><span lang="en">Sales, truck loads, fixed warehouse cost and stock for each type of product.</span></li>
       <li><span lang="es">Alquiler de 4,50 €/m² al mes en el resto de provincias.</span><span lang="en">Rent of €4.50/m² a month in every other province.</span></li>
       <li><span lang="es">Velocidad media de camión: 82 km/h en autopista y autovía, y de 47 a 68 en las demás. El barco cuesta por km lo mismo que la carretera.</span><span lang="en">Average truck speed: 82 km/h on motorways, and 47 to 68 on other roads. Ferries cost the same per km as road.</span></li>
@@ -104,7 +121,7 @@
     <div><h3><span lang="es">Comprobado</span><span lang="en">Checked</span></h3><ul>
       <li><span lang="es">Las distancias desde Jaén a 41 capitales se apartan de media un 2 % de <a href="https://www.ujaen.es/servicios/cinterno/sites/servicio_cinterno/files/uploads/DISTANCIAS%20KILOMETRICAS.pdf">una tabla basada en la Guía Michelin</a>.</span><span lang="en">Distances from Jaén to 41 cities differ by 2% on average from <a href="https://www.ujaen.es/servicios/cinterno/sites/servicio_cinterno/files/uploads/DISTANCIAS%20KILOMETRICAS.pdf">a table based on the Michelin Guide</a>.</span></li>
       <li id="exacto"></li>
-      <li><span lang="es">No sirve para firmar un alquiler. Faltan el tráfico, el precio real del suelo, los clientes de verdad y el coste de la entrega en la puerta, que es casi igual con cualquier red.</span><span lang="en">It is not enough to sign a lease. Traffic, actual land prices, real customers and the cost of the final doorstep drop are missing; that last one barely changes between networks.</span></li>
+      <li><span lang="es">No sirve para firmar un alquiler. Faltan el tráfico, el precio real del suelo y el coste de la entrega en la puerta, que es casi igual con cualquier red.</span><span lang="en">It is not enough to sign a lease. Traffic, actual land prices and the cost of the final doorstep drop are missing; that last one barely changes between networks.</span></li>
     </ul></div>
   </div>
 </div></section>

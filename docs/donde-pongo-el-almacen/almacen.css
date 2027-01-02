@@ -36,7 +36,7 @@ progress{width:100%;height:10px;accent-color:var(--acento)}
 .resultado h2{margin:8px 0}
 .ficha{margin-top:12px;padding:12px 14px;background:var(--papel);border-radius:6px}
 .modos{display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--raya)}
-.fila button{min-height:44px;padding:0 12px;border:1px solid var(--raya);border-radius:6px;background:none}
+.fila button:not(.boton){min-height:44px;padding:0 12px;border:1px solid var(--raya);border-radius:6px;background:none}
 #comparado:empty{display:none}
 #comparado{font-size:18px}
 #comparado b{font-variant-numeric:tabular-nums}
@@ -80,5 +80,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 #futuros h3{margin-top:22px}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:20px}
 .tres ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:10px}
+.busca{position:relative}
+.busca ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--fondo);border:1px solid var(--raya);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.busca li{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:4px;cursor:pointer}
+.busca li small{color:var(--suave)}
+.busca li:hover,.busca li[aria-selected=true]{background:var(--papel)}
+#consejos:empty{display:none}
+#consejos button{text-align:left;padding-block:8px}
+.comparte{display:flex;flex-wrap:wrap;gap:10px}
+textarea{resize:vertical;font-variant-numeric:tabular-nums}
+#leidos:empty{display:none}
 @media(max-width:900px){.mesa,.dos,.tres{grid-template-columns:minmax(0,1fr)}.mapa{margin-inline:calc(max(5vw,16px)*-1);border-radius:0}.mapa canvas{height:min(62vh,92vw)}.campo .entrada{font-size:17px}.grafico{display:flex;overflow-x:auto;padding-bottom:8px}.barra{flex:0 0 58px}.pila{height:200px}}
+@media(max-width:600px){.vuelta{flex-wrap:nowrap;gap:0 14px;font-size:15px;margin-bottom:4px}.campo h1{max-width:none;font-size:30px}.campo .entrada{display:none}.mandos-principales{gap:10px;margin-top:12px}.campo legend{margin-bottom:4px;font-size:15px}.campo .seg{flex-wrap:nowrap}.campo .seg button{flex:1 1 auto;min-width:max-content;padding:0 7px!important;font-size:15px}.vuelta a:nth-child(2){display:none}.campo{padding-bottom:14px}.principal{padding-top:0}#consejos button{width:100%}}
+@media(max-width:374px){.campo .seg{flex-wrap:wrap!important}}
 @media(max-width:480px){.mandos-principales .seg button{padding:0 12px}.pie-mapa .boton{flex:1 0 100%}.pie-mapa .seg button{flex:1;padding:0 10px}.pie-mapa .seg{flex:1 0 100%}}

@@ -46,9 +46,10 @@
 
   // ---------- Camino más corto desde un municipio a todos ----------
   // Devuelve por cruce: minutos al volante, minutos en barco, km y tramo por el que se llega.
+  // `orden` es el de llegada: hay tramos de 0 minutos y el tiempo solo no basta para saber quién va antes.
   function arbol(r, mun, cortados) {
     const { N, gr, ve, ea, eb, min, km, clase } = r;
-    const T = new Float64Array(N).fill(Infinity), mar = new Float32Array(N), K = new Float32Array(N), por = new Int32Array(N).fill(-1);
+    const T = new Float64Array(N).fill(Infinity), mar = new Float32Array(N), K = new Float32Array(N), por = new Int32Array(N).fill(-1), orden = new Int32Array(N), listo = new Uint8Array(N); let hechos = 0;
     const o = r.mun.nodo[mun]; T[o] = r.mun.kmL[mun] * 1.5; K[o] = r.mun.kmL[mun];
     let hn = [o], hk = [T[o]], n = 1;
     while (n) {
@@ -58,7 +59,7 @@
         for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= lk) break; hn[i] = hn[c]; hk[i] = hk[c]; i = c; }
         hn[i] = ln; hk[i] = lk;
       }
-      if (ku > T[u]) continue;
+      if (ku > T[u] || listo[u]) continue; listo[u] = 1; orden[hechos++] = u;
       for (let q = gr[u]; q < gr[u + 1]; q++) {
         const e = ve[q]; if (cortados && cortados[e]) continue;
         const w = ea[e] === u ? eb[e] : ea[e], t = ku + min[e];
@@ -68,7 +69,7 @@
         }
       }
     }
-    return { mun, T, mar, K, por };
+    return { mun, T, mar, K, por, orden: orden.subarray(0, hechos) };
   }
 
   // Horas de reloj de un camión con un conductor (Reglamento CE 561/2006):
@@ -98,6 +99,7 @@
   // Reparte las toneladas del año según población
   function demanda(r, P) {
     const d = new Float64Array(r.M); let s = 0;
+    if (P.clientes) { d.set(P.clientes); return d; }
     for (let i = 0; i < r.M; i++) if (P.islas || !fuera(r.mun.prov[i])) { d[i] = r.mun.pob[i]; s += d[i]; }
     for (let i = 0; i < r.M; i++) d[i] *= P.toneladas / s;
     return d;
@@ -112,7 +114,7 @@
 
   // Cuentas de una red concreta: qué almacén sirve a cada municipio y qué cuesta
   function evalua(r, P, cols, origen, dem) {
-    const n = cols.length, lim = limite(P), ent = cols.map(c => entrada(P, r, origen, c.mun)), nv = cols.map(c => nave(P, r, c.mun));
+    const W = P.clientes || r.mun.pob, n = cols.length, lim = limite(P), ent = cols.map(c => entrada(P, r, origen, c.mun)), nv = cols.map(c => nave(P, r, c.mun));
     const de = new Int16Array(r.M).fill(-1), t = new Float64Array(n), gente = new Float64Array(n);
     let salida = 0, traer = 0, alquiler = 0, dentro = 0, total = 0, horas = 0, sin = 0;
     for (let i = 0; i < r.M; i++) {
@@ -122,10 +124,10 @@
         const c = cols[j].km[i] * P.eurKm / P.cargaSalida + ent[j] + nv[j], ok = cols[j].h[i] <= lim;
         if ((ok && !llega) || (ok === llega && c < cb)) { b = j; cb = c; llega = ok; }
       }
-      if (b < 0 || cb === Infinity) { sin += r.mun.pob[i]; total += r.mun.pob[i]; continue; }
-      de[i] = b; t[b] += dem[i]; gente[b] += r.mun.pob[i]; total += r.mun.pob[i];
+      if (b < 0 || cb === Infinity) { sin += W[i]; total += W[i]; continue; }
+      de[i] = b; t[b] += dem[i]; gente[b] += W[i]; total += W[i];
       salida += dem[i] * cols[b].km[i] * P.eurKm / P.cargaSalida; traer += dem[i] * ent[b]; alquiler += dem[i] * nv[b];
-      horas += r.mun.pob[i] * cols[b].h[i]; if (llega) dentro += r.mun.pob[i];
+      horas += W[i] * cols[b].h[i]; if (llega) dentro += W[i];
     }
     const fijo = n * P.fijo + alquiler, st = stock(P, n);
     return { n, de, t, gente, salida, entrada: traer, fijo, stock: st, total: salida + traer + fijo + st, cubre: dentro / total, horas: horas / (total - sin || 1), sin };
@@ -214,6 +216,44 @@
     return ult;
   }
 
-  const api = { lee, arbol, reloj, columna, demanda, evalua, matriz, busca, mejorCon, entrada, nave, stock, limite, renta, fuera, RENTA, RENTA_RESTO };
+  // ---------- Clientes propios ----------
+  const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // Índice de nombres: oficial, cada mitad de los bilingües y el artículo delante. Si se repite, gana el más poblado.
+  function indice(r) {
+    const m = new Map(), pon = (k, i) => { if (k && (!m.has(k) || r.mun.pob[m.get(k)] < r.mun.pob[i])) m.set(k, i); };
+    r.mun.nombre.forEach((n, i) => [n].concat(n.split(/[/-]/).length > 1 ? n.split('/').concat(n.split('-')) : []).forEach(x => pon(llano(x), i)));
+    for (const [a, b] of [['la coruna', 'a coruna'], ['gerona', 'girona'], ['lerida', 'lleida'], ['orense', 'ourense'], ['ibiza', 'eivissa'], ['mahon', 'mao'], ['palma de mallorca', 'palma'], ['las palmas', 'las palmas de gran canaria'], ['tenerife', 'santa cruz de tenerife'], ['hospitalet de llobregat', 'l hospitalet de llobregat'], ['san sebastian', 'donostia'], ['vitoria', 'vitoria gasteiz']]) if (m.has(b)) m.set(a, m.get(b));
+    return m;
+  }
+  // «1.250,5», «1250.5», «1.250»: el último separador es decimal salvo que le sigan tres cifras justas
+  function cifra(t) {
+    const a = t.lastIndexOf('.'), b = t.lastIndexOf(','), p = Math.max(a, b); if (p < 0) return +t;
+    const otro = a >= 0 && b >= 0, rep = t.split(t[p]).length > 2, miles = !otro && (rep || t.length - p - 1 === 3);
+    return miles ? +t.replace(/[.,]/g, '') : +(t.slice(0, p).replace(/[.,]/g, '') + '.' + t.slice(p + 1));
+  }
+  // Una línea por cliente: municipio y toneladas al año. Vale pegar dos columnas de una hoja de cálculo.
+  function leeClientes(r, texto, ind) {
+    const t = new Float64Array(r.M), fallan = []; let n = 0, total = 0;
+    texto.split(/\r?\n/).forEach((l, q) => {
+      l = l.trim(); if (!l) return; const m = l.match(/^"?(.*?)"?\s*[;\t,:|]?\s*"?(\d[\d.,]*)"?\s*(?:t|tn|toneladas|tonnes)?\.?$/i);
+      if (!m) { if (q) fallan.push(l); return; }
+      const i = ind.get(llano(m[1])), v = cifra(m[2].replace(/[.,]$/, '')); if (i === undefined || !(v > 0)) { fallan.push(m[1].trim() || l); return; }
+      t[i] += v; total += v; n++;
+    });
+    return { t, n, total, fallan, islas: t.some((v, i) => v && fuera(r.mun.prov[i])) };
+  }
+
+  // Con la red que ya hay: el sitio que más conviene abrir y el que más conviene cerrar
+  function siguiente(r, P, mias, cands, origen, dem) {
+    const e0 = evalua(r, P, mias, origen, dem), mejora = (e, m) => { const a = e.cubre >= P.servicio, b = m.cubre >= P.servicio; return a !== b ? a : a ? e.total < m.total : e.cubre > m.cubre + 1e-9; };
+    let abre = null, cierra = null;
+    for (const c of cands) { if (mias.some(x => x.mun === c.mun)) continue; const e = evalua(r, P, mias.concat(c), origen, dem); if (!abre || mejora(e, abre.e)) abre = { c, e }; }
+    if (mias.length > 1) mias.forEach((c, i) => { const e = evalua(r, P, mias.filter((_, j) => j !== i), origen, dem); if (!cierra || mejora(e, cierra.e)) cierra = { i, e }; });
+    return { abre: abre && mejora(abre.e, e0) ? abre : null, cierra: cierra && mejora(cierra.e, e0) ? cierra : null };
+  }
+  // Transporte entre €/km: los km de camión del año
+  const kmCamion = (P, e) => (e.salida + e.entrada) / P.eurKm;
+
+  const api = { llano, indice, leeClientes, siguiente, kmCamion, lee, arbol, reloj, columna, demanda, evalua, matriz, busca, mejorCon, entrada, nave, stock, limite, renta, fuera, RENTA, RENTA_RESTO };
   if (typeof module !== 'undefined') module.exports = api; else raiz.MOTOR = api;
 })(typeof self !== 'undefined' ? self : this);

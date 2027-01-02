@@ -51,7 +51,7 @@
       const dia = est.dia, P = est.paleta.map(() => new Path2D()), nul = new Path2D();
       for (let i = 0; i < r.M; i++) {
         const t = est.tono[i]; if (t === 255) continue;
-        const x = X[i], y = Y[i], s = radio[i] * gr * (k0 < 60 ? 1.15 : 1), p = dia && est.llega[i] > dia.h ? nul : P[t]; p.moveTo(x + s, y); p.arc(x, y, s, 0, 7);
+        const x = X[i], y = Y[i], s = (est.radio || radio)[i] * gr * (k0 < 60 ? 1.15 : 1), p = dia && est.llega[i] > dia.h ? nul : P[t]; p.moveTo(x + s, y); p.arc(x, y, s, 0, 7);
       }
       c.fillStyle = col.nulo; c.globalAlpha = .55; c.fill(nul);
       c.globalAlpha = .62; P.forEach((p, q) => { c.fillStyle = col[est.paleta[q]]; c.fill(p); });
