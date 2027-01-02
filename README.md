@@ -95,6 +95,12 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 
 *A whole fictional factory in 3D, from the steel truck to shipping. In Spanish.*
 
+### Taller de mantenimiento
+
+**[¿La dejas romper, la cambias a tiempo o la ves venir?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/mantenimiento/)**: ocho máquinas en 3D que se despiezan y 93 piezas con su foto, su avería y su cuenta entre correctivo, preventivo y predictivo. Con rodamientos reales de la NASA que se oyen hasta que se rompen, el plan de cada máquina y un juego para encontrar la avería. Las máquinas y sus costes son supuestos. El código está en [`mantenimiento/`](mantenimiento/).
+
+*Eight 3D machines to take apart, 93 parts and real bearings run to failure. Corrective, preventive and predictive maintenance compared, in Spanish and English.*
+
 ### Seis herramientas para una fábrica
 
 Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/#herramientas), con el código en [`docs/`](docs/) y las pruebas en [`tests/`](tests/).
