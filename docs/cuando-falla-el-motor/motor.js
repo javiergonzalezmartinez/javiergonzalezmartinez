@@ -8,6 +8,12 @@
     return flota.motores.map(m => {
       const p = octetos(m.p, Uint8Array), n = m.vida, r = { id: m.id, vida: n, pliegue: m.pliegue, bajo: p.subarray(0, n), medio: p.subarray(n, 2 * n), alto: p.subarray(2 * n, 3 * n) };
       if (m.s) { const s = octetos(m.s, Int8Array); r.s = flota.sensores.map((_, k) => Array.from(s.subarray(k * n, (k + 1) * n), v => v / 20)); }
+      // Por qué lo dice: una fila cada diez vuelos, contando desde el último.
+      if (m.c) {
+        const c = octetos(m.c, Int8Array), k = flota.explica.length + 1, filas = c.length / k;
+        r.porque = t => { const i = Math.max(0, Math.min(filas - 1, Math.round((n - t) / 10))); return { vuelo: n - 10 * i, base: flota.bases[m.pliegue], partes: [...flota.explica, 'resto'].map((s, j) => [s, c[(filas - 1 - i) * k + j]]) }; };
+      }
+      r.error = Math.sqrt(r.medio.reduce((a, v, t) => a + (v - Math.min(125, n - t - 1)) ** 2, 0) / n);
       // cruce[u]: primer vuelo en que el caso malo de la IA baja hasta u vuelos o menos.
       r.cruce = new Array(126).fill(Infinity);
       let min = 126;
@@ -47,7 +53,7 @@
       costes: c, ia: suma(motores, ia, c), edad: suma(motores, m => uEdad[m.pliegue], c), romper: suma(motores, () => Infinity, c),
       // Con una bola de cristal: el último vuelo bueno, o dejarlo fallar si sale más barato.
       bola: [suma(motores, m => m.vida - 1, c), suma(motores, () => Infinity, c)].sort((a, b) => a.porMil - b.porMil)[0],
-      umbral: mejor(motores, UMBRALES, paraIA, c), cadaEdad: mejor(motores, E, e => () => e, c), paraIA: ia,
+      paraEdad: m => uEdad[m.pliegue], umbral: mejor(motores, UMBRALES, paraIA, c), cadaEdad: mejor(motores, E, e => () => e, c), paraIA: ia,
       curva: UMBRALES.slice(1).map(u => suma(motores, paraIA(u, c), c).porMil),
     };
   }

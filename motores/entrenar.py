@@ -27,6 +27,8 @@ TOPE = 125  # Lo habitual con estos datos: con mucha vida por delante no hay se�
 PLIEGUES = 5
 CUANTILES = [0.1, 0.5, 0.9]
 JUGABLES = 12
+CADA = 10  # La explicación se guarda uno de cada diez vuelos, contando desde el último.
+EXPLICA = 8
 
 
 def lee(ruta):
@@ -135,10 +137,19 @@ def flota(carpeta, n):
     pliegue = pd.Series(np.random.default_rng(7).permutation(len(ids)) % PLIEGUES, index=ids)
     suyo = tr.motor.map(pliegue).to_numpy()
     fuera = np.zeros((len(tr), 3))
+    porque, bases = {}, []
+    falta = (tr.motor.map(vidas) - tr.vuelo).to_numpy()
     for k in range(PLIEGUES):
         a, b = tr[suyo != k], tr[suyo == k]
         norma = Normaliza(a)
-        fuera[suyo == k] = predice(ajusta(rasgos(a, norma(a)), y[suyo != k]), rasgos(b, norma(b)))
+        modelos, xb = ajusta(rasgos(a, norma(a)), y[suyo != k]), rasgos(b, norma(b))
+        fuera[suyo == k] = predice(modelos, xb)
+        # Por qué lo dice: cuántos vuelos suma o quita cada sensor (SHAP) al caso normal.
+        ver = falta[suyo == k] % CADA == 0
+        c = modelos[1].booster_.predict(xb[ver], pred_contrib=True)
+        bases.append(float(c[0, -1]))
+        c = pd.DataFrame(c[:, :-1], columns=xb.columns, index=xb.index[ver]).T.groupby(lambda q: q.split("_")[0]).sum().T
+        porque.update({i: t for i, t in c.groupby(b.motor[ver])})
     m = margen(fuera, y)
     banda = ensancha(fuera, m)
 
@@ -159,6 +170,7 @@ def flota(carpeta, n):
     peso = pd.Series(modelos[1].booster_.feature_importance("gain"), index=x.columns)
     peso = (peso.groupby(lambda c: c.split("_")[0]).sum() / peso.sum()).sort_values(ascending=False)
     ver = [s for s in peso.index if s != "vuelo"][:4]
+    explica = list(peso.index[:EXPLICA])
 
     # Para el juego, motores de vida repartida: del que menos dura al que más.
     orden = vidas.sort_values().index.to_numpy()
@@ -168,13 +180,15 @@ def flota(carpeta, n):
     for i in ids:
         q = (tr.motor == i).to_numpy()
         e = dict(id=int(i), vida=int(vidas[i]), pliegue=int(pliegue[i]), p=b64(banda[q].T.ravel(), np.uint8))
+        c = porque[i]
+        e["c"] = b64(np.column_stack([c[explica], c.drop(columns=explica).sum(axis=1)]).ravel(), np.int8)
         if i in jug:
             e["s"] = b64(suave[q].T.ravel() * 20, np.int8)
         motores.append(e)
     examen = notas(p[:, 1], real)
     examen.update(cobertura=float(np.mean((tope >= p[:, 0]) & (tope <= p[:, 2]))), ancho=float(np.mean(p[:, 2] - p[:, 0])),
                   edad=notas(edad, real), recta=notas(recta, real))
-    return dict(id=n, regimenes=int(regimen(tr).nunique()), vuelos=len(tr), margen=m, rmse_vidas=notas(fuera[:, 1], y)['rmse'], sensores=ver, pesos={k: float(v) for k, v in peso.items()},
+    return dict(id=n, regimenes=int(regimen(tr).nunique()), vuelos=len(tr), margen=m, rmse_vidas=notas(fuera[:, 1], y)['rmse'], sensores=ver, explica=explica, bases=bases, pesos={k: float(v) for k, v in peso.items()},
                 motores=motores, examen=examen,
                 casos=[[int(i), *[int(round(v)) for v in f], int(r)] for i, f, r in zip(te.motor.unique(), p, real)])
 
