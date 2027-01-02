@@ -95,6 +95,12 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 
 *A whole fictional factory in 3D, from the steel truck to shipping. In Spanish.*
 
+### [¿Dónde pongo el almacén?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/donde-pongo-el-almacen/)
+
+Un mapa de España con carreteras y población reales que busca la red de almacenes más barata para entregar en 12, 24 o 48 horas. Los costes son supuestos y se pueden cambiar. Código en [`docs/donde-pongo-el-almacen/`](docs/donde-pongo-el-almacen/) y datos en [`almacen/`](almacen/).
+
+*How many warehouses, where and at what cost, on Spain's actual road network. In Spanish and English.*
+
 ### Seis herramientas para una fábrica
 
 Páginas pequeñas dentro del [portafolio](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/#herramientas), con el código en [`docs/`](docs/) y las pruebas en [`tests/`](tests/).

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde pongo el almacén?</title>
+<meta name="claude:search" content="Mapa interactivo de España, en español e inglés, para decidir cuántos almacenes poner y dónde. Se elige qué se vende y el plazo de entrega, y el mapa reparte 8.132 municipios por carreteras reales y compara el coste. Se pueden poner almacenes a mano, cortar carreteras y ver salir los camiones. Verde, naranja y azul sobre un mapa claro.">
+<meta name="description" content="Un mapa de España con carreteras y población reales que dice cuántos almacenes hacen falta, dónde ponerlos y qué cuesta entregar en 12, 24 o 48 horas.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<link rel="stylesheet" href="almacen.css">
+<script src="../idioma.js"></script>
+</head>
+<body>
+<header class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <div class="cabeza">
+    <div><h1><span lang="es">¿Dónde pongo el almacén?</span><span lang="en">Where do I put the warehouse?</span></h1>
+    <p class="entrada"><span lang="es">Di qué vendes y en cuánto tiempo prometes entregarlo. El mapa busca la red más barata con las carreteras y la población de España.</span><span lang="en">Say what you sell and how fast you promise to deliver. The map finds the cheapest network using Spain’s actual roads and population.</span></p></div>
+  </div>
+  <div class="mandos-principales">
+    <fieldset><legend><span lang="es">Qué vendes</span><span lang="en">What you sell</span></legend><div class="seg" id="sector"></div></fieldset>
+    <fieldset><legend><span lang="es">Entrega prometida</span><span lang="en">Delivery promise</span></legend><div class="seg" id="plazo"></div></fieldset>
+  </div>
+</div></header>
+
+<main>
+<section class="banda principal"><div class="ancho mesa">
+  <div class="mapa" id="marco">
+    <div class="lienzo"><canvas id="mapa" tabindex="0" role="application" data-es-aria="Mapa de España con los almacenes y las rutas. Flechas para moverlo, más y menos para acercar" data-en-aria="Map of Spain with the warehouses and routes. Arrow keys to pan, plus and minus to zoom"></canvas>
+    <div class="zoom"><button type="button" id="mas" data-es-aria="Acercar" data-en-aria="Zoom in">+</button><button type="button" id="menos" data-es-aria="Alejar" data-en-aria="Zoom out">−</button><button type="button" id="todo" data-es-aria="Ver toda España" data-en-aria="See all of Spain">⤢</button></div></div>
+    <div class="reloj" id="reloj" hidden><b></b><span></span></div>
+    <div class="carga" id="carga"><p><span lang="es">Calculando las rutas…</span><span lang="en">Working out the routes…</span></p><progress id="avance" max="1" value="0"></progress></div>
+    <div class="pie-mapa">
+      <div class="seg chica" id="vista"></div>
+      <button type="button" class="boton chico" id="play"></button>
+    </div>
+    <div class="leyenda" id="leyenda"></div>
+  </div>
+
+  <div class="resultado">
+    <div aria-live="polite">
+      <p class="cifra" id="cifra">…</p>
+      <h2 id="titular"></h2>
+      <p id="detalle"></p>
+      <p id="ficha" class="ficha" hidden></p>
+    </div>
+    <div class="modos">
+      <h3><span lang="es">Juega con el mapa</span><span lang="en">Play with the map</span></h3>
+      <div class="seg" id="modo"></div>
+      <p class="nota" id="ayuda"></p>
+      <div id="puertos" class="fila" hidden></div>
+      <div id="comparado" aria-live="polite"></div>
+    </div>
+    <ol class="lista" id="lista"></ol>
+  </div>
+</div></section>
+
+<section class="banda papel"><div class="ancho">
+  <h2><span lang="es">Cuántos almacenes salen a cuenta</span><span lang="en">How many warehouses pay off</span></h2>
+  <p class="entrada" id="lee-grafico"></p>
+  <div class="claves" id="claves"></div>
+  <div class="grafico" id="grafico"></div>
+  <details><summary><span lang="es">Ver los números en una tabla</span><span lang="en">See the numbers in a table</span></summary><div class="scroll"><table id="tabla"></table></div></details>
+</div></section>
+
+<section class="banda"><div class="ancho dos">
+  <div>
+    <h2><span lang="es">Tus números</span><span lang="en">Your numbers</span></h2>
+    <p class="entrada"><span lang="es">Los costes de partida son supuestos. Cambia los que sepas y el mapa se recalcula.</span><span lang="en">The starting costs are assumptions. Change the ones you know and the map updates.</span></p>
+    <div class="rango"><label for="servicio"><span lang="es">Gente que debe recibirlo a tiempo</span><span lang="en">People who must get it on time</span></label><output id="v-servicio"></output><input type="range" id="servicio" min="50" max="100" step="1"></div>
+    <label class="marca"><input type="checkbox" id="islas"> <span lang="es">Contar Baleares, Canarias, Ceuta y Melilla, con barco</span><span lang="en">Include the Balearics, the Canaries, Ceuta and Melilla, by ferry</span></label>
+    <fieldset><legend><span lang="es">De dónde viene el producto</span><span lang="en">Where the product comes from</span></legend><div class="fichas" id="origenes"></div></fieldset>
+    <div class="campos" id="campos"></div>
+    <button type="button" class="boton claro" id="volver"><span lang="es">Volver a los valores de partida</span><span lang="en">Reset to the starting values</span></button>
+  </div>
+  <div>
+    <h2><span lang="es">¿Y si los costes están mal?</span><span lang="en">What if the costs are wrong?</span></h2>
+    <p class="entrada"><span lang="es">Repite la cuenta 40 veces moviendo a la vez, al azar, el transporte, las naves, las ventas y las existencias. Lo que sale casi siempre es una apuesta segura.</span><span lang="en">Runs the sums 40 times, randomly shifting transport, rents, sales and stock all at once. Whatever keeps coming up is a safe bet.</span></p>
+    <button type="button" class="boton" id="probar"><span lang="es">Probar 40 futuros</span><span lang="en">Try 40 futures</span></button>
+    <progress id="p-futuros" max="40" value="0" hidden></progress>
+    <div id="futuros" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="banda papel"><div class="ancho">
+  <h2><span lang="es">Qué es real y qué es supuesto</span><span lang="en">What is real and what is assumed</span></h2>
+  <div class="tres">
+    <div><h3><span lang="es">Real</span><span lang="en">Real</span></h3><ul>
+      <li><span lang="es">Población de los 8.132 municipios, del <a href="https://www.ine.es/">INE</a>, a través de <a href="https://github.com/cristianemek/datos-referencia">datos-referencia</a>.</span><span lang="en">Population of all 8,132 municipalities, from Spain’s statistics office (<a href="https://www.ine.es/">INE</a>), via <a href="https://github.com/cristianemek/datos-referencia">datos-referencia</a>.</span></li>
+      <li><span lang="es">Carreteras de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, publicadas por <a href="https://overturemaps.org/">Overture Maps</a> en diciembre de 2026.</span><span lang="en">Roads from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, published by <a href="https://overturemaps.org/">Overture Maps</a> in December 2026.</span></li>
+      <li><span lang="es">Coste del camión: 1,53 €/km, del Observatorio de Costes del Ministerio de Transportes, octubre de 2026, <a href="https://trans.info/es/mantener-un-camion-cuesta-casi-25-000-euros-mas-que-hace-un-ano-los-precios-no-siguen-el-ritmo-522300">según trans.info</a>.</span><span lang="en">Truck cost: €1.53/km, from the Spanish transport ministry’s cost observatory, October 2026, <a href="https://trans.info/es/mantener-un-camion-cuesta-casi-25-000-euros-mas-que-hace-un-ano-los-precios-no-siguen-el-ritmo-522300">as reported by trans.info</a>.</span></li>
+      <li><span lang="es">Alquiler máximo de naves en Madrid y Barcelona (<a href="https://content.knightfrank.com/research/3079/documents/es/in-focus-logistica-t2-2026-13003.pdf">Knight Frank</a>, segundo trimestre de 2026) y en Valencia y Bilbao (<a href="https://mktgdocs.cbre.com/2299/d6346135-6561-477c-acc9-8b0e5b2e3f6a-1794427454/Figures_Logistics_Q4.25_Espa_a.pdf">CBRE</a>, final de 2025).</span><span lang="en">Prime warehouse rents in Madrid and Barcelona (<a href="https://content.knightfrank.com/research/3079/documents/es/in-focus-logistica-t2-2026-13003.pdf">Knight Frank</a>, second quarter of 2026) and in Valencia and Bilbao (<a href="https://mktgdocs.cbre.com/2299/d6346135-6561-477c-acc9-8b0e5b2e3f6a-1794427454/Figures_Logistics_Q4.25_Espa_a.pdf">CBRE</a>, late 2025).</span></li>
+      <li><span lang="es">Descansos del conductor: 45 minutos cada 4,5 horas y 11 horas cada 9 al volante, por el <a href="https://eur-lex.europa.eu/ES/legal-content/summary/driving-time-and-rest-periods-in-the-road-transport-sector.html">reglamento europeo</a>.</span><span lang="en">Driver breaks: 45 minutes every 4.5 hours and 11 hours after 9 at the wheel, under <a href="https://eur-lex.europa.eu/EN/legal-content/summary/driving-time-and-rest-periods-in-the-road-transport-sector.html">EU rules</a>.</span></li>
+    </ul></div>
+    <div><h3><span lang="es">Supuesto</span><span lang="en">Assumed</span></h3><ul>
+      <li><span lang="es">Cada persona compra lo mismo, viva donde viva.</span><span lang="en">Everyone buys the same amount, wherever they live.</span></li>
+      <li><span lang="es">Ventas, carga de los camiones, coste fijo del almacén y existencias de cada tipo de producto.</span><span lang="en">Sales, truck loads, fixed warehouse cost and stock for each type of product.</span></li>
+      <li><span lang="es">Alquiler de 4,50 €/m² al mes en el resto de provincias.</span><span lang="en">Rent of €4.50/m² a month in every other province.</span></li>
+      <li><span lang="es">Velocidad media de camión: 82 km/h en autopista y autovía, y de 47 a 68 en las demás. El barco cuesta por km lo mismo que la carretera.</span><span lang="en">Average truck speed: 82 km/h on motorways, and 47 to 68 on other roads. Ferries cost the same per km as road.</span></li>
+      <li><span lang="es">Horas de preparar el pedido y repartirlo: 8 si prometes 12 horas y 14 en los demás casos.</span><span lang="en">Hours to prepare and drop off the order: 8 if you promise 12 hours, 14 otherwise.</span></li>
+      <li><span lang="es">Las existencias de seguridad crecen con la raíz del número de almacenes.</span><span lang="en">Safety stock grows with the square root of the number of warehouses.</span></li>
+    </ul></div>
+    <div><h3><span lang="es">Comprobado</span><span lang="en">Checked</span></h3><ul>
+      <li><span lang="es">Las distancias desde Jaén a 41 capitales se apartan de media un 2 % de <a href="https://www.ujaen.es/servicios/cinterno/sites/servicio_cinterno/files/uploads/DISTANCIAS%20KILOMETRICAS.pdf">una tabla basada en la Guía Michelin</a>.</span><span lang="en">Distances from Jaén to 41 cities differ by 2% on average from <a href="https://www.ujaen.es/servicios/cinterno/sites/servicio_cinterno/files/uploads/DISTANCIAS%20KILOMETRICAS.pdf">a table based on the Michelin Guide</a>.</span></li>
+      <li id="exacto"></li>
+      <li><span lang="es">No sirve para firmar un alquiler. Faltan el tráfico, el precio real del suelo, los clientes de verdad y el coste de la entrega en la puerta, que es casi igual con cualquier red.</span><span lang="en">It is not enough to sign a lease. Traffic, actual land prices, real customers and the cost of the final doorstep drop are missing; that last one barely changes between networks.</span></li>
+    </ul></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="ancho"><span>Javier González Martínez</span><a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/docs/donde-pongo-el-almacen"><span lang="es">Código</span><span lang="en">Source</span></a><span><span lang="es">Mapa: © colaboradores de OpenStreetMap, Overture Maps, IGN y Natural Earth</span><span lang="en">Map: © OpenStreetMap contributors, Overture Maps, IGN and Natural Earth</span></span></div></footer>
+<script src="motor.js"></script>
+<script src="supuestos.js"></script>
+<script src="mapa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
