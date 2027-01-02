@@ -16,12 +16,16 @@ La web sirve un solo fichero, `docs/gemelo-digital/index.html`, que sale de aqu�
 ```
 npm install --no-save three@0.188.0 esbuild@0.28.2
 node gemelo/construye.mjs
-node --test tests/gemelo.test.js tests/gemelo-fab.test.js
+node --test tests/gemelo.test.js tests/gemelo-fab.test.js tests/gemelo-traida.test.js
 ```
 
 ## Añadir una fábrica
 
 Se copia una entrada de `fab/fabricas.js` y se cambian los puestos, las recetas y la demanda. Las pruebas comprueban que el cuello no pasa del 100 %, que los puestos no se pisan y que sirve sus pedidos. Desde la web se hace en «Diseñar», o describiéndola para que una IA devuelva el código.
+
+## Traer la planta de un histórico
+
+El simulador [line-sim](https://javiergonzalezmartinez.github.io/line-sim/plant3d.html#historico) saca una planta de un Excel de producción y la manda aquí en el enlace (`#planta=…`). `fab/traida.js` la convierte en una fábrica y la deja en «Diseñar». No sustituye a la que hubiera hasta pulsar «Levantarla». La unidad es el lote, y los precios, la energía y los retrasos del proveedor son supuestos: la página los dice. El plazo no saldrá igual que en el histórico, porque este motor reparte el trabajo a su manera.
 
 ## Qué hacen los agentes
 
