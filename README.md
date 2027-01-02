@@ -89,17 +89,29 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 
 *A driving test for factory AIs. Play a shift yourself, or test any model. In Spanish and English.*
 
-### Gemelo de siete fábricas
+### ¿Cuándo va a fallar este motor?
 
-**[Una fábrica entera en 3D](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/gemelo-digital/)**: del camión de acero a la expedición, con sus muelles, sus albaranes, sus averías, sus reuniones diarias y su máster plan. También se ve cómo viaja el dato entre el ERP, el MES, el almacén y las máquinas. Cada pieza tiene su código y se puede comparar un cambio antes de hacerlo. Hay torre de control, planificación, ocho sitios donde cabría un agente de IA, un turno que se juega como jefe de planta y un lector para tu propio Excel de paros. Además hay seis fábricas más que comparten motor: yogures, medicamentos, piezas de avión, placas electrónicas, celdas de batería y azulejos. Y una en blanco para dibujar la tuya. En esas, los agentes copian la planta, prueban futuros, votan y deciden. También se pueden tumbar sus sistemas, volver a un día anterior o buscar la mejor planta entre noventa. Las plantas son ficticias y cada cifra real lleva su fuente. El código está en [`gemelo/`](gemelo/).
+**[Juega contra la IA](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/cuando-falla-el-motor/)**: calcula cuántos vuelos le quedan a un motor de avión y si compensa pararlo ya. Está entrenada con los motores simulados C-MAPSS de la NASA y medida con 707 que no había visto. El código está en [`motores/`](motores/).
 
-*A whole fictional factory in 3D, from the steel truck to shipping. In Spanish.*
+*Predictive maintenance on NASA's simulated jet engines: remaining life, its margin of error and what each decision costs. In Spanish and English.*
 
 ### Taller de mantenimiento
 
 **[¿La dejas romper, la cambias a tiempo o la ves venir?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/mantenimiento/)**: ocho máquinas en 3D que se despiezan y 93 piezas con su foto, su avería y su cuenta entre correctivo, preventivo y predictivo. Con rodamientos reales de la NASA que se oyen hasta que se rompen, el plan de cada máquina y un juego para encontrar la avería. Las máquinas y sus costes son supuestos. El código está en [`mantenimiento/`](mantenimiento/).
 
 *Eight 3D machines to take apart, 93 parts and real bearings run to failure. Corrective, preventive and predictive maintenance compared, in Spanish and English.*
+
+### Gemelo de siete fábricas
+
+**[Una fábrica entera en 3D](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/gemelo-digital/)**: del camión de acero a la expedición, con sus muelles, sus albaranes, sus averías, sus reuniones diarias y su máster plan. También se ve cómo viaja el dato entre el ERP, el MES, el almacén y las máquinas. Cada pieza tiene su código y se puede comparar un cambio antes de hacerlo. Hay torre de control, planificación, ocho sitios donde cabría un agente de IA, un turno que se juega como jefe de planta y un lector para tu propio Excel de paros. Además hay seis fábricas más que comparten motor: yogures, medicamentos, piezas de avión, placas electrónicas, celdas de batería y azulejos. Y una en blanco para dibujar la tuya. En esas, los agentes copian la planta, prueban futuros, votan y deciden. También se pueden tumbar sus sistemas, volver a un día anterior o buscar la mejor planta entre noventa. Las plantas son ficticias y cada cifra real lleva su fuente. El código está en [`gemelo/`](gemelo/).
+
+*A whole fictional factory in 3D, from the steel truck to shipping. In Spanish.*
+
+### [¿Dónde pongo el almacén?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/donde-pongo-el-almacen/)
+
+Un mapa de España con carreteras y población reales que busca la red de almacenes más barata para entregar en 12, 24 o 48 horas. Los costes son supuestos y se pueden cambiar. Código en [`docs/donde-pongo-el-almacen/`](docs/donde-pongo-el-almacen/) y datos en [`almacen/`](almacen/).
+
+*How many warehouses, where and at what cost, on Spain's actual road network. In Spanish and English.*
 
 ### Seis herramientas para una fábrica
 
