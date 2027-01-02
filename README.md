@@ -83,6 +83,12 @@ Un juego de gestión: montar una residencia con sus habitaciones, personal, coci
 **[Jugar](https://javiergonzalezmartinez.github.io/residencia-sim/)** · [Código](https://github.com/javiergonzalezmartinez/residencia-sim)
 
 
+### Inspector de calidad con IA
+
+**[¿Quién ve mejor el defecto, tú o la IA?](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/inspector-de-calidad/)**: una IA que aprendió solo de piezas buenas busca defectos en fotos reales de cápsulas y placas electrónicas. Se juega contra ella, se le estropea una pieza y se decide cuánto exigirle. Funciona entera en el navegador y enseña sus aciertos y sus fallos. El código está en [`inspector/`](inspector/).
+
+*An AI that learned from good pieces only finds defects in real photos. Play against it, in Spanish and English.*
+
 ### Carné de planta
 
 **[El examen de conducir para IAs de fábrica](https://javiergonzalezmartinez.github.io/javiergonzalezmartinez/carne-de-planta/)**: un teórico, ocho turnos simulados con trampa y una prueba con los datos de tu planta. Se puede jugar, y se puede examinar a cualquier modelo desde [`examen/`](examen/).

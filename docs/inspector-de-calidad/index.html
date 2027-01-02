@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspector de calidad con IA</title>
+<meta name="description" content="Una IA que ha visto solo piezas buenas busca defectos en fotos reales de cápsulas y placas. Mídete con ella, píntale un defecto y decide cuánto exigirle.">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../comun.css">
+<script src="../idioma.js"></script>
+<style>
+:root{--campo:#0b3d31;--sobre:#f1f7f3;--acento:light-dark(#0b6b52,#63d6b0);--aparta:light-dark(#ffedc2,#40341a)}
+.campo{padding-bottom:clamp(24px,3vw,44px)}
+.productos{display:flex;gap:10px;overflow-x:auto;padding:4px;margin:18px -4px 0;scrollbar-width:thin}
+.productos button{flex:0 0 128px;display:flex;flex-direction:column;padding:0 0 8px;border:2px solid transparent;border-radius:8px;background:#0000003d;color:inherit;font-weight:600;font-size:15px;line-height:1.2;overflow:hidden;text-align:left}
+.productos img{width:100%;height:76px;object-fit:cover}
+.productos span{display:block;padding:8px 10px 0}
+.productos [aria-pressed=true]{border-color:var(--sobre);background:#00000070}
+.duelo{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,4fr);gap:24px clamp(20px,3vw,44px);margin-top:18px;align-items:center}
+.marco{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.marco img,.marco canvas{width:100%;height:auto}
+.marco .encima{position:absolute;inset:0;height:100%;pointer-events:none}
+.lado{display:grid;gap:16px;align-content:center}
+.lado ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:19px}
+.lado .no{color:#ffb39f}
+.verdad{font:700 27px/1.1 "Barlow Condensed",sans-serif}
+#veredicto{min-height:5.5em}
+.decide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.decide .boton,#sigue{min-height:58px;padding:0 10px;line-height:1.15}
+.final h2:focus{outline:0}.final{margin-top:22px;display:grid;gap:16px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(20px,4vw,56px)}
+.pinta{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,4fr);gap:24px clamp(20px,3vw,44px);margin-top:22px;align-items:center}
+#lienzo{touch-action:none;cursor:crosshair}
+.trazos{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.trazos legend{font-weight:600;margin-bottom:8px;padding:0}
+.trazos label{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1px solid var(--raya);border-radius:6px}
+.trazos label:has(:checked){border-color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}
+.trazos input{width:18px;min-height:18px;height:18px;padding:0;accent-color:var(--acento)}
+#dictamen{min-height:6em;font-size:19px}
+#nube{width:100%;height:230px;border-radius:6px;background:var(--papel);margin-top:22px}
+#liston{width:100%;margin:6px 0 0}
+.ejes{display:flex;justify-content:space-between;gap:16px;color:var(--suave);font-size:15px}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:15px}
+.leyenda i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+#notas{margin-top:22px}
+.caso{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px clamp(24px,4vw,64px);margin-top:36px;align-items:start}
+.campos{display:grid;gap:12px}
+.campos label{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:12px;align-items:center;line-height:1.25}
+.barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;margin-bottom:16px}
+.barra i{grid-column:1/-1;height:16px;border-radius:3px;background:var(--suave)}
+.barra.ia i{background:var(--acento)}
+#lectura{display:grid;gap:10px;margin-top:20px}
+.tira{width:46%}.tira i{display:block;height:14px;border-radius:3px;background:var(--acento);margin-top:5px}
+.tabla{max-width:760px;margin-top:20px}
+.tabla th::first-letter{text-transform:uppercase}
+.como{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,72px);margin-top:22px}
+.como h3{margin-bottom:8px}
+@media(max-width:820px){.duelo,.pinta,.caso,.como{grid-template-columns:minmax(0,1fr)}.duelo{gap:16px}#veredicto,#dictamen{min-height:0}.lado{gap:12px}.campo h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<section class="banda campo"><div class="ancho">
+  <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
+  <h1><span lang="es">¿Quién ve mejor el defecto, tú o la IA?</span><span lang="en">Who spots the defect better, you or the AI?</span></h1>
+  <p class="entrada"><span lang="es">Diez fotos reales. La IA aprendió viendo solo piezas buenas y nunca ha visto estas.</span><span lang="en">Ten real photos. The AI learned from good pieces only and has never seen these.</span></p>
+  <div class="productos" id="productos" role="group" data-es-aria="Producto" data-en-aria="Product"></div>
+  <div class="duelo" id="mesa">
+    <div class="marco"><img id="pieza" width="768" height="512" alt=""><canvas class="encima" id="marca" hidden></canvas></div>
+    <div class="lado"><p id="paso"></p><div id="veredicto" role="status"></div>
+      <div class="decide" id="decide"><button class="boton" id="mal"><span lang="es">Tiene un defecto</span><span lang="en">It is defective</span></button><button class="boton claro" id="bien"><span lang="es">Está bien</span><span lang="en">It is fine</span></button></div>
+      <button class="boton" id="sigue" hidden></button></div>
+  </div>
+  <div class="final" id="final" hidden></div>
+</div></section>
+
+<section class="banda"><div class="ancho">
+  <h2><span lang="es">Estropea una pieza y mira si se da cuenta</span><span lang="en">Spoil a piece and see if it notices</span></h2>
+  <p class="entrada"><span lang="es">La IA se descarga y trabaja en tu aparato. La foto no sale de él.</span><span lang="en">The AI downloads and runs on your device. The photo never leaves it.</span></p>
+  <div class="pinta">
+    <div class="marco"><canvas id="lienzo" width="768" height="512" role="img" data-es-aria="Foto de una pieza buena para pintar encima" data-en-aria="Photo of a good piece to draw on"></canvas><canvas class="encima" id="visto" hidden></canvas></div>
+    <div class="lado">
+      <fieldset class="trazos"><legend><span lang="es">Qué le haces</span><span lang="en">What you do to it</span></legend><label><input type="radio" name="trazo" value="raya"><span lang="es">Arañazo</span><span lang="en">Scratch</span></label><label><input type="radio" name="trazo" value="mancha" checked><span lang="es">Mancha</span><span lang="en">Stain</span></label><label><input type="radio" name="trazo" value="tapa"><span lang="es">Borrar un trozo</span><span lang="en">Erase a part</span></label></fieldset>
+      <p id="dictamen" role="status"></p>
+      <div class="fila"><button class="boton" id="examina"><span lang="es">Que la mire la IA</span><span lang="en">Let the AI look</span></button><button class="boton claro" id="limpia"><span lang="es">Limpiar</span><span lang="en">Clean up</span></button><button class="boton claro" id="otrapieza"><span lang="es">Otra pieza</span><span lang="en">Another piece</span></button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="banda papel"><div class="ancho">
+  <h2><span lang="es">¿Cuánto le exiges?</span><span lang="en">How strict should it be?</span></h2>
+  <p class="entrada"><span lang="es">Cada punto es una foto de prueba. A la derecha de la línea, la IA la aparta. Muévela: si pillas más defectos, también apartas más piezas buenas.</span><span lang="en">Each dot is a test photo. Right of the line, the AI sets it aside. Move it: catching more defects also means setting aside more good pieces.</span> <b class="cual"></b></p>
+  <div class="leyenda"><span><i style="background:var(--bien)"></i><span lang="es">Buenas</span><span lang="en">Good</span></span><span><i style="background:var(--mal)"></i><span lang="es">Con defecto</span><span lang="en">Defective</span></span></div>
+  <canvas id="nube" style="background:var(--fondo)" role="img" data-es-aria="Reparto de las fotos de prueba según lo raras que le parecen a la IA" data-en-aria="Test photos spread by how odd they look to the AI"></canvas><i hidden></i>
+  <input type="range" id="liston" data-es-aria="Listón de la IA" data-en-aria="The AI’s bar">
+  <div class="ejes"><span><span lang="es">Normal</span><span lang="en">Normal</span></span><span><span lang="es">Muy rara</span><span lang="en">Very odd</span></span></div>
+  <div class="dos" id="notas"></div>
+  <div class="caso">
+    <div class="campos"><h3><span lang="es">Tu línea, en un día</span><span lang="en">Your line, in one day</span></h3>
+      <label><span lang="es">Fotos al día</span><span lang="en">Photos a day</span><input id="c-n" inputmode="numeric"></label>
+      <label><span lang="es">Con defecto, %</span><span lang="en">Defective, %</span><input id="c-p" inputmode="decimal"></label>
+      <label><span lang="es">Coste de que se escape una,&nbsp;€</span><span lang="en">Cost of one slipping through,&nbsp;€</span><input id="c-escape" inputmode="decimal"></label>
+      <label><span lang="es">Coste de repasar una a mano,&nbsp;€</span><span lang="en">Cost of checking one by hand,&nbsp;€</span><input id="c-repaso" inputmode="decimal"></label>
+      <p class="nota"><span lang="es">Son cifras inventadas para empezar: pon las tuyas. Cada foto es una placa o una bandeja de unas veinte cápsulas. Se supone que quien repasa no falla.</span><span lang="en">These are made-up starting figures: enter your own. Each photo is one board or a tray of about twenty capsules. The person checking is assumed to make no mistakes.</span></p></div>
+    <div><div id="dinero"></div><div id="lectura"></div><div class="fila" style="margin-top:20px"><button class="boton" id="barato"><span lang="es">Poner el listón más barato</span><span lang="en">Set the cheapest bar</span></button><button class="boton claro" id="sale"><span lang="es">Volver al de salida</span><span lang="en">Back to the default</span></button></div>
+      <p class="nota" style="margin-top:12px"><span lang="es">El más barato se busca con estas mismas fotos, así que en una línea real saldrá algo peor.</span><span lang="en">The cheapest one is found on these same photos, so a real line would do somewhat worse.</span></p></div>
+  </div>
+</div></section>
+
+<section class="banda"><div class="ancho">
+  <h2><span lang="es">Qué ve y qué se le escapa</span><span lang="en">What it sees and what it misses</span></h2>
+  <p class="entrada"><span lang="es">Con el listón donde lo has dejado. Una foto puede tener varios defectos a la vez, y basta con ver uno para apartarla.</span><span lang="en">With the bar where you left it. One photo can have several defects, and seeing one is enough to set it aside.</span> <b class="cual"></b></p>
+  <div class="tabla"><table><tbody id="tipos"></tbody></table></div>
+  <p id="sitio" style="margin-top:16px"></p>
+</div></section>
+
+<section class="banda papel"><div class="ancho">
+  <h2><span lang="es">Cómo está hecho</span><span lang="en">How it was made</span></h2>
+  <div class="como">
+    <div><h3><span lang="es">Aprende solo de lo bueno</span><span lang="en">It learns from good pieces only</span></h3><p><span lang="es">En una fábrica sobran piezas buenas y faltan defectos. La IA mira <b id="aprendidas">…</b> fotos buenas de este producto, guarda los 2.000 trozos más distintos y llama raro a lo que no se parece a ninguno.</span><span lang="en">Factories have plenty of good pieces and few defects. The AI studies several hundred good photos of this product, keeps the 2,000 most varied patches and calls odd whatever resembles none of them.</span></p></div>
+    <div><h3><span lang="es">El examen va aparte</span><span lang="en">The test is separate</span></h3><p><span lang="es">El listón de salida se pone con otras 150 fotos buenas. La nota sale de fotos que no se usaron ni para aprender ni para ajustar, según el reparto que publican los autores. Las de esta página se eligieron por sorteo.</span><span lang="en">The default bar is set with another 150 good photos. The score comes from photos used neither to learn nor to adjust, following the split the authors publish. The ones on this page were drawn at random.</span></p></div>
+    <div><h3><span lang="es">Cuándo no fiarse</span><span lang="en">When not to trust it</span></h3><p><span lang="es">Todas las fotos tienen la misma cámara, la misma luz y el mismo fondo. Si cambia algo de eso, hay que volver a enseñarle. En medicamentos, además, habría que validarlo antes de usarlo. Esto es una demostración, no un equipo de inspección.</span><span lang="en">All photos share the same camera, light and background. If any of that changes, it must be taught again. For medicines it would also need validation before use. This is a demonstration, not inspection equipment.</span></p></div>
+    <div><h3><span lang="es">De dónde sale</span><span lang="en">Where it comes from</span></h3><p><span lang="es">Las fotos son del conjunto <a href="https://github.com/amazon-science/spot-diff">VisA</a>, de Amazon, con licencia CC BY 4.0; aquí van reducidas. El método sigue la idea de <a href="https://arxiv.org/abs/2106.08265">PatchCore</a> sobre la red EfficientNet-Lite0, que ya venía entrenada con fotos corrientes. El motor que la mueve en tu navegador ocupa 13 KB y está <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/inspector">con el resto del código</a>.</span><span lang="en">The photos are from Amazon’s <a href="https://github.com/amazon-science/spot-diff">VisA</a> dataset, licensed CC BY 4.0, shown here at reduced size. The method follows the <a href="https://arxiv.org/abs/2106.08265">PatchCore</a> idea on top of the EfficientNet-Lite0 network, already trained on everyday photos. The engine that runs it in your browser takes 13 KB and sits <a href="https://github.com/javiergonzalezmartinez/javiergonzalezmartinez/tree/main/inspector">with the rest of the code</a>.</span></p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="ancho"><a href="../"><span lang="es">Volver al portafolio</span><span lang="en">Back to the portfolio</span></a></div></footer>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>
