@@ -13,29 +13,37 @@
 <style>
 :root{--campo:light-dark(#a9d6ee,#12384d);--sobre:light-dark(#0b2230,#eaf6fc);--acento:light-dark(#c2410c,#ff9a5c);--ia:light-dark(#1f6fc9,#5aa6f5);--banda:light-dark(#c9def5,#23405f);--yo:light-dark(#c2410c,#ff9a5c)}
 .arriba{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:center}
+header.campo{overflow:clip}
 .arriba h1{font-size:clamp(40px,5.6vw,72px)}
 .motor{width:100%;height:auto;overflow:visible}
-.motor .pala{transform-box:view-box;transform-origin:150px 170px}
 .mesa{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,5fr);gap:24px 40px;margin-top:clamp(20px,3vw,36px);align-items:stretch}
 .sens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sens figure,.mando{margin:0;background:var(--fondo);color:var(--tinta);border-radius:8px;padding:12px 14px}
 .sens figcaption{font-weight:600;font-size:15px;line-height:1.25}
-.sens svg{width:100%;height:96px;margin-top:6px}
+.sens figure{display:flex;flex-direction:column}.sens svg{width:100%;flex:1 1 96px;height:96px;margin-top:6px}
 .mando{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
 .mando .cifra{font-variant-numeric:tabular-nums}
-.mando .fila .boton{flex:1 1 130px}
+.mando .fila .boton{flex:1 1 40%}
 .mando .boton,.mando .boton.claro{color:var(--fondo);background:var(--tinta);border-color:var(--tinta)}
 .mando .boton.claro{background:none;color:var(--tinta)}
 .mando .boton.parar{background:var(--acento);border-color:var(--acento);color:light-dark(#fff,#1c0d04)}
 .mando :focus-visible{outline-color:var(--acento)}
 .mando p{max-width:none}
 #dice{min-height:3em}
+.ronda{display:flex;gap:6px;align-items:center}.ronda i{flex:1;height:8px;border-radius:4px;background:var(--raya)}.ronda .gana{background:var(--ia)}.ronda .pierde{background:var(--yo)}.ronda .ahora{background:var(--tinta)}
+.fin{display:grid;gap:10px}.fin div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.fin span{position:relative;height:16px;background:var(--papel);border-radius:3px}.fin span b{position:absolute;top:-3px;width:5px;height:22px;border-radius:2px}
 .marcador{display:grid;grid-template-columns:1fr auto auto;gap:4px 18px;border-top:1px solid var(--raya);padding-top:12px;font-size:16px}
 .marcador b{text-align:right;font-variant-numeric:tabular-nums}
 .gra{width:100%;height:330px;margin-top:16px;touch-action:pan-y}
 .gra text,.sens text{font:600 14px Barlow,sans-serif;fill:var(--tinta)}
 .gra .s{fill:var(--suave);font-weight:400}
 .clave{display:inline-flex;align-items:center;gap:8px;font-size:15px}.clave i{width:26px;border-top:3px solid}
+.porque{display:grid;gap:8px;margin-top:14px;max-width:760px}
+.porque>div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:16px;line-height:1.25}
+.porque .eje{position:relative;height:16px;background:linear-gradient(var(--suave),var(--suave)) 50% 0/1px 100% no-repeat}
+.porque .eje i{position:absolute;top:0;height:100%;border-radius:3px}
+.cien{width:100%;height:340px;margin-top:14px;cursor:crosshair;touch-action:pan-y}
+.claves{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px}.claves i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
 .globo{min-height:1.6em;font-size:16px;font-variant-numeric:tabular-nums}
 .dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:start}
 .campos{display:grid;gap:18px;margin-top:20px}
@@ -58,8 +66,8 @@
 .limites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin-top:20px}
 .limites h3{margin-bottom:6px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:900px){.arriba,.mesa,.dos{grid-template-columns:minmax(0,1fr)}.mando{order:-1}}
-@media(max-width:600px){.cifras,.limites{grid-template-columns:minmax(0,1fr)}.sens{gap:8px}.sens figure{padding:10px}.sens svg{height:74px}.gra{height:290px}table{font-size:14px}#tabla .name,#examen th:first-child{position:sticky;left:0;background:var(--fondo);min-width:128px}}
+@media(max-width:900px){.arriba,.mesa,.dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cifras,.limites{grid-template-columns:minmax(0,1fr)}.sens{gap:8px}.sens figure{padding:8px 10px}.sens figcaption{font-size:13px}.sens svg{flex:none;height:42px;margin-top:0}.sens figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mando .boton{padding:0 8px}.flotas[data-flotas]{display:grid;grid-template-columns:1fr 1fr}.flotas[data-flotas] button{padding:0 6px;font-size:15px}#dice{min-height:0}.vuelta{margin-bottom:0}.vuelta a[href$=proyectos]{display:none}.arriba{gap:6px}.arriba h1{font-size:29px}.arriba .entrada{font-size:17px;margin-top:6px;line-height:1.4}.motor{margin-block:-6px -14px}.mesa{margin-top:0;gap:8px}.mando{padding:12px 14px;gap:10px}.mando .tit{display:flex;align-items:baseline;justify-content:space-between}.mando .cifra{font-size:34px}.porque>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.6em;gap:8px;font-size:15px}.cien{height:300px}.gra{height:290px}table{font-size:14px}#tabla .name,#examen th:first-child{position:sticky;left:0;background:var(--fondo);min-width:128px}}
 </style>
 </head>
 <body>
@@ -67,16 +75,18 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
   <div class="vuelta"><a href="../">Javier González Martínez</a><a href="../#proyectos"><span lang="es">Más proyectos</span><span lang="en">More projects</span></a><button type="button" id="idioma">English</button></div>
   <div class="arriba">
     <div><h1><span lang="es">¿Cuándo va a fallar este motor?</span><span lang="en">When will this engine fail?</span></h1>
-    <p class="entrada"><span lang="es">Se desgasta un poco en cada vuelo y nadie te dice cuánto le queda. Si lo paras pronto, tiras vuelos. Si esperas de más, se rompe. Decide tú y luego mira qué habría hecho la IA.</span><span lang="en">It wears a little on every flight and nobody tells you how long it has left. Stop it early and you waste flights. Wait too long and it breaks. Make your call, then see what the AI would have done.</span></p></div>
+    <p class="entrada"><span lang="es">Se gasta un poco en cada vuelo. Si lo paras pronto, tiras vuelos. Si esperas de más, se rompe. ¿Le ganas a la IA en cinco motores?</span><span lang="en">It wears a little on every flight. Stop it early and you waste flights. Wait too long and it breaks. Can you beat the AI over five engines?</span></p></div>
     <svg class="motor" id="motor" viewBox="0 0 700 340" role="img" data-es-aria="Corte de un motor de avión. El centro se pone más rojo cuanto más se apartan los sensores de como estaban al principio." data-en-aria="Cutaway of an aircraft engine. Its core turns redder as the sensors drift from where they started."></svg>
   </div>
   <div class="mesa">
     <div class="sens" id="sens"></div>
     <div class="mando">
-      <div><span class="nota" id="cual"></span><div class="cifra" id="vuelo"></div></div>
+      <div class="ronda" id="ronda" aria-hidden="true"></div>
+      <div class="tit"><div class="cifra" id="vuelo"></div><span class="nota" id="cual"></span></div>
       <p id="dice" role="status"></p>
-      <div class="fila" id="volando"><button class="boton" type="button" id="uno"><span lang="es">Volar 1</span><span lang="en">Fly 1</span></button><button class="boton" type="button" id="diez"><span lang="es">Volar 10</span><span lang="en">Fly 10</span></button><button class="boton parar" type="button" id="parar"><span lang="es">Pararlo ya</span><span lang="en">Stop it now</span></button><button class="boton claro" type="button" id="ayuda"><span lang="es">Preguntar a la IA</span><span lang="en">Ask the AI</span></button></div>
-      <div class="fila" id="acabado" hidden><button class="boton" type="button" id="otro"><span lang="es">Siguiente motor</span><span lang="en">Next engine</span></button><a class="boton claro" href="#vida"><span lang="es">Ver su vida entera</span><span lang="en">See its whole life</span></a></div>
+      <div class="fila" id="volando"><button class="boton" type="button" id="volar"></button><button class="boton parar" type="button" id="parar"><span lang="es">Pararlo ya</span><span lang="en">Stop it now</span></button><button class="boton claro" type="button" id="uno"><span lang="es">Solo un vuelo</span><span lang="en">Just one flight</span></button><button class="boton claro" type="button" id="ayuda"><span lang="es">Preguntar a la IA</span><span lang="en">Ask the AI</span></button></div>
+      <div class="fin" id="fin" hidden></div>
+      <div class="fila" id="acabado" hidden><button class="boton" type="button" id="otro"></button><a class="boton claro" href="#vida"><span lang="es">Ver su vida</span><span lang="en">See its life</span></a></div>
       <div class="marcador" id="marcador"></div>
     </div>
   </div>
@@ -85,8 +95,13 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 <section class="banda" id="vida"><div class="ancho">
   <h2><span lang="es">La vida de un motor, vista por la IA</span><span lang="en">An engine's life, as the AI sees it</span></h2>
   <p class="nota" style="margin-top:8px"><span lang="es">La IA no había visto este motor. La franja es su margen: pretende acertar ocho de cada diez veces. No cuenta más allá de 125 vuelos, porque antes de eso el desgaste casi no se nota.</span><span lang="en">The AI had never seen this engine. The band is its margin: it aims to be right eight times out of ten. It does not count beyond 125 flights, because before that wear hardly shows.</span></p>
-  <div class="fila" style="margin-top:16px"><label for="elige"><span lang="es">Motor</span><span lang="en">Engine</span></label><select id="elige" style="width:auto"></select><span class="clave"><i style="border-color:var(--ia)"></i><span lang="es">Lo que dice la IA</span><span lang="en">What the AI says</span></span><span class="clave"><i style="border-color:var(--tinta);border-top-style:dashed"></i><span lang="es">Lo que le quedaba de verdad</span><span lang="en">What it really had left</span></span></div>
+  <div class="flotas" data-flotas="a"></div>
+  <div class="fila" style="margin-top:14px"><label for="elige"><span lang="es">Motor</span><span lang="en">Engine</span></label><select id="elige" style="width:auto"></select><button class="boton claro" type="button" id="peor"><span lang="es">El que peor predijo</span><span lang="en">Its worst prediction</span></button><button class="boton claro" type="button" id="clavo"><span lang="es">El que clavó</span><span lang="en">Its best prediction</span></button></div>
+  <div class="fila" style="margin-top:12px"><span class="clave"><i style="border-color:var(--ia)"></i><span lang="es">Lo que dice la IA</span><span lang="en">What the AI says</span></span><span class="clave"><i style="border-color:var(--tinta);border-top-style:dashed"></i><span lang="es">Lo que le quedaba de verdad</span><span lang="en">What it really had left</span></span></div>
   <svg class="gra" id="gvida" role="img"></svg><p class="globo" id="tvida"></p>
+  <h3 style="margin-top:28px"><span lang="es">¿Por qué lo dice?</span><span lang="en">Why does it say so?</span></h3>
+  <p class="nota" id="pq-nota" style="margin-top:6px"></p>
+  <div class="porque" id="porque"></div>
 </div></section>
 <section class="banda papel" id="dinero"><div class="ancho">
   <h2><span lang="es">¿Compensa pararlo antes?</span><span lang="en">Does stopping early pay off?</span></h2>
@@ -100,13 +115,19 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
         <label for="c-aviso"><span lang="es">Vuelos que tardas en meterlo al taller</span><span lang="en">Flights before the workshop can take it</span><output id="o-aviso"></output><input type="range" id="c-aviso" min="0" max="40" step="1"></label>
       </div>
       <p style="margin-top:22px;font-weight:600"><span lang="es">Grupo de motores</span><span lang="en">Engine group</span></p>
-      <div class="flotas" id="flotas"></div><p class="nota" id="fl-nota" style="margin-top:10px"></p>
+      <div class="flotas" data-flotas="b"></div><p class="nota" id="fl-nota" style="margin-top:10px"></p>
     </div>
     <div><h3><span lang="es">Lo que cuesta cada 1.000 vuelos</span><span lang="en">Cost per 1,000 flights</span></h3><div class="barras" id="barras"></div></div>
   </div>
-  <h3 style="margin-top:40px"><span lang="es">¿Con cuántos vuelos por delante hay que parar?</span><span lang="en">How many flights before the end should you stop?</span></h3>
+  <h3 style="margin-top:44px"><span lang="es">Todos los motores a la vez</span><span lang="en">Every engine at once</span></h3>
+  <p class="nota" style="margin-top:6px"><span lang="es">Cada columna es un motor, del que menos dura al que más. Cambia la regla y mira lo que se tira y lo que se rompe.</span><span lang="en">Each column is an engine, from shortest life to longest. Change the rule and see what is wasted and what breaks.</span></p>
+  <div class="flotas" id="reglas"></div>
+  <canvas class="cien" id="cien" role="img"></canvas>
+  <div class="claves"><span><i style="background:var(--ia)"></i><span lang="es">Volado antes de parar</span><span lang="en">Flown before stopping</span></span><span><i style="background:var(--raya)"></i><span lang="es">Tirado a la basura</span><span lang="en">Thrown away</span></span><span><i style="background:var(--yo)"></i><span lang="es">Se rompió</span><span lang="en">Broke</span></span></div>
+  <p class="globo" id="tcien" role="status" style="margin-top:8px"></p>
+  <details id="dcurva" style="margin-top:20px"><summary><span lang="es">¿Con cuántos vuelos por delante hay que parar?</span><span lang="en">How many flights before the end should you stop?</span></summary>
   <p class="nota" style="margin-top:6px"><span lang="es">Coste según el listón: se para cuando el caso malo de la IA baja hasta ahí. Lo más caro se sale por arriba.</span><span lang="en">Cost by threshold: stop when the AI's bad case drops to that number. The dearest part runs off the top.</span></p>
-  <svg class="gra" id="gcurva" role="img" style="height:260px"></svg><p class="globo" id="tcurva"></p>
+  <svg class="gra" id="gcurva" role="img" style="height:260px"></svg><p class="globo" id="tcurva"></p></details>
 </div></section>
 <section class="banda" id="examen"><div class="ancho">
   <h2><span lang="es">El examen: motores que nunca ha visto</span><span lang="en">The exam: engines it has never seen</span></h2>
@@ -137,17 +158,19 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 <footer><div class="ancho"><span>Javier González Martínez</span><a href="../"><span lang="es">Ver el portafolio</span><span lang="en">See the portfolio</span></a></div></footer>
 <script src="datos.js"></script>
 <script src="motor.js"></script>
+<script src="dibujo.js"></script>
 <script>
 {
   const M = MOTOR, $ = id => document.getElementById(id), en = () => IDIOMA.cual() === 'en';
   const num = (v, d = 0) => v.toLocaleString(en() ? 'en-GB' : 'es-ES', { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' });
   const eur = v => en() ? '€' + num(v) : num(v) + ' €';
+  const mill = v => en() ? '€' + num(v / 1e6, 2) + 'M' : num(v / 1e6, 2) + ' M€';
   const pct = v => num(v * 100) + (en() ? '%' : ' %');
   const SENS = {
-    s1: ['Temperatura de entrada', 'Inlet temperature'], s2: ['Temperatura tras el compresor de baja', 'Low compressor outlet temperature'], s3: ['Temperatura tras el compresor de alta', 'High compressor outlet temperature'], s4: ['Temperatura tras la turbina', 'Turbine outlet temperature'],
+    s1: ['Temperatura de entrada', 'Inlet temperature'], s2: ['Temperatura tras el compresor de baja', 'Low compressor outlet temperature'], s3: ['Temperatura tras el compresor de alta', 'High compressor outlet temperature'], s4: ['Calor tras la turbina', 'Turbine outlet heat'],
     s5: ['Presión de entrada', 'Inlet pressure'], s6: ['Presión en el conducto exterior', 'Bypass duct pressure'], s7: ['Presión tras el compresor de alta', 'High compressor outlet pressure'], s8: ['Giro del ventilador', 'Fan speed'], s9: ['Giro del núcleo', 'Core speed'], s10: ['Relación de presiones del motor', 'Engine pressure ratio'],
-    s11: ['Presión estática del compresor', 'Compressor static pressure'], s12: ['Combustible frente a presión', 'Fuel flow to pressure ratio'], s13: ['Giro del ventilador, corregido', 'Corrected fan speed'], s14: ['Giro del núcleo, corregido', 'Corrected core speed'], s15: ['Aire que rodea el núcleo', 'Bypass ratio'], s16: ['Mezcla de combustible y aire', 'Fuel-air ratio'],
-    s17: ['Energía del aire extraído', 'Bleed enthalpy'], s18: ['Giro pedido', 'Demanded fan speed'], s19: ['Giro pedido, corregido', 'Demanded corrected fan speed'], s20: ['Aire que enfría la turbina de alta', 'High turbine coolant air'], s21: ['Aire que enfría la turbina de baja', 'Low turbine coolant air'], vuelo: ['Vuelos que lleva', 'Flights flown'],
+    s11: ['Presión del compresor', 'Compressor pressure'], s12: ['Combustible y presión', 'Fuel to pressure'], s13: ['Giro del ventilador, corregido', 'Corrected fan speed'], s14: ['Giro del núcleo, corregido', 'Corrected core speed'], s15: ['Aire que rodea el núcleo', 'Bypass ratio'], s16: ['Mezcla de combustible y aire', 'Fuel-air ratio'],
+    s17: ['Energía del aire extraído', 'Bleed enthalpy'], s18: ['Giro pedido', 'Demanded fan speed'], s19: ['Giro pedido, corregido', 'Demanded corrected fan speed'], s20: ['Aire que enfría la turbina de alta', 'High turbine coolant air'], s21: ['Aire que enfría la turbina de baja', 'Low turbine coolant air'], vuelo: ['Vuelos que lleva', 'Flights flown'], resto: ['Todo lo demás', 'Everything else'],
   };
   const sn = k => SENS[k][en() ? 1 : 0];
   const FL = {
@@ -160,7 +183,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
   const TX = {
     es: {
       titulo: '¿Cuándo va a fallar este motor?', desc: 'Una IA calcula cuántos vuelos le quedan a un motor de avión y si compensa pararlo ya. Juega contra ella con motores simulados por la NASA.',
-      motor: i => `Motor ${i}`, vuelo: n => `Vuelo ${n}`, empieza: 'Mira las cuatro líneas. Cuando se tuercen, el motor se está gastando.', sigue: 'Sigue volando. ¿Uno más o lo paras?',
+      motor: i => `Motor ${i}`, vuelo: n => `Vuelo ${n}`, empieza: 'Mira las cuatro líneas. Cuando se tuercen, el motor se está gastando.', sigue: 'Sigue volando. ¿Aguantas más o lo paras?', preg: 'Puedes preguntar a la IA una vez por motor.', volar: 'Volar', pausa: 'Pausa', de: (i, n) => `Motor ${i} de ${n}`, sig: 'Siguiente motor', verRonda: 'Ver resultado', otra: 'Jugar otra ronda',
+      ganas: (a, b) => `Le has ganado a la IA: ${a} por vuelo, frente a ${b}.`, pierdes: (a, b) => `Gana la IA: ${b} por vuelo, frente a tus ${a}.`, empate: a => `Empate: ${a} por vuelo los dos.`, rayas: 'La raya azul es la IA y la naranja, tú. El final de cada barra es cuando se rompe.', dijo: (t, x) => `En el vuelo ${t}: ${x}`,
       ia: (b, m, a) => a >= 125 ? `La IA cree que le quedan unos ${m} vuelos. En el caso malo, ${b}.` : `La IA cree que le quedan unos ${m} vuelos, entre ${b} y ${a}.`,
       roto: n => `Se ha roto en el vuelo ${n}.`, parado: (n, q) => `Lo has parado en el vuelo ${n}. Le quedaban ${q} vuelos.`,
       iaRoto: 'La IA también lo habría dejado romper.', iaRotoSola: 'A la IA se le habría roto.', iaPara: (n, q) => `La IA lo habría parado en el ${n}, con ${q} por delante.`,
@@ -171,11 +195,14 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
       romper: 'Esperar a que se rompa', edad: 'Parar siempre a los mismos vuelos', lia: 'Parar cuando avisa la IA', bola: 'Saber el futuro', averias: (f, n, s) => `${num(f)} de ${num(n)} motores se rompe${f === 1 ? '' : 'n'}${f < n ? `; los demás se paran ${num(s) === '1' ? 'un vuelo antes' : `${num(s)} vuelos antes de romperse, de media`}` : ''}`, cada: n => Number.isFinite(n) ? ` Cada ${n} vuelos.` : ' Lo más barato es no parar.',
       vuelos: 'vuelos', liston: u => `Lo más barato: ${u}`, curva: (u, e) => `Parar con ${u} vuelos en el caso malo: ${e} cada 1.000 vuelos.`, cEje: 'Vuelos que le quedan en el caso malo', nunca: 'Con estos costes, lo más barato es no parar nunca.',
       error: 'vuelos de error típico en el grupo elegido', menos: (a) => `menos error que fijarse solo en la edad del motor`, mas: 'más error que fijarse solo en la edad del motor', cob: 'de los motores acaban dentro de su margen; prometía un 80 %',
-      xe: 'Vuelos que le quedaban', ye: 'Lo que dijo la IA', caso: (i, m, b, a, r) => `Motor ${i}: la IA dijo ${m}, entre ${b} y ${a}. Le quedaban ${r}.`, peligro: n => n === 1 ? 'Naranja: 1 motor que se rompe antes de su caso malo' : `Naranja: ${n} motores que se rompen antes de su caso malo`, tocaP: 'Toca un punto para ver el motor.', tope: '125 o más', sinTope: v => `Sin ese tope, el error del grupo elegido sube a ${v}, porque la IA nunca promete más de 125 vuelos.`,
+      xe: 'Vuelos que le quedaban', ye: 'Lo que dijo la IA', caso: (i, m, b, a, r) => `Motor ${i}: la IA dijo ${m}, entre ${b} y ${a}. Le quedaban ${r}.`, peligro: n => n === 1 ? 'Naranja: 1 motor que se rompe antes de su caso malo' : `Naranja: ${n} motores que se rompen antes de su caso malo`, tocaP: 'Toca un punto para ver el motor.',
+      pq: (t, b, m) => `Vuelo ${t}. Sin mirar nada, la IA diría unos ${b}. Cada dato suma o quita vuelos hasta llegar a ${m}. Mueve el dedo por la gráfica para ver otro momento.`,
+      reglas: { romper: 'Esperar', edad: 'Por calendario', ia: 'Con la IA' }, cien: (f, n, t, v) => `${f === 1 ? 'Se rompe 1' : `Se rompen ${f}`} de ${n} motores y se tiran ${t} de ${v} vuelos posibles.`, uno: (i, v, f, r) => r ? `Motor ${i}: se rompe en el vuelo ${v}.` : `Motor ${i}: se para en el vuelo ${f}. Habría aguantado hasta el ${v}.`, tope: '125 o más', sinTope: v => `Sin ese tope, el error del grupo elegido sube a ${v}, porque la IA nunca promete más de 125 vuelos.`,
     },
     en: {
       titulo: 'When will this engine fail?', desc: 'An AI works out how many flights an aircraft engine has left and whether stopping it now pays off. Play against it with engines simulated by NASA.',
-      motor: i => `Engine ${i}`, vuelo: n => `Flight ${n}`, empieza: 'Watch the four lines. When they bend, the engine is wearing out.', sigue: 'Still flying. One more, or stop it?',
+      motor: i => `Engine ${i}`, vuelo: n => `Flight ${n}`, empieza: 'Watch the four lines. When they bend, the engine is wearing out.', sigue: 'Still flying. Hold on, or stop it?', preg: 'You can ask the AI once per engine.', volar: 'Fly', pausa: 'Pause', de: (i, n) => `Engine ${i} of ${n}`, sig: 'Next engine', verRonda: 'See the result', otra: 'Play another round',
+      ganas: (a, b) => `You beat the AI: ${a} per flight against ${b}.`, pierdes: (a, b) => `The AI wins: ${b} per flight against your ${a}.`, empate: a => `A draw: ${a} per flight each.`, rayas: 'The blue mark is the AI and the orange one is you. Each bar ends where the engine breaks.', dijo: (t, x) => `At flight ${t}: ${x}`,
       ia: (b, m, a) => a >= 125 ? `The AI thinks it has about ${m} flights left. In the bad case, ${b}.` : `The AI thinks it has about ${m} flights left, between ${b} and ${a}.`,
       roto: n => `It broke on flight ${n}.`, parado: (n, q) => `You stopped it at flight ${n}. It had ${q} flights left.`,
       iaRoto: 'The AI would have let it break too.', iaRotoSola: 'It would have broken on the AI.', iaPara: (n, q) => `The AI would have stopped it at ${n}, with ${q} to go.`,
@@ -186,80 +213,73 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
       romper: 'Wait until it breaks', edad: 'Always stop after the same number of flights', lia: 'Stop when the AI says so', bola: 'Knowing the future', averias: (f, n, s) => `${num(f)} of ${num(n)} engines break${f === 1 ? 's' : ''}${f < n ? `; the rest stop ${num(s) === '1' ? 'one flight before' : `${num(s)} flights before breaking, on average`}` : ''}`, cada: n => Number.isFinite(n) ? ` Every ${n} flights.` : ' Never stopping is cheapest.',
       vuelos: 'flights', liston: u => `Cheapest: ${u}`, curva: (u, e) => `Stopping at ${u} flights in the bad case: ${e} per 1,000 flights.`, cEje: 'Flights left in the bad case', nunca: 'At these costs, never stopping is cheapest.',
       error: 'flights of typical error in the chosen group', menos: () => 'less error than going by engine age alone', mas: 'more error than going by engine age alone', cob: 'of the engines fall within its margin; it promised 80%',
-      xe: 'Flights it had left', ye: 'What the AI said', caso: (i, m, b, a, r) => `Engine ${i}: the AI said ${m}, between ${b} and ${a}. It had ${r} left.`, peligro: n => n === 1 ? 'Orange: 1 engine that breaks before its bad case' : `Orange: ${n} engines that break before their bad case`, tocaP: 'Tap a dot to see the engine.', tope: '125 or more', sinTope: v => `Without the cap, the chosen group's error rises to ${v}, because the AI never promises more than 125 flights.`,
+      xe: 'Flights it had left', ye: 'What the AI said', caso: (i, m, b, a, r) => `Engine ${i}: the AI said ${m}, between ${b} and ${a}. It had ${r} left.`, peligro: n => n === 1 ? 'Orange: 1 engine that breaks before its bad case' : `Orange: ${n} engines that break before their bad case`, tocaP: 'Tap a dot to see the engine.',
+      pq: (t, b, m) => `Flight ${t}. With nothing to go on, the AI would say about ${b}. Each reading adds or removes flights until it reaches ${m}. Move along the chart to see another moment.`,
+      reglas: { romper: 'Wait', edad: 'By calendar', ia: 'With the AI' }, cien: (f, n, t, v) => `${f} of ${n} engines ${f === 1 ? 'breaks' : 'break'} and ${t} of ${v} possible flights are thrown away.`, uno: (i, v, f, r) => r ? `Engine ${i}: breaks on flight ${v}.` : `Engine ${i}: stopped at flight ${f}. It would have lasted until ${v}.`, tope: '125 or more', sinTope: v => `Without the cap, the chosen group's error rises to ${v}, because the AI never promises more than 125 flights.`,
     },
   };
   const T = () => TX[en() ? 'en' : 'es'];
   const flotas = Object.fromEntries(DATOS.flotas.map(f => [f.id, { ...f, abiertos: M.abre(f) }]));
-  let fl = 'FD001', c = { ...M.COSTES }, cta, juego, ver, cuentas = { tu: [0, 0, 0], ia: [0, 0, 0] };
+  let fl = 'FD001', c = { ...M.COSTES }, cta, juego, ver;
   try { const g = JSON.parse(localStorage.getItem('motores')); if (g) for (const k in c) if (Number.isFinite(g[k])) c[k] = g[k]; } catch { /* se quedan los de partida */ }
-  const F = () => flotas[fl], reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const F = () => flotas[fl], quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  // ---------- el motor dibujado ----------
-  const pala = (x, r, n, w) => Array.from({ length: n }, (_, i) => { const y = 170 - r + 2 * r * (i + .5) / n; return `<rect x="${x}" y="${y - r / n + 1}" width="${w}" height="${2 * r / n - 2}" rx="2"/>`; }).join('');
-  $('motor').innerHTML = `<defs><linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#dfe7ec"/><stop offset="1" stop-color="#9fb2bf"/></linearGradient><linearGradient id="calor" x1="0" x2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".45" stop-color="#ff5a1f"/><stop offset="1" stop-color="#b3160a"/></linearGradient></defs>
-  <path d="M330 22h40l26-22h-92Z" fill="#9fb2bf"/>
-  <path d="M96 58C120 18 210 12 330 20c110 8 190 34 236 74l-16 14C480 84 420 74 330 70 230 64 150 66 112 84Z" fill="url(#chapa)" stroke="#0b2230" stroke-width="3"/>
-  <path d="M96 282c24 40 114 46 234 38 110-8 190-34 236-74l-16-14c-70 24-130 34-220 38-100 6-180 4-218-14Z" fill="url(#chapa)" stroke="#0b2230" stroke-width="3"/>
-  <path d="M196 120C300 96 430 108 540 130v80C430 232 300 244 196 220Z" fill="#26404f"/>
-  <path id="brasa" d="M330 118c80 0 150 6 210 16l60 20v32l-60 20c-60 10-130 16-210 16Z" fill="url(#calor)" opacity=".15"/>
-  <g fill="#c9d6de" stroke="#0b2230" stroke-width="1">${[[206, 44], [226, 42], [246, 40], [266, 37], [286, 34], [306, 31]].map(([x, r]) => pala(x, r, 6, 10)).join('')}</g>
-  <g fill="#ffe9d6" stroke="#0b2230" stroke-width="1">${[[452, 30], [474, 34], [496, 38], [518, 41]].map(([x, r]) => pala(x, r, 6, 12)).join('')}</g>
-  <path d="M344 126h84l12 14-12 14h-84l-14-14ZM344 186h84l12 14-12 14h-84l-14-14Z" fill="#ffcf70" stroke="#0b2230" stroke-width="2"/>
-  <rect x="150" y="162" width="390" height="16" fill="#9fb2bf" stroke="#0b2230" stroke-width="2"/>
-  <path d="M540 140l110 30-110 30Z" fill="url(#chapa)" stroke="#0b2230" stroke-width="3"/>
-  <ellipse cx="151" cy="170" rx="17" ry="100" fill="#26404f"/>
-  <g id="ventilador" fill="#eef4f7" stroke="#0b2230" stroke-width="1.5">${Array.from({ length: 12 }, () => '<rect x="138" width="26"/>').join('')}</g>
-  <path d="M140 132C104 138 84 156 80 170c4 14 24 32 60 38Z" fill="url(#chapa)" stroke="#0b2230" stroke-width="3"/>`;
-  const aspas = [...$('ventilador').children];
-  let giro = 0, antes = 0, raf = 0, visible = true;
-  function ponAspas() {
-    aspas.forEach((r, i) => { const a = (i / 12 * Math.PI * 2 + giro) % (2 * Math.PI), y = 170 - 94 * Math.cos(a), h = Math.max(3, 38 * Math.abs(Math.sin(a))); r.setAttribute('y', y - h / 2); r.setAttribute('height', h); r.style.display = a < Math.PI ? '' : 'none'; });
-  }
-  function rueda(t) { giro += Math.min(50, t - antes) * .004; antes = t; ponAspas(); raf = visible && juego && !juego.fin ? requestAnimationFrame(rueda) : 0; }
-  const arranca = () => { if (!reduce && !raf && visible && !juego.fin) { antes = performance.now(); raf = requestAnimationFrame(rueda); } };
-  const miraMotor = new IntersectionObserver(e => { visible = e[0].isIntersecting; if (juego) arranca(); }); miraMotor.observe($('motor'));
-  ponAspas();
-
-  // ---------- el juego: siempre con el grupo más sencillo ----------
-  const JU = flotas.FD001, jugables = JU.abiertos.filter(m => m.s);
-  let cola = [];
+  // ---------- el juego: rondas de cinco, siempre con el grupo más sencillo ----------
+  const dibujo = DIBUJO($('motor')), JU = flotas.FD001, jugables = JU.abiertos.filter(m => m.s), SALE = 60, RONDA = 5;
+  let ronda, reloj = 0;
   const reglaJuego = () => M.compara(JU.abiertos, { ...c, aviso: 0 }).paraIA;
-  function nuevo() {
-    if (!cola.length) cola = jugables.map(m => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    juego = { m: cola.pop(), t: 60, fin: null, ayuda: false }; pintaJuego(); arranca();
-  }
+  const baraja = a => a.map(m => [Math.random(), m]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  function pausa() { clearInterval(reloj); reloj = 0; }
+  function nuevaRonda() { ronda = { cola: baraja(jugables).slice(0, RONDA), hechos: [], ver: false }; nuevo(); }
+  function nuevo() { pausa(); juego = { m: ronda.cola[ronda.hechos.length], t: SALE, fin: null, dijo: null }; dibujo.pon({ roto: false }); pintaJuego(); }
   function vuela(n) { if (juego.fin) return; juego.t = Math.min(juego.m.vida, juego.t + n); juego.t >= juego.m.vida ? acaba(Infinity) : pintaJuego(); }
   function acaba(para) {
-    const m = juego.m, tu = M.fin(m, para, c), pIA = Math.min(m.vida, reglaJuego()(m)), ia = M.fin(m, pIA, c);
-    juego.fin = { tu, ia };
-    for (const [k, f] of [['tu', tu], ['ia', ia]]) { cuentas[k][0] += f.coste; cuentas[k][1] += f.vuelos; cuentas[k][2] += f.falla; }
-    if (fl !== 'FD001') { fl = 'FD001'; calcula(); }
-    ver = { m, tu: tu.vuelos, ia: ia.vuelos }; pintaJuego(); listaMotores(); pintaVida();
+    pausa();
+    const m = juego.m, tu = M.fin(m, para, c), ia = M.fin(m, Math.min(m.vida, reglaJuego()(m)), c);
+    juego.fin = { tu, ia }; ronda.hechos.push({ m, tu, ia });
+    if (fl !== 'FD001') { fl = 'FD001'; calcula(); pintaDinero(); pintaExamen(); pintaPesos(); }
+    ver = { m, tu: tu.vuelos, ia: ia.vuelos }; cursor = null; pintaJuego(); listaMotores(); pintaVida();
     $('otro').focus({ preventScroll: true });
   }
+  const total = q => ronda.hechos.reduce((a, h) => [a[0] + h[q].coste, a[1] + h[q].vuelos, a[2] + h[q].falla], [0, 0, 0]);
+  const porVuelo = q => { const [e, v] = total(q); return v ? e / v : NaN; };
+  const peorQue = h => h.tu.coste / h.tu.vuelos > h.ia.coste / h.ia.vuelos + 1e-9;
   function pintaJuego() {
-    const { m, t, fin } = juego, L = T();
-    $('cual').textContent = L.motor(m.id); $('vuelo').textContent = L.vuelo(t);
-    $('volando').hidden = !!fin; $('acabado').hidden = !fin; $('ayuda').disabled = juego.ayuda;
-    const i = t - 1;
-    $('dice').textContent = fin
-      ? (fin.tu.falla ? L.roto(t) : L.parado(t, m.vida - t)) + ' ' + (fin.ia.falla ? (fin.tu.falla ? L.iaRoto : L.iaRotoSola) : L.iaPara(fin.ia.vuelos, m.vida - fin.ia.vuelos))
-      : juego.ayuda ? L.ia(m.bajo[i], m.medio[i], m.alto[i]) : t === 60 ? L.empieza : L.sigue;
-    const k = cuentas, pv = q => k[q][1] ? eur(k[q][0] / k[q][1]) : '–';
-    $('marcador').innerHTML = `<span></span><b>${L.marca[1]}</b><b>${L.marca[2]}</b><span>${L.marca[0]}</span><b>${pv('tu')}</b><b>${pv('ia')}</b><span>${L.marca[3]}</span><b>${k.tu[2]}</b><b>${k.ia[2]}</b>`;
-    const cambio = m.s.reduce((a, s) => { const ini = s.slice(0, 15).reduce((x, y) => x + y) / 15; return a + Math.abs(s[i] - ini); }, 0) / m.s.length;
-    $('brasa').setAttribute('opacity', Math.min(1, .12 + cambio / 3).toFixed(2));
-    if (!$('sens').children.length || $('sens').dataset.l !== IDIOMA.cual()) { $('sens').dataset.l = IDIOMA.cual(); $('sens').innerHTML = JU.sensores.map(s => `<figure><figcaption>${sn(s)}</figcaption><svg aria-hidden="true"></svg></figure>`).join(''); }
+    const { m, t, fin } = juego, L = T(), i = t - 1, k = ronda.hechos.length, ultimo = fin && k === RONDA;
+    $('cual').textContent = L.de(fin ? k : k + 1, RONDA); $('vuelo').textContent = L.vuelo(t);
+    $('ronda').innerHTML = Array.from({ length: RONDA }, (_, q) => `<i class="${ronda.hechos[q] ? (peorQue(ronda.hechos[q]) ? 'pierde' : 'gana') : q === k && !fin ? 'ahora' : ''}"></i>`).join('');
+    $('volando').hidden = !!fin; $('acabado').hidden = !fin; $('ayuda').disabled = !!juego.dijo;
+    $('volar').textContent = reloj ? L.pausa : L.volar; $('otro').textContent = ronda.ver ? L.otra : ultimo ? L.verRonda : L.sig;
+    const a = porVuelo('tu'), b = porVuelo('ia');
+    $('dice').textContent = ronda.ver ? (Math.round(a) === Math.round(b) ? L.empate(eur(a)) : a < b ? L.ganas(eur(a), eur(b)) : L.pierdes(eur(a), eur(b)))
+      : fin ? (fin.tu.falla ? L.roto(t) : L.parado(t, m.vida - t)) + ' ' + (fin.ia.falla ? (fin.tu.falla ? L.iaRoto : L.iaRotoSola) : L.iaPara(fin.ia.vuelos, m.vida - fin.ia.vuelos))
+      : juego.dijo ? (q => q === t ? L.ia(m.bajo[q - 1], m.medio[q - 1], m.alto[q - 1]) : L.dijo(q, (x => x[0].toLowerCase() === 'l' ? 'l' + x.slice(1) : 't' + x.slice(1))(L.ia(m.bajo[q - 1], m.medio[q - 1], m.alto[q - 1]))))(juego.dijo)
+      : t === SALE ? L.empieza : t > 110 ? `${L.sigue} ${L.preg}` : L.sigue;
+    $('fin').hidden = !ronda.ver;
+    if (ronda.ver) {
+      const mx = Math.max(...ronda.hechos.map(h => h.m.vida)), pos = v => `left:calc(${v / mx * 100}% - 4px)`;
+      $('fin').innerHTML = ronda.hechos.map(h => `<div>${L.motor(h.m.id)}<span style="width:${h.m.vida / mx * 100}%"><b style="left:calc(${h.ia.vuelos / h.m.vida * 100}% - 4px);background:var(--ia)"></b><b style="left:calc(${h.tu.vuelos / h.m.vida * 100}% - 4px);background:var(--yo)"></b></span></div>`).join('') + `<p class="nota">${L.rayas}</p>`;
+    }
+    const pv = v => Number.isFinite(v) ? eur(v) : '–';
+    $('marcador').innerHTML = `<span></span><b>${L.marca[1]}</b><b>${L.marca[2]}</b><span>${L.marca[0]}</span><b>${pv(a)}</b><b>${pv(b)}</b><span>${L.marca[3]}</span><b>${total('tu')[2]}</b><b>${total('ia')[2]}</b>`;
+    const cambio = m.s.reduce((x, s) => x + Math.abs(s[i] - s.slice(0, 15).reduce((p, q) => p + q) / 15), 0) / m.s.length;
+    dibujo.pon({ vuela: !!reloj, calor: Math.max(0, Math.min(1, (cambio - .25) / 2.2)), roto: !!fin?.tu.falla });
+    if ($('sens').dataset.l !== IDIOMA.cual()) { $('sens').dataset.l = IDIOMA.cual(); $('sens').innerHTML = JU.sensores.map(s => `<figure><figcaption>${sn(s)}</figcaption><svg aria-hidden="true"></svg></figure>`).join(''); }
     $('sens').querySelectorAll('svg').forEach((g, j) => {
       const W = g.clientWidth || 260, H = g.clientHeight || 96, s = m.s[j].slice(0, t), mn = Math.min(-2, ...s), mx = Math.max(2, ...s), N = Math.max(120, t * 1.15);
-      const x = q => 2 + (W - 10) * q / N, y = v => 5 + (H - 10) * (mx - v) / (mx - mn);
+      const x = q => 2 + (W - 10) * q / N, y = v => 6 + (H - 12) * (mx - v) / (mx - mn), d = s.map((v, q) => `${q ? 'L' : 'M'}${x(q).toFixed(1)} ${y(v).toFixed(1)}`).join('');
       g.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      g.innerHTML = `<path d="M0 ${y(0)}H${W}" stroke="var(--raya)"/><path d="${s.map((v, q) => `${q ? 'L' : 'M'}${x(q).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(t - 1)}" cy="${y(s[t - 1])}" r="5" fill="var(--yo)"/>`;
+      g.innerHTML = `<path d="M0 ${y(0)}H${W}" stroke="var(--raya)"/><path d="${d}" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(t - 1)}" cy="${y(s[t - 1])}" r="5" fill="var(--yo)"/>`;
     });
   }
-  $('uno').onclick = () => vuela(1); $('diez').onclick = () => vuela(10); $('otro').onclick = nuevo;
-  $('parar').onclick = () => acaba(juego.t); $('ayuda').onclick = () => { juego.ayuda = true; pintaJuego(); };
+  // En el móvil, que se vean a la vez el motor, las líneas y los botones.
+  const encuadra = () => { if (innerWidth <= 600 && $('parar').getBoundingClientRect().bottom > innerHeight - 60) $('motor').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); };
+  $('volar').onclick = () => { encuadra(); if (reloj) pausa(); else reloj = setInterval(() => vuela(1), 110); pintaJuego(); };
+  $('uno').onclick = () => { pausa(); vuela(1); };
+  $('parar').onclick = () => acaba(juego.t);
+  $('ayuda').onclick = () => { juego.dijo = juego.t; pausa(); pintaJuego(); };
+  $('otro').onclick = () => { if (ronda.ver) nuevaRonda(); else if (ronda.hechos.length === RONDA) { ronda.ver = true; pintaJuego(); } else nuevo(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && reloj) { pausa(); pintaJuego(); } });
 
   // ---------- la vida de un motor ----------
   const marco = (g, h) => { const W = g.clientWidth || 600, H = g.clientHeight || h; g.setAttribute('viewBox', `0 0 ${W} ${H}`); return [W, H]; };
@@ -278,8 +298,17 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
     g.innerHTML = rejilla([0, 25, 50, 75, 100, 125], y, W, iz) + tx.map(t => `<text class="s" x="${x(t)}" y="${H - 20}" text-anchor="middle">${t}</text>`).join('') + `<text class="s" x="${x(n)}" y="${H - 20}" text-anchor="end">${n}</text><text class="s" x="${iz}" y="${H - 2}">${L.eje}</text><text x="0" y="14">${L.queda}</text>
       <path d="${lin(m.alto)}${vuelta}Z" fill="var(--banda)"/><path d="M${x(0)} ${y(Math.min(125, n))}L${x(Math.max(0, n - 125))} ${y(Math.min(125, n))}L${x(n)} ${y(0)}" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-dasharray="6 5"/><path d="${lin(m.medio)}" fill="none" stroke="var(--ia)" stroke-width="2.5" stroke-linejoin="round"/>
       ${ver.ia != null ? raya(ver.ia, L.aquiIA, 'var(--ia)', 88) : ''}${ver.tu != null ? raya(ver.tu, L.aquiTu, 'var(--yo)', 112) : ''}${cursor ? `<path d="M${x(cursor)} ${y(125)}V${y(0)}" stroke="var(--suave)"/><circle cx="${x(cursor)}" cy="${y(m.medio[cursor - 1])}" r="5" fill="var(--ia)" stroke="var(--fondo)" stroke-width="2"/>` : ''}`;
+    pintaPorque();
     $('tvida').textContent = cursor ? L.enVuelo(cursor, n - cursor, m.medio[cursor - 1], m.bajo[cursor - 1], m.alto[cursor - 1]) : L.toca;
   }
+  function pintaPorque() {
+    const { m } = ver, q = m.porque(cursor || Math.max(1, ver.ia ?? m.vida)), mx = Math.max(10, ...q.partes.map(p => Math.abs(p[1])));
+    $('pq-nota').textContent = T().pq(q.vuelo, num(q.base), m.medio[q.vuelo - 1]);
+    $('porque').innerHTML = q.partes.map(([s, v]) => `<div><span>${sn(s)}</span><span class="eje"><i style="${v < 0 ? 'right' : 'left'}:50%;width:${Math.abs(v) / mx * 50}%;background:var(--${v < 0 ? 'yo' : 'ia'})"></i></span><b class="num">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b></div>`).join('');
+  }
+  const ponVer = m => { ver = { m, ia: Math.min(m.vida, cta.paraIA(m)) }; cursor = null; $('elige').value = m.id; pintaVida(); };
+  const porError = () => [...F().abiertos].sort((a, b) => b.error - a.error);
+  $('peor').onclick = () => ponVer(porError()[0]); $('clavo').onclick = () => ponVer(porError().at(-1));
   const px = (g, e) => e.clientX - g.getBoundingClientRect().left;
   for (const ev of ['pointermove', 'pointerdown']) {
     $('gvida').addEventListener(ev, e => { const W = $('gvida').clientWidth, n = ver.m.vida; cursor = Math.max(1, Math.min(n, Math.round((px($('gvida'), e) - 40) / (W - 52) * n))); pintaVida(); });
@@ -290,7 +319,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
       if (k !== pCur) { pCur = k; pintaExamen(); }
     });
   }
-  $('elige').onchange = e => { ver = { m: F().abiertos.find(m => m.id === +e.target.value) }; ver.ia = Math.min(ver.m.vida, cta.paraIA(ver.m)); cursor = null; pintaVida(); };
+  $('elige').onchange = e => ponVer(F().abiertos.find(m => m.id === +e.target.value));
 
   // ---------- el dinero ----------
   let uCur = null, pCur = null, puntos = [];
@@ -300,27 +329,58 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
     $('sentencia').textContent = v.que === 'si' ? L.ok(pct(v.ahorro)) : v.que === 'igual' ? L.igual : L.peor(pct(-v.ahorro));
     for (const k of ['parada', 'fallo', 'aviso']) { $('c-' + k).value = c[k]; $('o-' + k).textContent = k === 'aviso' ? `${c[k]} ${L.vuelos}` : eur(c[k]); }
     const filas = [['romper', cta.romper], ['edad', cta.edad], ['lia', cta.ia], ['bola', cta.bola]], mx = Math.max(...filas.map(f => f[1].porMil));
-    $('barras').innerHTML = filas.map(([k, r]) => `<div class="${k === 'lia' ? 'ia' : ''}"><b>${L[k]}</b><b class="num">${eur(r.porMil)}</b><span class="pista"><i style="width:${r.porMil / mx * 100}%"></i></span><span class="nota">${L.averias(r.fallos, n, r.sobran)}.${k === 'edad' ? L.cada(cta.cadaEdad) : ''}</span></div>`).join('');
-    $('flotas').innerHTML = ORDEN.map(k => `<button type="button" id="fl-${k}" aria-pressed="${k === fl}">${fn(k)}</button>`).join('');
+    $('barras').innerHTML = filas.map(([k, r]) => `<div class="${k === 'lia' ? 'ia' : ''}"><b>${L[k]}</b><b class="num">${mill(r.porMil)}</b><span class="pista"><i style="width:${r.porMil / mx * 100}%"></i></span><span class="nota">${L.averias(r.fallos, n, r.sobran)}.${k === 'edad' ? L.cada(cta.cadaEdad) : ''}</span></div>`).join('');
+    document.querySelectorAll('[data-flotas]').forEach(d => { d.innerHTML = ORDEN.map(k => `<button type="button" id="${d.dataset.flotas}-${k}" aria-pressed="${k === fl}">${fn(k)}</button>`).join(''); });
+    $('reglas').innerHTML = ['romper', 'edad', 'ia'].map(k => `<button type="button" id="r-${k}" aria-pressed="${k === regla}">${L.reglas[k]}</button>`).join('');
     $('fl-nota').textContent = fn(fl, 1);
-    pintaCurva();
+    pintaCien(1); pintaCurva();
   }
+  // ---------- todos los motores a la vez ----------
+  let regla = 'edad', anima = 0, uno = null;
+  const filasCien = () => { const p = { romper: () => Infinity, edad: cta.paraEdad, ia: cta.paraIA }[regla]; return [...F().abiertos].sort((a, b) => a.vida - b.vida).map(m => ({ m, f: M.fin(m, p(m), cta.costes) })); };
+  function pintaCien(u) {
+    const g = $('cien'), W = g.clientWidth || 600, H = g.clientHeight || 340, e = Math.min(2, devicePixelRatio || 1), x = g.getContext('2d'), fs = filasCien(), L = T(), mx = fs.at(-1).m.vida;
+    if (g.width !== Math.round(W * e) || g.height !== Math.round(H * e)) { g.width = Math.round(W * e); g.height = Math.round(H * e); }
+    x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, W, H);
+    const col = v => { const s = document.createElement('i'); s.style.color = `var(--${v})`; g.parentNode.append(s); const r = getComputedStyle(s).color; s.remove(); return r; }, CO = Object.fromEntries(['ia', 'yo', 'raya', 'tinta', 'suave'].map(k => [k, col(k)]));
+    const iz = 34, an = (W - iz) / fs.length, hu = an > 4 ? 1.5 : an > 2 ? .6 : 0, y = v => H - 6 - (H - 26) * v / mx, hasta = u * mx;
+    x.font = '400 13px Barlow,sans-serif'; x.fillStyle = CO.suave; x.textAlign = 'right';
+    for (let v = 0; v <= mx; v += 100) { x.fillText(v, iz - 6, y(v) + 4); x.fillRect(iz, y(v), W - iz, .5); }
+    fs.forEach(({ m, f }, i) => {
+      const X = iz + i * an, w = an - hu, v = Math.min(f.vuelos, hasta);
+      x.fillStyle = CO.raya; if (hasta >= f.vuelos) x.fillRect(X, y(m.vida), w, y(f.vuelos) - y(m.vida));
+      x.fillStyle = f.falla && hasta >= f.vuelos ? CO.yo : CO.ia; x.fillRect(X, y(v), w, y(0) - y(v));
+      if (uno === i) { x.fillStyle = CO.tinta; x.fillRect(X, y(m.vida) - 8, Math.max(2, w), 5); }
+    });
+    const fa = fs.filter(q => q.f.falla).length, ti = fs.reduce((a, q) => a + q.m.vida - q.f.vuelos, 0), vi = fs.reduce((a, q) => a + q.m.vida, 0), t = L.cien(fa, num(fs.length), num(ti), num(vi));
+    g.setAttribute('aria-label', t); $('tcien').textContent = uno != null && fs[uno] ? L.uno(fs[uno].m.id, fs[uno].m.vida, fs[uno].f.vuelos, fs[uno].f.falla) : t;
+  }
+  function animaCien() {
+    cancelAnimationFrame(anima); if (quieto) return pintaCien(1); const t0 = performance.now();
+    const p = t => { const u = Math.min(1, Math.max(0, t - t0) / 1600); pintaCien(u); if (u < 1) anima = requestAnimationFrame(p); }; anima = requestAnimationFrame(p);
+  }
+  $('reglas').addEventListener('click', e => { const k = e.target.id.slice(2); if (!T().reglas[k] || e.target === $('reglas')) return; regla = k; uno = null; $('reglas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); animaCien(); });
+  let yaVisto = false; const miraCien = new IntersectionObserver(q => { if (q[0].isIntersecting && !yaVisto) { yaVisto = true; animaCien(); } }, { threshold: .4 }); miraCien.observe($('cien'));
+  for (const ev of ['pointermove', 'pointerdown']) $('cien').addEventListener(ev, e => { const n = F().abiertos.length, W = $('cien').clientWidth; cancelAnimationFrame(anima); uno = Math.max(0, Math.min(n - 1, Math.floor((px($('cien'), e) - 34) / (W - 34) * n))); pintaCien(1); });
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => pintaCien(1));
+  $('dcurva').addEventListener('toggle', () => pintaCurva());
+
   function pintaCurva() {
     const g = $('gcurva'), [W, H] = marco(g, 260), L = T(), q = cta.curva, min = Math.min(...q), mx = Math.min(Math.max(...q), min * 2.5), mn = 0, x = u => 12 + (W - 24) * u / 125, y = v => 30 + (H - 74) * (mx - Math.min(v, mx)) / (mx - mn || 1), u = cta.umbral;
     const izq = u > 80;
     g.setAttribute('aria-label', u < 0 ? L.nunca : L.liston(u));
     g.innerHTML = `<path d="M12 ${y(0)}H${W - 12}" stroke="var(--suave)"/>${[0, 25, 50, 75, 100, 125].map(t => `<text class="s" x="${x(t)}" y="${H - 22}" text-anchor="middle">${t}</text>`).join('')}<text class="s" x="12" y="${H - 2}">${L.cEje}</text><path d="${q.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="var(--ia)" stroke-width="2.5" stroke-linejoin="round"/>${u >= 0 ? `<path d="M${x(u)} ${y(q[u])}V${y(0)}" stroke="var(--tinta)" stroke-dasharray="4 4"/><circle cx="${x(u)}" cy="${y(q[u])}" r="6" fill="var(--ia)" stroke="var(--papel)" stroke-width="2"/><text x="${x(u) + (izq ? -8 : 8)}" y="${y(0) - 12}" text-anchor="${izq ? 'end' : 'start'}">${L.liston(u)}</text>` : ''}${uCur != null ? `<circle cx="${x(uCur)}" cy="${y(q[uCur])}" r="5" fill="var(--tinta)" stroke="var(--papel)" stroke-width="2"/>` : ''}`;
-    $('tcurva').textContent = uCur != null ? L.curva(uCur, eur(q[uCur])) : u < 0 ? L.nunca : L.toca.replace(/ver un vuelo|see a flight/, en() ? 'see each threshold' : 'ver cada listón');
+    $('tcurva').textContent = uCur != null ? L.curva(uCur, mill(q[uCur])) : u < 0 ? L.nunca : L.toca.replace(/ver un vuelo|see a flight/, en() ? 'see each threshold' : 'ver cada listón');
   }
   for (const k of ['parada', 'fallo', 'aviso']) $('c-' + k).addEventListener('input', e => {
     c[k] = +e.target.value; try { localStorage.setItem('motores', JSON.stringify(c)); } catch { /* no se recuerda */ }
     calcula(); pintaDinero();
   });
-  $('flotas').addEventListener('click', e => {
-    const k = e.target.id?.slice(3); if (!FL[k]) return;
-    fl = k; calcula(); uCur = pCur = cursor = null; const ms = F().abiertos; ver = { m: ms[0] }; ver.ia = Math.min(ver.m.vida, cta.paraIA(ver.m));
-    listaMotores(); pintaVida(); pintaDinero(); pintaExamen(); pintaPesos(); $('fl-' + k).focus();
-  });
+  document.querySelectorAll('[data-flotas]').forEach(d => d.addEventListener('click', e => {
+    const id = e.target.id, k = id.slice(2); if (!FL[k]) return;
+    fl = k; calcula(); uCur = pCur = uno = null; ver = { m: F().abiertos[0] };
+    listaMotores(); ponVer(F().abiertos[Math.floor(F().abiertos.length / 2)]); pintaDinero(); pintaExamen(); pintaPesos(); $(id).focus({ preventScroll: true });
+  }));
 
   // ---------- el examen ----------
   function pintaExamen() {
@@ -341,7 +401,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 
   function todo() { document.title = T().titulo; document.querySelector('meta[name=description]').content = T().desc; pintaJuego(); listaMotores(); pintaVida(); pintaDinero(); pintaExamen(); pintaPesos(); }
   calcula(); ver = { m: jugables[Math.floor(jugables.length / 2)] }; ver.ia = Math.min(ver.m.vida, cta.paraIA(ver.m));
-  nuevo(); todo();
+  nuevaRonda(); todo();
   document.addEventListener('idioma', todo);
   let ancho = innerWidth; const miraAncho = new ResizeObserver(() => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); } }); miraAncho.observe(document.body);
 }

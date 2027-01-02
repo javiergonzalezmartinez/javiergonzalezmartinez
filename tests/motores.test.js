@@ -57,3 +57,13 @@ test('ningún grupo se queda en «125 siempre»: las tres predicciones se acerca
     a.ok(v.reduce((x, y) => x + y) / v.length < 30, `${f.id}, grupo ${g}, ${k}`);
   }
 });
+test('los motivos suman lo que dice la IA y corresponden al vuelo que se enseña', () => {
+  for (const f of D.flotas) {
+    let d = 0, n = 0;
+    for (const m of M.abre(f)) for (let t = m.vida; t > 0; t -= 10) {
+      const q = m.porque(t); a.equal(q.vuelo, t);
+      d += Math.abs(Math.min(125, Math.max(0, q.base + q.partes.reduce((s, p) => s + p[1], 0))) - m.medio[t - 1]); n++;
+    }
+    a.ok(d / n < 2, `${f.id}: se van ${d / n} vuelos de media`);
+  }
+});
